@@ -1485,7 +1485,7 @@ app.post("/save-pin", adminAuth.requireAdmin, async (req, res) => {
 
 });
 
-app.get("/get-pin", async (req, res) => {
+app.get("/get-pin", adminAuth.requireAdmin, async (req, res) => {
 
     try {
 

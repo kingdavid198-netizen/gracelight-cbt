@@ -17,6 +17,7 @@ async function startTestServer({ env, now, logger, loginAttemptLimit } = {}) {
     app.post("/admin/login", auth.login);
     app.post("/admin/logout", auth.logout);
     app.get("/admin/session", auth.requireAdmin, auth.session);
+    app.get("/get-pin", auth.requireAdmin, (req, res) => res.json({ pins: [] }));
     app.get("/protected", auth.requireAdmin, (req, res) => res.json({ success: true }));
     app.post("/protected", auth.requireAdmin, (req, res) => res.json({ success: true }));
 
@@ -52,6 +53,26 @@ function sessionCookie(response) {
     assert.ok(setCookie, "successful login should set a session cookie");
     return setCookie.split(";")[0];
 }
+
+test("GET /get-pin requires a valid admin session", async t => {
+    const env = {
+        ADMIN_PASSWORD_HASH: await hashPassword("test-password-only"),
+        SESSION_SECRET: "test-session-secret-with-sufficient-length"
+    };
+    const context = await startTestServer({ env });
+    t.after(context.close);
+
+    let response = await fetch(`${context.baseUrl}/get-pin`);
+    assert.equal(response.status, 401);
+
+    const login = await postJson(context.baseUrl, "/admin/login", { password: "test-password-only" });
+    assert.equal(login.status, 200);
+    const cookie = sessionCookie(login);
+
+    response = await fetch(`${context.baseUrl}/get-pin`, { headers: { Cookie: cookie } });
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { pins: [] });
+});
 
 test("requireAdmin rejects missing, tampered, and expired sessions and accepts a valid one", async t => {
     const now = { value: 1_800_000_000_000 };
