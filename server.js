@@ -8,6 +8,7 @@ const mongoose = require("mongoose");
 const { connect, requireTestDatabase } = require("./db-connect");
 const crypto = require("crypto");
 const { createAdminAuth } = require("./admin-auth");
+const { createUsePinHandler } = require("./pin-auth");
 const Question = require("./Question");
 const ExamAttempt = require("./ExamAttempt");
 const CandidatePhoto = require("./CandidatePhoto");
@@ -1506,46 +1507,7 @@ app.get("/get-pin", async (req, res) => {
 
 });
 
-app.post("/use-pin", async (req, res) => {
-
-    try {
-
-        const { pin } = req.body;
-
-        const foundPin = await Pin.findOne({
-            pin: pin,
-            used: false
-        });
-
-        if (foundPin) {
-
-            foundPin.used = true;
-
-            await foundPin.save();
-
-            res.json({
-                success: true
-            });
-
-        } else {
-
-            res.json({
-                success: false
-            });
-
-        }
-
-    } catch (error) {
-
-        console.log(error);
-
-        res.json({
-            success: false
-        });
-
-    }
-
-});
+app.post("/use-pin", createUsePinHandler(Pin));
 
 function normalizeStudentKey(value) {
     return String(value || "")

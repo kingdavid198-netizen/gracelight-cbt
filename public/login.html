@@ -222,48 +222,31 @@ async function studentLogin(){
 const enteredPin =
 document.getElementById("candidateName").value.trim();
 
-const response = await fetch("/get-pin");
-
-const data = await response.json();
-
-const validPin =
-data.pins.find(p =>
-p.pin === enteredPin
-);
-
-if(validPin){
-
-if(validPin.used){
-
-alert("This PIN has already been used");
-
-return;
-
-}
-
-await fetch("/use-pin",{
-
+try {
+const response = await fetch("/use-pin",{
 method:"POST",
-
 headers:{
 "Content-Type":"application/json"
 },
-
 body:JSON.stringify({
 pin: enteredPin
 })
-
 });
+
+const result = await response.json();
+if(!response.ok || result.success !== true){
+    alert(result.message || "This PIN could not be used. Please ask the school for help.");
+    return;
+}
 
 alert("Access Granted");
 localStorage.setItem("examAuthorized", "true");
 window.location.href =
 "select-subject.html";
 
-}else{
-
-alert("Invalid Exam PIN");
-
+} catch(error) {
+    console.error("Unable to verify exam PIN:", error);
+    alert("Unable to verify your PIN. Please check your connection and try again, or ask the school for help.");
 }
 
 }
