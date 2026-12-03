@@ -1,0 +1,157 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const express = require("express");
+const { once } = require("node:events");
+const {
+    createAdminAuth,
+    hashPassword,
+    SESSION_TTL_SECONDS
+} = require("../admin-auth");
+
+async function startTestServer({ env, now, logger, loginAttemptLimit } = {}) {
+    const app = express();
+    app.set("trust proxy", 1);
+    app.use(express.json());
+
+    const auth = createAdminAuth({ env, now, logger, loginAttemptLimit });
+    app.post("/admin/login", auth.login);
+    app.post("/admin/logout", auth.logout);
+    app.get("/admin/session", auth.requireAdmin, auth.session);
+    app.get("/protected", auth.requireAdmin, (req, res) => res.json({ success: true }));
+    app.post("/protected", auth.requireAdmin, (req, res) => res.json({ success: true }));
+
+    const server = app.listen(0, "127.0.0.1");
+    await once(server, "listening");
+    const address = server.address();
+    const baseUrl = `http://127.0.0.1:${address.port}`;
+
+    return {
+        server,
+        baseUrl,
+        close: () => new Promise(resolve => {
+            server.close(resolve);
+            server.closeAllConnections();
+        })
+    };
+}
+
+async function postJson(baseUrl, path, body, extraHeaders = {}) {
+    return fetch(`${baseUrl}${path}`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            Origin: baseUrl,
+            ...extraHeaders
+        },
+        body: JSON.stringify(body)
+    });
+}
+
+function sessionCookie(response) {
+    const setCookie = response.headers.get("set-cookie");
+    assert.ok(setCookie, "successful login should set a session cookie");
+    return setCookie.split(";")[0];
+}
+
+test("requireAdmin rejects missing, tampered, and expired sessions and accepts a valid one", async t => {
+    const now = { value: 1_800_000_000_000 };
+    const env = {
+        ADMIN_PASSWORD_HASH: await hashPassword("test-password-only"),
+        SESSION_SECRET: "test-session-secret-with-sufficient-length",
+        NODE_ENV: "production"
+    };
+    const context = await startTestServer({ env, now: () => now.value });
+    t.after(context.close);
+
+    let response = await fetch(`${context.baseUrl}/protected`);
+    assert.equal(response.status, 401);
+
+    response = await postJson(context.baseUrl, "/admin/login", { password: "test-password-only" });
+    assert.equal(response.status, 200);
+    const cookie = sessionCookie(response);
+    const setCookie = response.headers.get("set-cookie");
+    assert.match(setCookie, /HttpOnly/i);
+    assert.match(setCookie, /SameSite=Strict/i);
+    assert.match(setCookie, /Secure/i);
+    assert.match(setCookie, /Path=\//i);
+    assert.match(setCookie, new RegExp(`Max-Age=${SESSION_TTL_SECONDS}`));
+
+    response = await fetch(`${context.baseUrl}/protected`, { headers: { Cookie: cookie } });
+    assert.equal(response.status, 200);
+
+    const [cookieName, token] = cookie.split("=");
+    const separator = token.indexOf(".");
+    const signatureStart = separator + 1;
+    const changedCharacter = token[signatureStart] === "A" ? "B" : "A";
+    const tamperedToken = `${token.slice(0, signatureStart)}${changedCharacter}${token.slice(signatureStart + 1)}`;
+    response = await fetch(`${context.baseUrl}/protected`, {
+        headers: { Cookie: `${cookieName}=${tamperedToken}` }
+    });
+    assert.equal(response.status, 401);
+
+    now.value += (SESSION_TTL_SECONDS + 1) * 1000;
+    response = await fetch(`${context.baseUrl}/admin/session`, { headers: { Cookie: cookie } });
+    assert.equal(response.status, 401);
+
+    response = await postJson(context.baseUrl, "/admin/logout", {}, { Cookie: cookie });
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get("set-cookie"), /Max-Age=0/i);
+});
+
+test("admin login rate-limits repeated failures by IP", async t => {
+    const context = await startTestServer({
+        env: {
+            ADMIN_PASSWORD_HASH: await hashPassword("correct-test-password"),
+            SESSION_SECRET: "test-session-secret"
+        },
+        loginAttemptLimit: 3
+    });
+    t.after(context.close);
+
+    for (let attempt = 0; attempt < 3; attempt++) {
+        const response = await postJson(context.baseUrl, "/admin/login", { password: "wrong-password" });
+        assert.equal(response.status, 401);
+    }
+    const limited = await postJson(context.baseUrl, "/admin/login", { password: "wrong-password" });
+    assert.equal(limited.status, 429);
+    assert.ok(Number(limited.headers.get("retry-after")) > 0);
+});
+
+test("admin login fails closed when either required environment variable is missing", async t => {
+    const loggedMessages = [];
+    for (const env of [
+        { SESSION_SECRET: "test-session-secret" },
+        { ADMIN_PASSWORD_HASH: await hashPassword("test-password-only") }
+    ]) {
+        const context = await startTestServer({
+            env,
+            logger: { error: message => loggedMessages.push(message) }
+        });
+        t.after(context.close);
+
+        const response = await postJson(context.baseUrl, "/admin/login", { password: "anything" });
+        assert.equal(response.status, 503);
+        const body = await response.json();
+        assert.equal(body.success, false);
+
+        const protectedResponse = await fetch(`${context.baseUrl}/protected`);
+        assert.equal(protectedResponse.status, 401);
+    }
+    assert.equal(loggedMessages.length, 2);
+    assert.ok(loggedMessages.every(message => message.includes("environment variable")));
+});
+
+test("protected mutations require a same-origin request", async t => {
+    const context = await startTestServer({
+        env: {
+            ADMIN_PASSWORD_HASH: await hashPassword("test-password-only"),
+            SESSION_SECRET: "test-session-secret"
+        }
+    });
+    t.after(context.close);
+
+    const login = await postJson(context.baseUrl, "/admin/login", { password: "test-password-only" });
+    const cookie = sessionCookie(login);
+    const response = await postJson(context.baseUrl, "/protected", {}, { Origin: "https://attacker.example", Cookie: cookie });
+    assert.equal(response.status, 403);
+});

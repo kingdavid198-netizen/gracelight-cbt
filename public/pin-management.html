@@ -230,9 +230,31 @@ tbody tr:hover{
 </div>
 <script>
 
+const adminLoginPath = "/admin-login.html";
+document.documentElement.style.visibility = "hidden";
+
+async function adminFetch(input, options = {}){
+    const response = await fetch(input, {
+        ...options,
+        credentials:"same-origin"
+    });
+    if(response.status === 401){
+        window.location.replace(adminLoginPath);
+        throw new Error("Admin session expired");
+    }
+    return response;
+}
+
+adminFetch("/admin/session")
+    .then(response => {
+        if(!response.ok) throw new Error("Unable to verify admin session");
+        document.documentElement.style.visibility = "";
+    })
+    .catch(() => window.location.replace(adminLoginPath));
+
 async function loadStats() {
 
-    const response = await fetch("/pin-stats");
+    const response = await adminFetch("/pin-stats");
     const data = await response.json();
 
     document.getElementById("totalPins").innerText = data.total;
@@ -242,7 +264,7 @@ async function loadStats() {
 
 async function loadPins() {
 
-    const response = await fetch("/all-pins");
+    const response = await adminFetch("/all-pins");
     const pins = await response.json();
 
     const table = document.getElementById("pinTable");
@@ -275,7 +297,7 @@ async function deletePin(id) {
 
     if (!confirm("Delete this PIN?")) return;
 
-    await fetch(`/delete-pin/${id}`, {
+    await adminFetch(`/delete-pin/${id}`, {
         method: "DELETE"
     });
 
@@ -287,7 +309,7 @@ async function clearUsedPins() {
 
     if (!confirm("Clear all used PINs?")) return;
 
-    await fetch("/clear-used-pins", {
+    await adminFetch("/clear-used-pins", {
         method: "DELETE"
     });
 

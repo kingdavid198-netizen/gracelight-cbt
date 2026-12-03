@@ -7,6 +7,7 @@ const XLSX = require("xlsx");
 const mongoose = require("mongoose");
 const { connect, requireTestDatabase } = require("./db-connect");
 const crypto = require("crypto");
+const { createAdminAuth } = require("./admin-auth");
 const Question = require("./Question");
 const ExamAttempt = require("./ExamAttempt");
 const CandidatePhoto = require("./CandidatePhoto");
@@ -128,6 +129,11 @@ app.post("/candidate-photo", rateLimitCandidatePhoto, express.json({ limit: "140
 /* TODO: Protect candidate photo upload in the security phase. */
 app.use(express.json({ limit: "1mb" }));
 
+const adminAuth = createAdminAuth();
+app.post("/admin/login", adminAuth.login);
+app.post("/admin/logout", adminAuth.logout);
+app.get("/admin/session", adminAuth.requireAdmin, adminAuth.session);
+
 app.get("/.well-known/assetlinks.json", (req, res) => {
     const packageName = process.env.ANDROID_PACKAGE_NAME?.trim();
     const fingerprints = (process.env.ANDROID_SHA256_FINGERPRINTS || "")
@@ -230,7 +236,7 @@ app.get("/topics/:subject", async (req, res) => {
 
 });
 
-app.post("/formulas", upload.single("image"), async (req, res) => {
+app.post("/formulas", adminAuth.requireAdmin, upload.single("image"), async (req, res) => {
 
     try {
 
@@ -298,7 +304,7 @@ app.get("/formulas", async (req, res) => {
 
 });
 
-app.put("/formulas/:id", upload.single("image"), async (req, res) => {
+app.put("/formulas/:id", adminAuth.requireAdmin, upload.single("image"), async (req, res) => {
 
     try {
 
@@ -345,7 +351,7 @@ app.put("/formulas/:id", upload.single("image"), async (req, res) => {
 
 });
 
-app.delete("/formulas/:id", async (req, res) => {
+app.delete("/formulas/:id", adminAuth.requireAdmin, async (req, res) => {
 
     try {
 
@@ -369,7 +375,7 @@ app.delete("/formulas/:id", async (req, res) => {
 
 });
 
-app.post("/bulk-formulas", upload.single("file"), async (req, res) => {
+app.post("/bulk-formulas", adminAuth.requireAdmin, upload.single("file"), async (req, res) => {
 
     try {
 
@@ -434,7 +440,7 @@ app.get("/assignments", async (req, res) => {
     }
 });
 
-app.post("/bulk-assignments", upload.single("file"), async (req, res) => {
+app.post("/bulk-assignments", adminAuth.requireAdmin, upload.single("file"), async (req, res) => {
     if (!req.file) {
         return res.status(400).json({ success: false, message: "Spreadsheet file is required" });
     }
@@ -491,7 +497,7 @@ app.post("/bulk-assignments", upload.single("file"), async (req, res) => {
     }
 });
 
-app.post("/assignments", async (req, res) => {
+app.post("/assignments", adminAuth.requireAdmin, async (req, res) => {
     try {
         const assignment = await Assignment.create({
             subject: req.body.subject,
@@ -507,7 +513,7 @@ app.post("/assignments", async (req, res) => {
     }
 });
 
-app.put("/assignments/:id", async (req, res) => {
+app.put("/assignments/:id", adminAuth.requireAdmin, async (req, res) => {
     try {
         if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
             return res.status(400).json({ success: false, message: "Invalid assignment id" });
@@ -564,7 +570,7 @@ app.put("/assignments/:id", async (req, res) => {
     }
 });
 
-app.delete("/assignments/:id", async (req, res) => {
+app.delete("/assignments/:id", adminAuth.requireAdmin, async (req, res) => {
     try {
         await Assignment.findByIdAndDelete(req.params.id);
         await Submission.deleteMany({ assignment: req.params.id });
@@ -711,8 +717,8 @@ app.post("/assignments/:id/submissions", (req, res, next) => {
     }
 });
 
-// TODO: /questions exposes answer keys; protect it with admin authentication in the security phase.
-app.get("/questions", async (req, res) => {
+// This endpoint returns answer keys and is restricted to authenticated admins.
+app.get("/questions", adminAuth.requireAdmin, async (req, res) => {
 
     try {
 
@@ -1159,7 +1165,7 @@ app.get("/exam-config/:subject/:topic", async (req, res) => {
     }
 });
 
-app.post("/exam-config", async (req, res) => {
+app.post("/exam-config", adminAuth.requireAdmin, async (req, res) => {
     try {
         const { subject, topic = "", durationMinutes, graceSeconds, maxFlagsBeforeAutoSubmit, showWarnings } = req.body || {};
 
@@ -1205,7 +1211,7 @@ app.post("/exam-config", async (req, res) => {
     }
 });
 
-app.put("/exam-config/:id", async (req, res) => {
+app.put("/exam-config/:id", adminAuth.requireAdmin, async (req, res) => {
     try {
         const { subject, topic = "", durationMinutes } = req.body || {};
 
@@ -1246,7 +1252,7 @@ app.put("/exam-config/:id", async (req, res) => {
     }
 });
 
-app.delete("/exam-config/:id", async (req, res) => {
+app.delete("/exam-config/:id", adminAuth.requireAdmin, async (req, res) => {
     try {
         const config = await ExamConfig.findByIdAndDelete(req.params.id);
 
@@ -1269,7 +1275,7 @@ app.delete("/exam-config/:id", async (req, res) => {
     }
 });
 
-app.post("/add-question", async (req, res) => {
+app.post("/add-question", adminAuth.requireAdmin, async (req, res) => {
 
     try {
 
@@ -1293,7 +1299,7 @@ app.post("/add-question", async (req, res) => {
 
 });
 
-app.post("/update-question/:id", async (req, res) => {
+app.post("/update-question/:id", adminAuth.requireAdmin, async (req, res) => {
 
     try {
 
@@ -1318,7 +1324,7 @@ app.post("/update-question/:id", async (req, res) => {
 
 });
 
-app.delete("/delete-question/:id", async (req, res) => {
+app.delete("/delete-question/:id", adminAuth.requireAdmin, async (req, res) => {
 
     try {
 
@@ -1340,7 +1346,7 @@ app.delete("/delete-question/:id", async (req, res) => {
 
 });
 
-app.delete("/delete-questions", async (req, res) => {
+app.delete("/delete-questions", adminAuth.requireAdmin, async (req, res) => {
 
     try {
 
@@ -1402,7 +1408,7 @@ app.get("/subject-topics/:subject", async (req, res) => {
 
 });
 
-app.post("/bulk-upload", excelUpload.single("file"), async (req, res) => {
+app.post("/bulk-upload", adminAuth.requireAdmin, excelUpload.single("file"), async (req, res) => {
     try {
 
         const workbook = XLSX.read(req.file.buffer, {
@@ -1450,7 +1456,7 @@ app.post("/bulk-upload", excelUpload.single("file"), async (req, res) => {
     }
 });
 
-app.post("/save-pin", async (req, res) => {
+app.post("/save-pin", adminAuth.requireAdmin, async (req, res) => {
 
     try {
 
@@ -1632,9 +1638,8 @@ app.post("/integrity-event", validateIntegrityEvent, enforceIntegrityRateLimit, 
     }
 });
 
-app.get("/integrity-events", async (req, res) => {
+app.get("/integrity-events", adminAuth.requireAdmin, async (req, res) => {
     try {
-        /* TODO: This route is not protected server-side. Lock it down in the security phase before exposing it to admins or students. */
         const { student, subject } = req.query || {};
         const filters = {};
         if (student) {
@@ -1732,7 +1737,7 @@ app.get("/results/:studentKey", async (req, res) => {
 
 });
 
-app.get("/results", async (req, res) => {
+app.get("/results", adminAuth.requireAdmin, async (req, res) => {
 
     try {
 
@@ -1752,7 +1757,7 @@ app.get("/results", async (req, res) => {
 
 
 
-app.delete("/delete-result/:id", async (req, res) => {
+app.delete("/delete-result/:id", adminAuth.requireAdmin, async (req, res) => {
 
     try {
 
@@ -1774,7 +1779,7 @@ app.delete("/delete-result/:id", async (req, res) => {
 
 });
 
-app.delete("/delete-results", async (req, res) => {
+app.delete("/delete-results", adminAuth.requireAdmin, async (req, res) => {
 
     try {
 
@@ -1805,7 +1810,7 @@ app.delete("/delete-results", async (req, res) => {
     }
 
 });
-app.get("/all-pins", async (req, res) => {
+app.get("/all-pins", adminAuth.requireAdmin, async (req, res) => {
 
     try {
 
@@ -1823,7 +1828,7 @@ app.get("/all-pins", async (req, res) => {
 
 });
 
-app.get("/pin-stats", async (req, res) => {
+app.get("/pin-stats", adminAuth.requireAdmin, async (req, res) => {
 
     try {
 
@@ -1857,7 +1862,7 @@ app.get("/pin-stats", async (req, res) => {
 
 });
 
-app.delete("/delete-pin/:id", async (req, res) => {
+app.delete("/delete-pin/:id", adminAuth.requireAdmin, async (req, res) => {
 
     try {
 
@@ -1879,7 +1884,7 @@ app.delete("/delete-pin/:id", async (req, res) => {
 
 });
 
-app.delete("/clear-used-pins", async (req, res) => {
+app.delete("/clear-used-pins", adminAuth.requireAdmin, async (req, res) => {
 
     try {
 
@@ -1905,6 +1910,7 @@ app.delete("/clear-used-pins", async (req, res) => {
 
 app.post(
   "/upload-image",
+  adminAuth.requireAdmin,
   upload.single("image"),
   async (req, res) => {
 
@@ -1926,49 +1932,6 @@ app.post(
       res.json({
         success: true,
         url: result.secure_url
-      });
-
-    } catch (error) {
-
-      console.log(error);
-
-      res.status(500).json({
-        success: false
-      });
-
-    }
-
-  }
-);
-
-app.post(
-  "/bulk-upload",
-  excelUpload.single("file"),
-  async (req, res) => {
-
-    try {
-
-      const workbook = XLSX.read(
-        req.file.buffer,
-        { type: "buffer" }
-      );
-
-      const sheetName =
-        workbook.SheetNames[0];
-
-      const sheet =
-        workbook.Sheets[sheetName];
-
-      const questions =
-        XLSX.utils.sheet_to_json(sheet);
-
-      await Question.insertMany(
-        questions
-      );
-
-      res.json({
-        success: true,
-        count: questions.length
       });
 
     } catch (error) {

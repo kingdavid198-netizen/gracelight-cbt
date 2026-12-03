@@ -134,7 +134,7 @@ Where Wisdom Meets Purpose
 Enter Exam
 </button>
 
-<button class="admin" onclick="adminLogin()">
+<button class="admin" onclick="window.location.href='admin-login.html'">
 Admin Login
 </button>
 
@@ -198,16 +198,6 @@ alert("Invalid Exam PIN");
 }
 
 
-function adminLogin(){
-
-const password=prompt("Enter Admin Password");
-
-if(password==="AYOdeji1975#"){
-window.location.href="admin-dashboard.html";
-}else{
-alert("Wrong Password");
-}
-}
 </script>
 
 </body>

@@ -1,117 +1,85 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<title>Admin Login</title>
-
-<style>
-
-body{
-    font-family:Arial;
-    background:#f4f7ff;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    height:100vh;
-}
-
-.login-box{
-    background:white;
-    width:350px;
-    padding:40px;
-    border-radius:15px;
-    box-shadow:0 0 15px rgba(0,0,0,0.1);
-    text-align:center;
-}
-
-h1{
-    color:#2563eb;
-    margin-bottom:25px;
-}
-
-input{
-    width:100%;
-    padding:12px;
-    margin-bottom:20px;
-    border:1px solid #ccc;
-    border-radius:8px;
-    font-size:16px;
-}
-
-button{
-    width:100%;
-    padding:12px;
-    background:#2563eb;
-    color:white;
-    border:none;
-    border-radius:8px;
-    font-size:16px;
-    cursor:pointer;
-}
-
-button:hover{
-    background:#1d4ed8;
-}
-
-.error{
-    color:red;
-    margin-top:15px;
-}
-
-</style>
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - GraceLight CBT</title>
+    <style>
+        *{box-sizing:border-box}
+        body{
+            min-height:100vh;
+            margin:0;
+            padding:20px;
+            display:grid;
+            place-items:center;
+            font-family:Arial,sans-serif;
+            background:linear-gradient(135deg,#1a237e,#42a5f5);
+        }
+        .login-box{
+            width:min(100%,420px);
+            padding:32px;
+            border-radius:16px;
+            background:#fff;
+            box-shadow:0 12px 32px rgba(0,0,0,.2);
+        }
+        h1{margin-top:0;text-align:center;color:#1a237e}
+        label{display:block;margin-bottom:8px;font-weight:bold}
+        input,button{width:100%;padding:13px;border-radius:8px;font-size:16px}
+        input{border:1px solid #aab2c0;margin-bottom:14px}
+        button{border:0;background:#1a237e;color:#fff;font-weight:bold;cursor:pointer}
+        button:disabled{opacity:.65;cursor:wait}
+        #loginError{min-height:1.4em;color:#a11;margin-bottom:0}
+    </style>
 </head>
-
 <body>
+    <main class="login-box">
+        <h1>Admin Login</h1>
+        <form id="adminLoginForm">
+            <label for="adminPassword">Admin password</label>
+            <input id="adminPassword" name="password" type="password" autocomplete="current-password" required>
+            <button id="loginButton" type="submit">Login</button>
+            <p id="loginError" role="alert" aria-live="polite"></p>
+        </form>
+    </main>
+    <script>
+        const loginForm = document.getElementById("adminLoginForm");
+        const passwordInput = document.getElementById("adminPassword");
+        const loginButton = document.getElementById("loginButton");
+        const loginError = document.getElementById("loginError");
 
-<div class="login-box">
+        loginForm.addEventListener("submit", async event => {
+            event.preventDefault();
+            loginError.textContent = "";
+            loginButton.disabled = true;
 
-<h1>Admin Login</h1>
+            try {
+                const response = await fetch("/admin/login", {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ password: passwordInput.value })
+                });
+                const result = await response.json();
 
-<input type="text"
-id="username"
-placeholder="Enter Username">
-
-<input type="password"
-id="password"
-placeholder="Enter Password">
-
-<button onclick="loginAdmin()">
-Login
-</button>
-
-<p class="error" id="error"></p>
-
-</div>
-
-<script>
-
-function loginAdmin(){
-
-const username =
-document.getElementById("username").value;
-
-const password =
-document.getElementById("password").value;
-
-if(
-username === "kingdave"
-&&
-password === "AYOdeji1975#"
-){
-
-window.location.href =
-"admin-dashboard.html";
-
-}else{
-
-document.getElementById("error").innerHTML =
-"Invalid Admin Login";
-
-}
-
-}
-
-</script>
-
+                if (response.ok && result.success) {
+                    window.location.replace("/admin-dashboard.html");
+                    return;
+                }
+                if (response.status === 429) {
+                    loginError.textContent = "Too many attempts. Please wait before trying again.";
+                } else if (response.status === 503) {
+                    loginError.textContent = "Admin login is not configured. Contact the site administrator.";
+                } else {
+                    loginError.textContent = "Invalid admin password.";
+                }
+                passwordInput.value = "";
+            } catch (error) {
+                console.error("Admin login request failed", error);
+                loginError.textContent = "Unable to contact the server. Please try again.";
+            } finally {
+                loginButton.disabled = false;
+            }
+        });
+    </script>
 </body>
 </html>
