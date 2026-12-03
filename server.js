@@ -507,6 +507,63 @@ app.post("/assignments", async (req, res) => {
     }
 });
 
+app.put("/assignments/:id", async (req, res) => {
+    try {
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            return res.status(400).json({ success: false, message: "Invalid assignment id" });
+        }
+
+        const subject = typeof req.body.subject === "string" ? req.body.subject.trim() : "";
+        const topic = typeof req.body.topic === "string" ? req.body.topic.trim() : "";
+        const title = typeof req.body.title === "string" ? req.body.title.trim() : "";
+        const instructions = typeof req.body.instructions === "string" ? req.body.instructions : "";
+
+        if (!subject || !topic || !title || !instructions.trim()) {
+            return res.status(400).json({
+                success: false,
+                message: "Subject, topic, title, and instructions are required"
+            });
+        }
+
+        let dueDate = null;
+        const dueDateText = typeof req.body.dueDate === "string" ? req.body.dueDate.trim() : "";
+        if (dueDateText) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(dueDateText)) {
+                return res.status(400).json({ success: false, message: "Due date must be a valid date" });
+            }
+            dueDate = new Date(`${dueDateText}T00:00:00.000Z`);
+            if (Number.isNaN(dueDate.getTime()) || dueDate.toISOString().slice(0, 10) !== dueDateText) {
+                return res.status(400).json({ success: false, message: "Due date must be a valid date" });
+            }
+        } else if (req.body.dueDate !== undefined && req.body.dueDate !== null && typeof req.body.dueDate !== "string") {
+            return res.status(400).json({ success: false, message: "Due date must be a valid date or empty" });
+        }
+
+        const assignment = await Assignment.findByIdAndUpdate(
+            req.params.id,
+            {
+                $set: {
+                    subject,
+                    topic,
+                    title,
+                    instructions,
+                    dueDate
+                }
+            },
+            { new: true, runValidators: true }
+        );
+
+        if (!assignment) {
+            return res.status(404).json({ success: false, message: "Assignment not found" });
+        }
+
+        res.json({ success: true, assignment });
+    } catch (error) {
+        console.log(error);
+        res.status(500).json({ success: false, message: "Unable to update assignment" });
+    }
+});
+
 app.delete("/assignments/:id", async (req, res) => {
     try {
         await Assignment.findByIdAndDelete(req.params.id);

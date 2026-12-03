@@ -184,6 +184,26 @@ button:hover{
     margin:5px 8px 5px 0;
 }
 
+.assignment-card-actions{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+}
+
+.assignment-card-actions button{
+    flex:0 0 auto;
+}
+
+.assignment-card-actions .edit-btn,
+.edit-btn{
+    background:#166534;
+}
+
+#assignmentTopic{
+    max-width:100%;
+    box-sizing:border-box;
+}
+
 @media (max-width:700px){
     .admin-nav{
         grid-template-columns:repeat(2, 1fr);
@@ -543,6 +563,7 @@ Total Questions: 0
         <input type="date" id="assignmentDueDate">
         <textarea id="assignmentInstructions" placeholder="Assignment instructions" rows="6"></textarea>
         <button id="saveAssignmentBtn" type="button">Save Assignment</button>
+        <button id="cancelAssignmentEditBtn" type="button" class="danger-button" style="display:none;">Cancel edit</button>
         <hr>
         <h3>Bulk Upload Assignments</h3>
         <p>Spreadsheet columns: Subject, Topic, Title, Instructions (or Content), and optional Due Date.</p>
@@ -611,6 +632,7 @@ let currentPin = "";
 let editingExamConfigId = null;
 let editingFormulaId = null;
 let editingFormulaImage = "";
+let editingAssignmentId = null;
 let examConfigs = [];
     
 let questionEditor;
@@ -1240,27 +1262,70 @@ async function saveAssignment(){
     }
 
     try{
-        const response = await fetch("/assignments", {
-            method:"POST",
+        const editing = Boolean(editingAssignmentId);
+        const response = await fetch(editing ? `/assignments/${editingAssignmentId}` : "/assignments", {
+            method: editing ? "PUT" : "POST",
             headers:{"Content-Type":"application/json"},
             body:JSON.stringify(assignment)
         });
         const result = await response.json();
-        if(!result.success) throw new Error("Unable to save assignment");
+        if(!response.ok || !result.success){
+            if(editing && response.status === 404) resetAssignmentForm();
+            throw new Error(result.message || "Unable to save assignment");
+        }
 
-        document.getElementById("assignmentTopic").value = "";
-        document.getElementById("assignmentTitle").value = "";
-        document.getElementById("assignmentDueDate").value = "";
-        setEditorContent("assignmentInstructions", "assignmentInstructions", "");
+        resetAssignmentForm();
         loadAssignments();
-        alert("Assignment published. Student submissions will appear after students submit their answers.");
+        alert(editing
+            ? "Assignment updated successfully."
+            : "Assignment published. Student submissions will appear after students submit their answers.");
     }catch(error){
         console.log(error);
-        alert("Error saving assignment");
+        alert(error.message || "Error saving assignment");
     }
 }
 
 document.getElementById("saveAssignmentBtn").addEventListener("click", saveAssignment);
+
+function resetAssignmentForm(){
+    editingAssignmentId = null;
+    document.getElementById("assignmentSubject").value = "";
+    document.getElementById("assignmentTopic").value = "";
+    document.getElementById("assignmentTitle").value = "";
+    document.getElementById("assignmentDueDate").value = "";
+    setEditorContent("assignmentInstructions", "assignmentInstructions", "");
+    document.getElementById("saveAssignmentBtn").textContent = "Save Assignment";
+    document.getElementById("cancelAssignmentEditBtn").style.display = "none";
+}
+
+async function editAssignment(id){
+    try{
+        const response = await fetch("/assignments");
+        const assignments = await response.json();
+        const assignment = assignments.find(item => item._id === id);
+        if(!assignment){
+            alert("Assignment not found");
+            return;
+        }
+
+        editingAssignmentId = id;
+        document.getElementById("assignmentSubject").value = assignment.subject || "";
+        document.getElementById("assignmentTopic").value = assignment.topic || "";
+        document.getElementById("assignmentTitle").value = assignment.title || "";
+        document.getElementById("assignmentDueDate").value = assignment.dueDate
+            ? new Date(assignment.dueDate).toISOString().slice(0, 10)
+            : "";
+        setEditorContent("assignmentInstructions", "assignmentInstructions", assignment.instructions || "");
+        document.getElementById("saveAssignmentBtn").textContent = "Save changes";
+        document.getElementById("cancelAssignmentEditBtn").style.display = "block";
+        document.getElementById("assignmentSubject").scrollIntoView({ behavior:"smooth", block:"start" });
+    }catch(error){
+        console.log(error);
+        alert("Unable to load assignment for editing");
+    }
+}
+
+document.getElementById("cancelAssignmentEditBtn").addEventListener("click", resetAssignmentForm);
 
 async function loadAssignments(){
     const assignmentList = document.getElementById("assignmentList");
@@ -1268,6 +1333,9 @@ async function loadAssignments(){
     try{
         const response = await fetch("/assignments");
         const assignments = await response.json();
+        if(editingAssignmentId && !assignments.some(item => item._id === editingAssignmentId)){
+            resetAssignmentForm();
+        }
         if(!assignments.length){
             assignmentList.textContent = "No assignments yet.";
             return;
@@ -1278,8 +1346,11 @@ async function loadAssignments(){
                 <h4>${escapeHTML(assignment.title)}</h4>
                 <div>${assignment.dueDate ? `Due ${escapeHTML(new Date(assignment.dueDate).toLocaleDateString())}` : "No due date"}</div>
                 <div class="rich-content" data-assignment-preview="${index}"></div>
-                <button type="button" onclick="loadAssignmentSubmissions('${assignment._id}')">View Submissions</button>
-                <button type="button" class="danger-button" onclick="deleteAssignment('${assignment._id}')">Delete</button>
+                <div class="assignment-card-actions">
+                    <button type="button" class="edit-btn" onclick="editAssignment('${assignment._id}')">Edit</button>
+                    <button type="button" onclick="loadAssignmentSubmissions('${assignment._id}')">View Submissions</button>
+                    <button type="button" class="danger-button" onclick="deleteAssignment('${assignment._id}')">Delete</button>
+                </div>
             </div>
         `).join("");
         assignments.forEach((assignment, index) =>
