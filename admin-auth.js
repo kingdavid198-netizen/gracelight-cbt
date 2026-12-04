@@ -139,7 +139,7 @@ function createAdminAuth({
         const claims = verifySession(getCookie(req, SESSION_COOKIE), env.SESSION_SECRET, now());
         if (!claims) return unauthenticated(res);
 
-        if (["POST", "PUT", "DELETE"].includes(req.method) && !isSameOrigin(req)) {
+        if (["POST", "PUT", "PATCH", "DELETE"].includes(req.method) && !isSameOrigin(req)) {
             return res.status(403).json({ success: false, message: "Request origin is not allowed" });
         }
 

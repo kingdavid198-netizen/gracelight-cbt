@@ -20,6 +20,7 @@ async function startTestServer({ env, now, logger, loginAttemptLimit } = {}) {
     app.get("/get-pin", auth.requireAdmin, (req, res) => res.json({ pins: [] }));
     app.get("/protected", auth.requireAdmin, (req, res) => res.json({ success: true }));
     app.post("/protected", auth.requireAdmin, (req, res) => res.json({ success: true }));
+    app.patch("/protected", auth.requireAdmin, (req, res) => res.json({ success: true }));
 
     const server = app.listen(0, "127.0.0.1");
     await once(server, "listening");
@@ -175,4 +176,26 @@ test("protected mutations require a same-origin request", async t => {
     const cookie = sessionCookie(login);
     const response = await postJson(context.baseUrl, "/protected", {}, { Origin: "https://attacker.example", Cookie: cookie });
     assert.equal(response.status, 403);
+
+    const sameOriginPatch = await fetch(`${context.baseUrl}/protected`, {
+        method: "PATCH",
+        headers: {
+            "Content-Type": "application/json",
+            Origin: context.baseUrl,
+            Cookie: cookie
+        },
+        body: JSON.stringify({})
+    });
+    assert.equal(sameOriginPatch.status, 200);
+
+    const crossOriginPatch = await fetch(`${context.baseUrl}/protected`, {
+        method: "PATCH",
+        headers: {
+            "Content-Type": "application/json",
+            Origin: "https://attacker.example",
+            Cookie: cookie
+        },
+        body: JSON.stringify({})
+    });
+    assert.equal(crossOriginPatch.status, 403);
 });

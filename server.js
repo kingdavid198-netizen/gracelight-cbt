@@ -9,6 +9,8 @@ const { connect, requireTestDatabase } = require("./db-connect");
 const crypto = require("crypto");
 const { createAdminAuth } = require("./admin-auth");
 const { createUsePinHandler } = require("./pin-auth");
+const Student = require("./Student");
+const { registerStudentAdminRoutes } = require("./student-admin");
 const Question = require("./Question");
 const ExamAttempt = require("./ExamAttempt");
 const CandidatePhoto = require("./CandidatePhoto");
@@ -134,6 +136,7 @@ const adminAuth = createAdminAuth();
 app.post("/admin/login", adminAuth.login);
 app.post("/admin/logout", adminAuth.logout);
 app.get("/admin/session", adminAuth.requireAdmin, adminAuth.session);
+registerStudentAdminRoutes(app, { Student, adminAuth });
 
 app.get("/.well-known/assetlinks.json", (req, res) => {
     const packageName = process.env.ANDROID_PACKAGE_NAME?.trim();

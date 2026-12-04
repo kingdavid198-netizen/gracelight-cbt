@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Roster - GraceLight CBT</title>
+    <style>
+        :root { font-family: Arial, sans-serif; color: #172033; background: #f3f6fb; }
+        body { margin: 0; padding: 24px; }
+        main { max-width: 1100px; margin: auto; }
+        h1, h2 { color: #1e3a8a; }
+        section { background: white; border: 1px solid #d8deea; border-radius: 10px; padding: 20px; margin: 18px 0; }
+        button, input { font: inherit; padding: 9px 12px; }
+        button { border: 0; border-radius: 6px; background: #1d4ed8; color: white; cursor: pointer; }
+        button.secondary { background: #475569; }
+        button.danger { background: #b91c1c; }
+        button:disabled { opacity: .6; cursor: wait; }
+        input { border: 1px solid #aeb8ca; border-radius: 5px; }
+        .toolbar, .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+        .toolbar { justify-content: space-between; }
+        .status { min-height: 1.4em; margin-top: 10px; }
+        .error { color: #b91c1c; }
+        .success { color: #166534; }
+        .notice { background: #fff7ed; border-left: 4px solid #f97316; padding: 12px; }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+        th, td { padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+        th { background: #eff6ff; }
+        td.actions { white-space: nowrap; }
+        td.actions button { margin: 2px; }
+        #oneTimeCodes { border: 1px solid #f59e0b; }
+        #codeList { max-height: 320px; overflow: auto; }
+        .pagination { display: flex; gap: 12px; align-items: center; margin-top: 14px; }
+        .row-details { color: #475569; margin: 5px 0; }
+        @media print { body { background: white; } }
+    </style>
+</head>
+<body>
+<main>
+    <div class="toolbar">
+        <h1>Student Roster</h1>
+        <button id="backButton" class="secondary" type="button">Back to dashboard</button>
+    </div>
+
+    <section>
+        <h2>Upload student list</h2>
+        <p>Upload an Excel or CSV file with columns: registrationNumber, fullName, class. Rows with an empty name are skipped. Duplicate registration numbers are all skipped and reported. Existing students have their name/class updated; their access codes are not reset. Names and classes beginning with =, +, -, or @ are accepted as text; downloaded spreadsheets escape these values to prevent formula execution.</p>
+        <form id="importForm">
+            <input id="rosterFile" type="file" accept=".xlsx,.xls,.csv" required>
+            <button id="importButton" type="submit">Upload roster</button>
+        </form>
+        <div id="importStatus" class="status" role="status" aria-live="polite"></div>
+        <div id="importReport"></div>
+    </section>
+
+    <section id="oneTimeCodes" hidden>
+        <h2>One-time student codes</h2>
+        <p class="notice">These codes are shown only now and cannot be shown again. Download or print them securely before continuing with another upload or reset. New codes are added here; resetting the same student replaces that student's displayed code. Dismiss this panel to clear all codes, or reset a code if a response is lost.</p>
+        <div class="toolbar">
+            <div class="toolbar">
+                <button id="downloadCsv" type="button">Download CSV</button>
+                <button id="downloadExcel" type="button">Download Excel</button>
+                <button id="printCodes" type="button">Print code slips</button>
+            </div>
+            <button id="dismissCodes" class="secondary" type="button">Dismiss and clear codes</button>
+        </div>
+        <div id="codeList" class="table-wrap"></div>
+    </section>
+
+    <section>
+        <h2>Students</h2>
+        <form id="searchForm" class="filters">
+            <input id="searchQuery" type="search" placeholder="Search name or registration number">
+            <input id="classFilter" type="text" placeholder="Filter by class">
+            <button type="submit">Search</button>
+            <button id="clearSearch" class="secondary" type="button">Clear</button>
+        </form>
+        <div id="studentStatus" class="status" role="status" aria-live="polite"></div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Registration number</th>
+                    <th>Full name</th>
+                    <th>Class</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody id="studentRows"></tbody>
+            </table>
+        </div>
+        <div class="pagination">
+            <button id="previousPage" class="secondary" type="button">Previous</button>
+            <span id="pageLabel"></span>
+            <button id="nextPage" class="secondary" type="button">Next</button>
+        </div>
+    </section>
+</main>
+
+<script>
+const adminLoginPath = "/admin-login.html";
+const pageSize = 50;
+const schoolName = "GraceLight Learning Centre, Oda";
+const loginUrl = new URL("/login.html", window.location.origin).href;
+let currentPage = 1;
+let totalStudents = 0;
+let oneTimeCodes = [];
+document.documentElement.style.visibility = "hidden";
+
+async function adminFetch(input, options = {}) {
+    const response = await fetch(input, {
+        ...options,
+        credentials: "same-origin",
+        cache: "no-store"
+    });
+    if (response.status === 401) {
+        window.location.replace(adminLoginPath);
+        throw new Error("Admin session expired");
+    }
+    return response;
+}
+
+function setStatus(element, message, isError = false) {
+    element.textContent = message;
+    element.className = isError ? "status error" : "status";
+}
+
+function escapeHTML(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        "\"": "&quot;",
+        "'": "&#39;"
+    })[character]);
+}
+
+async function verifyAdmin() {
+    try {
+        const response = await adminFetch("/admin/session");
+        if (!response.ok) throw new Error("Unable to verify admin session");
+        document.documentElement.style.visibility = "";
+        await loadStudents();
+    } catch (error) {
+        console.error("Unable to verify the admin session:", error);
+        window.location.replace(adminLoginPath);
+    }
+}
+
+function renderReport(report) {
+    const target = document.getElementById("importReport");
+    target.replaceChildren();
+    if (!report) return;
+
+    const summary = document.createElement("p");
+    const duplicateRowCount = (report.duplicates || []).reduce((count, item) => count + item.rows.length, 0);
+    summary.textContent = `Created: ${report.created || 0}; updated: ${report.updated || 0}; skipped: ${report.skipped || 0}; duplicate groups: ${(report.duplicates || []).length} (${duplicateRowCount} rows).`;
+    target.appendChild(summary);
+
+    const details = [
+        ["Duplicate registrations", report.duplicates || []],
+        ["Skipped or invalid rows", report.invalid || []],
+        ["Rows with save errors", report.failed || []]
+    ];
+    details.forEach(([label, entries]) => {
+        if (!entries.length) return;
+        const heading = document.createElement("h3");
+        heading.textContent = label;
+        const list = document.createElement("ul");
+        entries.forEach(entry => {
+            const item = document.createElement("li");
+            if (entry.registrationNumber) {
+                item.textContent = `${entry.registrationNumber}: rows ${entry.rows.join(", ")}`;
+            } else {
+                item.textContent = `Row ${entry.row || "unknown"}: ${entry.reason || "not processed"}`;
+            }
+            list.appendChild(item);
+        });
+        target.append(heading, list);
+    });
+}
+
+function showOneTimeCodes(codes) {
+    if (!Array.isArray(codes) || !codes.length) return;
+    const indexesByRegistrationNumber = new Map(oneTimeCodes.map((student, index) => [
+        String(student.registrationNumber).trim().toUpperCase().replace(/\s+/g, " "),
+        index
+    ]));
+    codes.forEach(item => {
+        const student = {
+            registrationNumber: item.registrationNumber,
+            fullName: item.fullName,
+            class: item.class || "",
+            code: item.code
+        };
+        const key = String(student.registrationNumber).trim().toUpperCase().replace(/\s+/g, " ");
+        const existingIndex = indexesByRegistrationNumber.get(key);
+        if (existingIndex === undefined) {
+            indexesByRegistrationNumber.set(key, oneTimeCodes.length);
+            oneTimeCodes.push(student);
+        } else {
+            oneTimeCodes[existingIndex] = student;
+        }
+    });
+
+    const table = document.createElement("table");
+    const header = document.createElement("tr");
+    ["Registration number", "Full name", "Class", "Access code"].forEach(label => {
+        const cell = document.createElement("th");
+        cell.textContent = label;
+        header.appendChild(cell);
+    });
+    const head = document.createElement("thead");
+    head.appendChild(header);
+    table.appendChild(head);
+    const body = document.createElement("tbody");
+    oneTimeCodes.forEach(student => {
+        const row = document.createElement("tr");
+        [student.registrationNumber, student.fullName, student.class, student.code].forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+        body.appendChild(row);
+    });
+    table.appendChild(body);
+    document.getElementById("codeList").replaceChildren(table);
+    document.getElementById("oneTimeCodes").hidden = false;
+    document.getElementById("oneTimeCodes").scrollIntoView({ behavior: "smooth" });
+}
+
+function pendingCodesReminder() {
+    if (!oneTimeCodes.length) return "";
+    const count = oneTimeCodes.length;
+    const noun = count === 1 ? "code is" : "codes are";
+    return `${count} one-time student ${noun} still on screen. Download or print them before continuing. ` +
+        "Continuing may replace a displayed code if you reset that student.";
+}
+
+function confirmPendingCodes(action) {
+    const reminder = pendingCodesReminder();
+    return !reminder || confirm(`${reminder} Continue with ${action}?`);
+}
+
+function clearOneTimeCodes() {
+    oneTimeCodes = [];
+    document.getElementById("codeList").replaceChildren();
+    document.getElementById("oneTimeCodes").hidden = true;
+}
+
+function spreadsheetRows() {
+    return [
+        ["Registration number", "Full name", "Class", "Access code", "School", "Login address"],
+        ...oneTimeCodes.map(student => [
+            student.registrationNumber,
+            student.fullName,
+            student.class,
+            student.code,
+            schoolName,
+            loginUrl
+        ])
+    ];
+}
+
+function safeSpreadsheetCell(value) {
+    const text = String(value == null ? "" : value);
+    return /^\s*[=+\-@]/.test(text) ? `'${text}` : text;
+}
+
+function downloadFile(filename, content, type) {
+    const blob = new Blob([content], { type });
+    const objectUrl = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = objectUrl;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+}
+
+function downloadCsv() {
+    const csv = spreadsheetRows().map(row => row.map(value => {
+        const safeValue = safeSpreadsheetCell(value).replace(/"/g, '""');
+        return `"${safeValue}"`;
+    }).join(",")).join("\r\n");
+    downloadFile("student-access-codes.csv", `\uFEFF${csv}`, "text/csv;charset=utf-8");
+}
+
+function xmlEscape(value) {
+    return safeSpreadsheetCell(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&apos;");
+}
+
+function downloadExcel() {
+    const rows = spreadsheetRows().map(row => `<Row>${row.map(value =>
+        `<Cell><Data ss:Type="String">${xmlEscape(value)}</Data></Cell>`
+    ).join("")}</Row>`).join("");
+    const workbook = `<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+<Worksheet ss:Name="Student codes"><Table>${rows}</Table></Worksheet></Workbook>`;
+    downloadFile("student-access-codes.xls", workbook, "application/vnd.ms-excel;charset=utf-8");
+}
+
+function printCodes() {
+    if (!oneTimeCodes.length) return;
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) {
+        alert("Allow the print window, then try again. You can also download the code sheet.");
+        return;
+    }
+
+    const slips = oneTimeCodes.map(student => `
+        <article class="slip">
+            <h2>${escapeHTML(schoolName)}</h2>
+            <p><strong>Student:</strong> ${escapeHTML(student.fullName)}</p>
+            <p><strong>Class:</strong> ${escapeHTML(student.class)}</p>
+            <p><strong>Registration number:</strong> ${escapeHTML(student.registrationNumber)}</p>
+            <p class="code">${escapeHTML(student.code)}</p>
+            <p>Sign in at: ${escapeHTML(loginUrl)}</p>
+            <p>Keep this code private. Contact the school if you need a reset.</p>
+        </article>
+    `).join("");
+    printWindow.document.open();
+    printWindow.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Student access codes</title>
+        <style>body{font-family:Arial,sans-serif}.slip{border:1px dashed #555;padding:18px;margin:12px;page-break-after:always}.code{font-size:24px;font-weight:bold;letter-spacing:3px}</style>
+        </head><body>${slips}</body></html>`);
+    printWindow.document.close();
+    printWindow.addEventListener("afterprint", () => {
+        printWindow.close();
+        clearOneTimeCodes();
+    }, { once: true });
+    printWindow.focus();
+    printWindow.print();
+}
+
+async function loadStudents() {
+    const query = document.getElementById("searchQuery").value.trim();
+    const className = document.getElementById("classFilter").value.trim();
+    const params = new URLSearchParams({ page: String(currentPage), limit: String(pageSize) });
+    if (query) params.set("q", query);
+    if (className) params.set("class", className);
+    const status = document.getElementById("studentStatus");
+    setStatus(status, "Loading students...");
+
+    try {
+        const response = await adminFetch(`/admin/students?${params.toString()}`);
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message || "Unable to load students.");
+        totalStudents = result.pagination.total;
+        renderStudents(result.students);
+        const lastPage = Math.max(1, Math.ceil(totalStudents / pageSize));
+        document.getElementById("pageLabel").textContent = `Page ${currentPage} of ${lastPage} (${totalStudents} students)`;
+        document.getElementById("previousPage").disabled = currentPage <= 1;
+        document.getElementById("nextPage").disabled = currentPage >= lastPage;
+        setStatus(status, "");
+    } catch (error) {
+        console.error("Unable to load students:", error);
+        setStatus(status, error.message || "Unable to load students.", true);
+    }
+}
+
+function renderStudents(students) {
+    const target = document.getElementById("studentRows");
+    target.replaceChildren();
+    students.forEach(student => {
+        const row = document.createElement("tr");
+        [student.registrationNumber, student.fullName, student.class, student.active ? "Active" : "Inactive"].forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = value || "";
+            row.appendChild(cell);
+        });
+
+        const actions = document.createElement("td");
+        actions.className = "actions";
+        const edit = document.createElement("button");
+        edit.type = "button";
+        edit.textContent = "Edit";
+        edit.addEventListener("click", () => editStudent(student));
+        const active = document.createElement("button");
+        active.type = "button";
+        active.className = student.active ? "danger" : "secondary";
+        active.textContent = student.active ? "Deactivate" : "Activate";
+        active.addEventListener("click", () => setStudentActive(student, !student.active));
+        const reset = document.createElement("button");
+        reset.type = "button";
+        reset.textContent = "Reset code";
+        reset.addEventListener("click", () => resetStudentCode(student));
+        actions.append(edit, active, reset);
+        row.appendChild(actions);
+        target.appendChild(row);
+    });
+}
+
+async function editStudent(student) {
+    const fullName = prompt("Full name:", student.fullName);
+    if (fullName === null) return;
+    const className = prompt("Class:", student.class || "");
+    if (className === null) return;
+    await patchStudent(student, { fullName, class: className });
+}
+
+async function setStudentActive(student, active) {
+    const verb = active ? "activate" : "deactivate";
+    if (!confirm(`Are you sure you want to ${verb} ${student.fullName}?`)) return;
+    await patchStudent(student, { active });
+}
+
+async function patchStudent(student, updates) {
+    const status = document.getElementById("studentStatus");
+    try {
+        const response = await adminFetch(`/admin/students/${encodeURIComponent(student.id)}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(updates)
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.message || "Unable to update student.");
+        setStatus(status, "Student updated.");
+        await loadStudents();
+    } catch (error) {
+        console.error("Unable to update student:", error);
+        setStatus(status, error.message || "Unable to update student.", true);
+    }
+}
+
+async function resetStudentCode(student) {
+    const reminder = pendingCodesReminder();
+    const resetMessage = reminder
+        ? `${reminder}\n\nReset the access code for ${student.fullName}? The new code will be shown once.`
+        : `Reset the access code for ${student.fullName}? The new code will be shown once.`;
+    if (!confirm(resetMessage)) return;
+    const status = document.getElementById("studentStatus");
+    try {
+        const response = await adminFetch(`/admin/students/${encodeURIComponent(student.id)}/reset-code`, {
+            method: "POST"
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.message || "Unable to reset the code.");
+        showOneTimeCodes([{
+            registrationNumber: result.student.registrationNumber,
+            fullName: result.student.fullName,
+            class: result.student.class,
+            code: result.code
+        }]);
+        document.getElementById("importReport").replaceChildren();
+        setStatus(document.getElementById("importStatus"), "");
+        await loadStudents();
+        setStatus(status, `New code issued for ${result.student.registrationNumber} (${result.student.fullName}).`);
+    } catch (error) {
+        console.error("Unable to reset student code:", error);
+        setStatus(status, error.message || "Unable to reset the code.", true);
+    }
+}
+
+document.getElementById("importForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const file = document.getElementById("rosterFile").files[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+        setStatus(document.getElementById("importStatus"), "The roster file exceeds the 5 MB limit.", true);
+        return;
+    }
+    if (!confirmPendingCodes("the upload")) return;
+    const formData = new FormData();
+    formData.append("file", file);
+    const button = document.getElementById("importButton");
+    const status = document.getElementById("importStatus");
+    button.disabled = true;
+    setStatus(status, "Uploading and processing roster...");
+    try {
+        const response = await adminFetch("/admin/students/import", { method: "POST", body: formData });
+        const result = await response.json();
+        renderReport(result.report);
+        showOneTimeCodes(result.codes);
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "The roster import did not complete.");
+        }
+        setStatus(status, "Roster processed. Newly created student codes are shown once below.");
+        currentPage = 1;
+        await loadStudents();
+    } catch (error) {
+        console.error("Student roster upload failed:", error);
+        setStatus(status, error.message || "Unable to upload the roster.", true);
+    } finally {
+        button.disabled = false;
+    }
+});
+
+document.getElementById("searchForm").addEventListener("submit", event => {
+    event.preventDefault();
+    currentPage = 1;
+    loadStudents();
+});
+document.getElementById("clearSearch").addEventListener("click", () => {
+    document.getElementById("searchQuery").value = "";
+    document.getElementById("classFilter").value = "";
+    currentPage = 1;
+    loadStudents();
+});
+document.getElementById("previousPage").addEventListener("click", () => {
+    currentPage = Math.max(1, currentPage - 1);
+    loadStudents();
+});
+document.getElementById("nextPage").addEventListener("click", () => {
+    if (currentPage * pageSize < totalStudents) currentPage += 1;
+    loadStudents();
+});
+document.getElementById("backButton").addEventListener("click", () => {
+    window.location.href = "admin-dashboard.html";
+});
+document.getElementById("downloadCsv").addEventListener("click", downloadCsv);
+document.getElementById("downloadExcel").addEventListener("click", downloadExcel);
+document.getElementById("printCodes").addEventListener("click", printCodes);
+document.getElementById("dismissCodes").addEventListener("click", clearOneTimeCodes);
+window.addEventListener("beforeunload", () => {
+    oneTimeCodes = [];
+});
+
+verifyAdmin();
+</script>
+</body>
+</html>
