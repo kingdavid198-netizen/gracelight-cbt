@@ -92,6 +92,20 @@ function makeStudentModel(records = []) {
             return student;
         }
 
+        static findById(id) {
+            const student = records.find(record => String(record._id) === String(id));
+            return new FakeQuery(student || null);
+        }
+
+        static async deleteOne(filters) {
+            const index = records.findIndex(record =>
+                String(record._id) === String(filters._id) &&
+                (filters.registrationNumber === undefined || record.registrationNumber === filters.registrationNumber));
+            if (index < 0) return { deletedCount: 0 };
+            records.splice(index, 1);
+            return { deletedCount: 1 };
+        }
+
         static findByIdAndUpdate(id, update) {
             const student = records.find(record => String(record._id) === String(id));
             if (student) Object.assign(student, update.$set);
@@ -562,6 +576,92 @@ test("adding a student from another origin is refused", async t => {
     assert.equal(records.length, 0);
 });
 
+function deleteStudentRequest(context, cookie, id, body, origin = context.baseUrl) {
+    return fetch(`${context.baseUrl}/admin/students/${id}`, {
+        method: "DELETE",
+        headers: { Cookie: cookie, Origin: origin, "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+    });
+}
+
+function deletableRecords() {
+    return [
+        {
+            _id: "507f1f77bcf86cd799439011",
+            registrationNumber: "GLC/2026/0004",
+            fullName: "Emmanuel Student",
+            class: "SS3",
+            active: true,
+            accessCodeHash: "hash-one"
+        },
+        {
+            _id: "507f1f77bcf86cd799439012",
+            registrationNumber: "GLC/2026/0010",
+            fullName: "Mary Student",
+            class: "SS3",
+            active: true,
+            accessCodeHash: "hash-two"
+        }
+    ];
+}
+
+test("deleting a student requires the matching registration number and removes only that student", async t => {
+    const records = deletableRecords();
+    const context = await startTestServer({ Student: makeStudentModel(records) });
+    t.after(context.close);
+    const cookie = await loginAsAdmin(context.baseUrl);
+
+    const wrong = await deleteStudentRequest(context, cookie, records[0]._id, { confirmRegistrationNumber: "GLC/2026/0010" });
+    assert.equal(wrong.status, 400);
+    assert.equal(records.length, 2);
+
+    const response = await deleteStudentRequest(context, cookie, records[0]._id, { confirmRegistrationNumber: " glc/2026/0004 " });
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get("cache-control"), /no-store/i);
+    const body = await response.json();
+    assert.deepEqual(body.deleted, { registrationNumber: "GLC/2026/0004", fullName: "Emmanuel Student" });
+    assert.equal(JSON.stringify(body).includes("hash"), false);
+    assert.deepEqual(records.map(student => student.registrationNumber), ["GLC/2026/0010"]);
+
+    const again = await deleteStudentRequest(context, cookie, "507f1f77bcf86cd799439011", { confirmRegistrationNumber: "GLC/2026/0004" });
+    assert.equal(again.status, 404);
+});
+
+test("a deleted registration number can be added again", async t => {
+    const records = deletableRecords();
+    const context = await startTestServer({ Student: makeStudentModel(records) });
+    t.after(context.close);
+    const cookie = await loginAsAdmin(context.baseUrl);
+
+    assert.equal((await deleteStudentRequest(context, cookie, records[0]._id, { confirmRegistrationNumber: "GLC/2026/0004" })).status, 200);
+    const added = await postNewStudent(context, cookie, { registrationNumber: "GLC/2026/0004", fullName: "Emmanuel Okwusi Awajowa", class: "SS3" });
+    assert.equal(added.status, 201);
+    assert.equal(records.length, 2);
+});
+
+test("deleting a student rejects bad requests", async t => {
+    const records = deletableRecords();
+    const context = await startTestServer({ Student: makeStudentModel(records) });
+    t.after(context.close);
+    const cookie = await loginAsAdmin(context.baseUrl);
+
+    for (const [id, body] of [
+        [records[0]._id, {}],
+        [records[0]._id, { confirmRegistrationNumber: { $ne: "" } }],
+        [records[0]._id, { confirmRegistrationNumber: "GLC/2026/0004", force: true }],
+        ["not-an-id", { confirmRegistrationNumber: "GLC/2026/0004" }]
+    ]) {
+        const response = await deleteStudentRequest(context, cookie, id, body);
+        assert.equal(response.status, 400, JSON.stringify(body));
+    }
+    const missing = await deleteStudentRequest(context, cookie, "507f1f77bcf86cd799439099", { confirmRegistrationNumber: "GLC/2026/0004" });
+    assert.equal(missing.status, 404);
+
+    const crossOrigin = await deleteStudentRequest(context, cookie, records[0]._id, { confirmRegistrationNumber: "GLC/2026/0004" }, "https://evil.example");
+    assert.equal(crossOrigin.status, 403);
+    assert.equal(records.length, 2);
+});
+
 test("every student-admin route rejects requests without an admin cookie", async t => {
     const context = await startTestServer();
     t.after(context.close);
@@ -571,7 +671,8 @@ test("every student-admin route rejects requests without an admin cookie", async
         ["POST", "/admin/students"],
         ["POST", "/admin/students/import"],
         ["PATCH", `/admin/students/${studentId}`],
-        ["POST", `/admin/students/${studentId}/reset-code`]
+        ["POST", `/admin/students/${studentId}/reset-code`],
+        ["DELETE", `/admin/students/${studentId}`]
     ];
 
     for (const [method, route] of routes) {

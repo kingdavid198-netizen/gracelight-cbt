@@ -523,6 +523,45 @@ function registerStudentAdminRoutes(app, { Student, adminAuth, logger = console 
         }
     });
 
+    app.delete("/admin/students/:id", setNoStore, adminAuth.requireAdmin, async (req, res) => {
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+            return res.status(400).json({ success: false, message: "Student ID is invalid." });
+        }
+        const body = req.body;
+        if (!body || typeof body !== "object" || Array.isArray(body) ||
+            Object.keys(body).some(key => key !== "confirmRegistrationNumber") ||
+            (typeof body.confirmRegistrationNumber !== "string" && typeof body.confirmRegistrationNumber !== "number")) {
+            return res.status(400).json({ success: false, message: "Type the student's registration number to confirm." });
+        }
+
+        try {
+            const student = await Student.findById(req.params.id)
+                .select("registrationNumber fullName")
+                .lean();
+            if (!student) return res.status(404).json({ success: false, message: "Student was not found." });
+
+            // The typed number must match, so a mis-click cannot delete the wrong student.
+            if (normalizeRegistrationNumber(body.confirmRegistrationNumber) !== student.registrationNumber) {
+                return res.status(400).json({
+                    success: false,
+                    message: "The registration number you typed does not match this student. Nothing was deleted."
+                });
+            }
+
+            const result = await Student.deleteOne({ _id: req.params.id, registrationNumber: student.registrationNumber });
+            if (!result || result.deletedCount !== 1) {
+                return res.status(404).json({ success: false, message: "Student was not found." });
+            }
+            return res.json({
+                success: true,
+                deleted: { registrationNumber: student.registrationNumber, fullName: student.fullName }
+            });
+        } catch (error) {
+            logger.error(`Student delete failed (${error.name || "Error"}).`);
+            return res.status(500).json({ success: false, message: "Unable to delete this student." });
+        }
+    });
+
     app.post("/admin/students/:id/reset-code", setNoStore, adminAuth.requireAdmin, async (req, res) => {
         if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
             return res.status(400).json({ success: false, message: "Student ID is invalid." });

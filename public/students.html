@@ -14,6 +14,7 @@
         button { border: 0; border-radius: 6px; background: #1d4ed8; color: white; cursor: pointer; }
         button.secondary { background: #475569; }
         button.danger { background: #b91c1c; }
+        button.delete { background: white; color: #b91c1c; border: 1px solid #b91c1c; }
         button:disabled { opacity: .6; cursor: wait; }
         input { border: 1px solid #aeb8ca; border-radius: 5px; }
         .toolbar, .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
@@ -411,7 +412,12 @@ function renderStudents(students) {
         reset.type = "button";
         reset.textContent = "Reset code";
         reset.addEventListener("click", () => resetStudentCode(student));
-        actions.append(edit, active, reset);
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "delete";
+        remove.textContent = "Delete";
+        remove.addEventListener("click", () => deleteStudent(student));
+        actions.append(edit, active, reset, remove);
         row.appendChild(actions);
         target.appendChild(row);
     });
@@ -429,6 +435,47 @@ async function setStudentActive(student, active) {
     const verb = active ? "activate" : "deactivate";
     if (!confirm(`Are you sure you want to ${verb} ${student.fullName}?`)) return;
     await patchStudent(student, { active });
+}
+
+async function deleteStudent(student) {
+    const typed = prompt(
+        `Delete ${student.fullName} (${student.registrationNumber}) from the roster?\n\n` +
+        "This removes their roster entry and access code. Their exam results are kept. " +
+        "If the student has left the school, use Deactivate instead.\n\n" +
+        "To confirm, type their registration number exactly:"
+    );
+    if (typed === null) return;
+    const status = document.getElementById("studentStatus");
+    if (typed.trim().toUpperCase().replace(/\s+/g, " ") !== String(student.registrationNumber).toUpperCase()) {
+        setStatus(status, "The registration number you typed does not match. Nothing was deleted.", true);
+        return;
+    }
+    try {
+        const response = await adminFetch(`/admin/students/${encodeURIComponent(student.id)}`, {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ confirmRegistrationNumber: typed })
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.message || "Unable to delete this student.");
+
+        const deletedKey = String(student.registrationNumber).toUpperCase();
+        const remainingCodes = oneTimeCodes.filter(item => String(item.registrationNumber).trim().toUpperCase().replace(/\s+/g, " ") !== deletedKey);
+        if (remainingCodes.length !== oneTimeCodes.length) {
+            oneTimeCodes = [];
+            if (remainingCodes.length) {
+                showOneTimeCodes(remainingCodes);
+            } else {
+                document.getElementById("codeList").replaceChildren();
+                document.getElementById("oneTimeCodes").hidden = true;
+            }
+        }
+        await loadStudents();
+        setStatus(status, `Deleted ${result.deleted.registrationNumber} (${result.deleted.fullName}) from the roster.`);
+    } catch (error) {
+        console.error("Unable to delete student:", error);
+        setStatus(status, error.message || "Unable to delete this student.", true);
+    }
 }
 
 async function patchStudent(student, updates) {
