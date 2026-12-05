@@ -465,12 +465,110 @@ test("reset-code returns a new code once and stores only its hash", async t => {
     assert.equal(JSON.stringify(body).includes("accessCodeHash"), false);
 });
 
+function postNewStudent(context, cookie, body, origin = context.baseUrl) {
+    return fetch(`${context.baseUrl}/admin/students`, {
+        method: "POST",
+        headers: { Cookie: cookie, Origin: origin, "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+    });
+}
+
+test("adding one student returns a new code once and stores only its hash", async t => {
+    const records = [];
+    const context = await startTestServer({ Student: makeStudentModel(records) });
+    t.after(context.close);
+    const cookie = await loginAsAdmin(context.baseUrl);
+
+    const response = await postNewStudent(context, cookie, {
+        registrationNumber: "  glt-150 ",
+        fullName: "  Chioma Okeke ",
+        class: " JSS1 "
+    });
+    assert.equal(response.status, 201);
+    assert.match(response.headers.get("cache-control"), /no-store/i);
+    const body = await response.json();
+
+    assert.equal(body.success, true);
+    assert.equal(body.student.registrationNumber, "GLT-150");
+    assert.equal(body.student.fullName, "Chioma Okeke");
+    assert.equal(body.student.class, "JSS1");
+    assert.equal(body.student.active, true);
+    assert.equal(body.code.length, 6);
+    assert.ok([...body.code].every(character => CODE_ALPHABET.includes(character)));
+    assert.equal(JSON.stringify(body).includes("accessCodeHash"), false);
+
+    assert.equal(records.length, 1);
+    assert.equal(await verifyPassword(body.code, records[0].accessCodeHash), true);
+    assert.equal(Object.prototype.hasOwnProperty.call(records[0], "code"), false);
+    assert.ok(records[0].accessCodeUpdatedAt instanceof Date);
+});
+
+test("adding a student whose registration number already exists is refused and keeps the old code", async t => {
+    const records = [{
+        _id: "507f1f77bcf86cd799439011",
+        registrationNumber: "GLT-150",
+        fullName: "Existing Student",
+        class: "JSS1",
+        active: true,
+        accessCodeHash: "existing-hash",
+        accessCodeUpdatedAt: new Date("2026-01-01T00:00:00.000Z")
+    }];
+    const context = await startTestServer({ Student: makeStudentModel(records) });
+    t.after(context.close);
+    const cookie = await loginAsAdmin(context.baseUrl);
+
+    const response = await postNewStudent(context, cookie, { registrationNumber: "glt-150", fullName: "Someone Else", class: "JSS2" });
+    assert.equal(response.status, 409);
+    const body = await response.json();
+    assert.equal(body.success, false);
+    assert.equal(body.code, undefined);
+    assert.equal(records.length, 1);
+    assert.equal(records[0].fullName, "Existing Student");
+    assert.equal(records[0].accessCodeHash, "existing-hash");
+});
+
+test("adding a student validates the details", async t => {
+    const records = [];
+    const context = await startTestServer({ Student: makeStudentModel(records) });
+    t.after(context.close);
+    const cookie = await loginAsAdmin(context.baseUrl);
+
+    for (const body of [
+        {},
+        { registrationNumber: "GLT-151" },
+        { registrationNumber: "GLT-151", fullName: "   " },
+        { registrationNumber: "   ", fullName: "Valid Name" },
+        { registrationNumber: { $ne: "" }, fullName: "Valid Name" },
+        { registrationNumber: "GLT-151", fullName: "Valid Name", class: 5 },
+        { registrationNumber: "GLT-151", fullName: "Valid Name", active: false },
+        { registrationNumber: "GLT-151", fullName: "N".repeat(201) },
+        { registrationNumber: "R".repeat(81), fullName: "Valid Name" },
+        { registrationNumber: "GLT-151", fullName: "Valid Name", class: "C".repeat(101) }
+    ]) {
+        const response = await postNewStudent(context, cookie, body);
+        assert.equal(response.status, 400, JSON.stringify(body).slice(0, 80));
+    }
+    assert.equal(records.length, 0);
+});
+
+test("adding a student from another origin is refused", async t => {
+    const records = [];
+    const context = await startTestServer({ Student: makeStudentModel(records) });
+    t.after(context.close);
+    const cookie = await loginAsAdmin(context.baseUrl);
+
+    const response = await postNewStudent(context, cookie, { registrationNumber: "GLT-152", fullName: "Valid Name" }, "https://evil.example");
+    assert.equal(response.status, 403);
+    assert.equal(records.length, 0);
+});
+
 test("every student-admin route rejects requests without an admin cookie", async t => {
     const context = await startTestServer();
     t.after(context.close);
     const studentId = "507f1f77bcf86cd799439011";
     const routes = [
         ["GET", "/admin/students"],
+        ["POST", "/admin/students"],
         ["POST", "/admin/students/import"],
         ["PATCH", `/admin/students/${studentId}`],
         ["POST", `/admin/students/${studentId}/reset-code`]

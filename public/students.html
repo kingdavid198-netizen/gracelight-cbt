@@ -30,6 +30,8 @@
         td.actions button { margin: 2px; }
         #oneTimeCodes { border: 1px solid #f59e0b; }
         #codeList { max-height: 320px; overflow: auto; }
+        .add-form { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+        .add-form label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: #334155; }
         .pagination { display: flex; gap: 12px; align-items: center; margin-top: 14px; }
         .row-details { color: #475569; margin: 5px 0; }
         @media print { body { background: white; } }
@@ -51,6 +53,24 @@
         </form>
         <div id="importStatus" class="status" role="status" aria-live="polite"></div>
         <div id="importReport"></div>
+    </section>
+
+    <section>
+        <h2>Add one student</h2>
+        <p>Type a new student's details. Their access code is shown once in the codes panel below, ready to print. To change an existing student, use Edit in the list.</p>
+        <form id="addStudentForm" class="add-form">
+            <label>Registration number
+                <input id="newRegistrationNumber" type="text" maxlength="80" required autocomplete="off" spellcheck="false">
+            </label>
+            <label>Full name
+                <input id="newFullName" type="text" maxlength="200" required autocomplete="off">
+            </label>
+            <label>Class
+                <input id="newClass" type="text" maxlength="100" autocomplete="off">
+            </label>
+            <button id="addStudentButton" type="submit">Add student</button>
+        </form>
+        <div id="addStudentStatus" class="status" role="status" aria-live="polite"></div>
     </section>
 
     <section id="oneTimeCodes" hidden>
@@ -487,6 +507,50 @@ document.getElementById("importForm").addEventListener("submit", async event => 
     } catch (error) {
         console.error("Student roster upload failed:", error);
         setStatus(status, error.message || "Unable to upload the roster.", true);
+    } finally {
+        button.disabled = false;
+    }
+});
+
+document.getElementById("addStudentForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const registrationInput = document.getElementById("newRegistrationNumber");
+    const nameInput = document.getElementById("newFullName");
+    const classInput = document.getElementById("newClass");
+    const status = document.getElementById("addStudentStatus");
+    const button = document.getElementById("addStudentButton");
+    const registrationNumber = registrationInput.value.trim();
+    const fullName = nameInput.value.trim();
+    if (!registrationNumber || !fullName) {
+        setStatus(status, "Enter the registration number and full name.", true);
+        return;
+    }
+    button.disabled = true;
+    setStatus(status, "Adding student...");
+    try {
+        const response = await adminFetch("/admin/students", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ registrationNumber, fullName, class: classInput.value.trim() })
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Unable to add this student.");
+        }
+        showOneTimeCodes([{
+            registrationNumber: result.student.registrationNumber,
+            fullName: result.student.fullName,
+            class: result.student.class,
+            code: result.code
+        }]);
+        registrationInput.value = "";
+        nameInput.value = "";
+        setStatus(status, `Added ${result.student.registrationNumber} (${result.student.fullName}). Their code is in the codes panel.`);
+        registrationInput.focus();
+        await loadStudents();
+    } catch (error) {
+        console.error("Unable to add student:", error);
+        setStatus(status, error.message || "Unable to add this student.", true);
     } finally {
         button.disabled = false;
     }

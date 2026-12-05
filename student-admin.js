@@ -364,6 +364,75 @@ function registerStudentAdminRoutes(app, { Student, adminAuth, logger = console 
         }
     );
 
+    app.post("/admin/students", setNoStore, adminAuth.requireAdmin, async (req, res) => {
+        const body = req.body;
+        const allowedFields = new Set(["registrationNumber", "fullName", "class"]);
+        if (!body || typeof body !== "object" || Array.isArray(body) ||
+            Object.keys(body).some(key => !allowedFields.has(key))) {
+            return res.status(400).json({ success: false, message: "Only registrationNumber, fullName, and class may be sent." });
+        }
+        if (body.class !== undefined && typeof body.class !== "string") {
+            return res.status(400).json({ success: false, message: "Class must be text." });
+        }
+        if (typeof body.registrationNumber !== "string" && typeof body.registrationNumber !== "number") {
+            return res.status(400).json({ success: false, message: "Enter a registration number." });
+        }
+        if (typeof body.fullName !== "string") {
+            return res.status(400).json({ success: false, message: "Enter the student's full name." });
+        }
+
+        // Use the same rules as a one-row roster upload.
+        const prepared = prepareRosterRows([{
+            rowNumber: 1,
+            registrationNumber: body.registrationNumber,
+            fullName: body.fullName,
+            class: body.class === undefined ? "" : body.class
+        }]);
+        if (!prepared.rows.length) {
+            const reason = (prepared.emptyNameRows[0] || prepared.invalidRows[0] || {}).reason;
+            const messages = {
+                empty_name: "Enter the student's full name.",
+                full_name_too_long: "Full name must be 200 characters or fewer.",
+                invalid_registration_number: "Enter a valid registration number (80 characters or fewer).",
+                class_too_long: "Class must be 100 characters or fewer."
+            };
+            return res.status(400).json({ success: false, message: messages[reason] || "Check the student's details." });
+        }
+        const row = prepared.rows[0];
+
+        const alreadyExists = () => res.status(409).json({
+            success: false,
+            message: `A student with registration number ${row.registrationNumber} already exists. Use Edit to change their details.`
+        });
+
+        try {
+            const existing = await Student.find({ registrationNumber: { $in: [row.registrationNumber] } })
+                .select("registrationNumber")
+                .lean();
+            if (existing.length) return alreadyExists();
+
+            const code = generateAccessCode();
+            const student = new Student({
+                registrationNumber: row.registrationNumber,
+                fullName: row.fullName,
+                class: row.class,
+                accessCodeHash: await hashPassword(code),
+                accessCodeUpdatedAt: new Date(),
+                active: true
+            });
+            try {
+                await student.save();
+            } catch (error) {
+                if (error && error.code === 11000) return alreadyExists();
+                throw error;
+            }
+            return res.status(201).json({ success: true, student: publicStudent(student), code });
+        } catch (error) {
+            logger.error(`Student create failed (${error.name || "Error"}).`);
+            return res.status(500).json({ success: false, message: "Unable to add this student." });
+        }
+    });
+
     app.get("/admin/students", setNoStore, adminAuth.requireAdmin, async (req, res) => {
         const query = typeof req.query.q === "string" ? req.query.q.trim().slice(0, 100) : "";
         const className = typeof req.query.class === "string" ? req.query.class.trim().slice(0, 100) : "";
