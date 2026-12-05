@@ -215,6 +215,8 @@ module.exports = {
     createAdminAuth,
     hashPassword,
     verifyPassword,
+    getCookie,
+    isSameOrigin,
     SESSION_COOKIE,
     SESSION_TTL_SECONDS
 };

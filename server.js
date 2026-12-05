@@ -11,6 +11,7 @@ const { createAdminAuth } = require("./admin-auth");
 const { createUsePinHandler } = require("./pin-auth");
 const Student = require("./Student");
 const { registerStudentAdminRoutes } = require("./student-admin");
+const { createStudentAuth, registerStudentAuthRoutes } = require("./student-auth");
 const Question = require("./Question");
 const ExamAttempt = require("./ExamAttempt");
 const CandidatePhoto = require("./CandidatePhoto");
@@ -137,6 +138,8 @@ app.post("/admin/login", adminAuth.login);
 app.post("/admin/logout", adminAuth.logout);
 app.get("/admin/session", adminAuth.requireAdmin, adminAuth.session);
 registerStudentAdminRoutes(app, { Student, adminAuth });
+const studentAuth = createStudentAuth({ Student });
+registerStudentAuthRoutes(app, studentAuth);
 
 app.get("/.well-known/assetlinks.json", (req, res) => {
     const packageName = process.env.ANDROID_PACKAGE_NAME?.trim();

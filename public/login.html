@@ -97,6 +97,46 @@ background:linear-gradient(to right,#2962ff,#4fc3f7);
 background:linear-gradient(to right,#7c4dff,#b388ff);
 }
 
+[hidden]{
+display:none !important;
+}
+
+.login-message{
+min-height:20px;
+margin:-5px 0 12px;
+font-size:14px;
+color:#b42318;
+text-align:center;
+}
+
+.login-message[data-state="info"]{
+color:#555;
+}
+
+.signed-in{
+text-align:center;
+margin-bottom:15px;
+color:#333;
+line-height:1.5;
+}
+
+.link-button{
+width:auto;
+padding:0;
+margin:0;
+background:none;
+color:#2962ff;
+font-size:14px;
+font-weight:normal;
+text-decoration:underline;
+}
+
+.pin-only{
+text-align:center;
+font-size:14px;
+margin-bottom:12px;
+}
+
 .footer{
 text-align:center;
 font-size:13px;
@@ -196,11 +236,30 @@ letter-spacing:1px;
 Where Wisdom Meets Purpose
 </div>
 
+<div id="studentSignIn" hidden>
+<input type="text" id="registrationNumber" placeholder="Registration Number" autocomplete="username" autocapitalize="characters" spellcheck="false" maxlength="64">
+<input type="password" id="accessCode" placeholder="Access Code" autocomplete="current-password" autocapitalize="characters" spellcheck="false" maxlength="32">
+<p id="signInMessage" class="login-message" role="status" aria-live="polite"></p>
+<button type="button" class="student" id="signInButton">
+Sign In
+</button>
+<p class="pin-only" id="pinOnlyOption" hidden>
+<button type="button" class="link-button" id="pinOnlyButton">No access code yet? Continue with exam PIN only</button>
+</p>
+</div>
+
+<div id="pinStep">
+<p class="signed-in" id="signedInInfo" hidden>
+Signed in as <strong id="signedInName"></strong><br>
+<button type="button" class="link-button" id="signOutButton">Not you? Sign out</button>
+</p>
+
 <input type="text" id="candidateName" placeholder="Enter Exam PIN">
 
 <button class="student" onclick="studentLogin()">
 Enter Exam
 </button>
+</div>
 
 <button class="admin" onclick="window.location.href='admin-login.html'">
 Admin Login
@@ -216,6 +275,119 @@ Admin Login
 
 <script>
 localStorage.removeItem("candidatePassport");
+
+const studentSignIn = document.getElementById("studentSignIn");
+const pinStep = document.getElementById("pinStep");
+const signInMessage = document.getElementById("signInMessage");
+const signInButton = document.getElementById("signInButton");
+const pinOnlyOption = document.getElementById("pinOnlyOption");
+const signedInInfo = document.getElementById("signedInInfo");
+
+function showSignInMessage(message, state = "error") {
+    signInMessage.textContent = message;
+    signInMessage.dataset.state = state;
+}
+
+function showSignIn(mode) {
+    pinStep.hidden = true;
+    signedInInfo.hidden = true;
+    studentSignIn.hidden = false;
+    pinOnlyOption.hidden = mode !== "optional";
+    document.getElementById("registrationNumber").focus();
+}
+
+function showPinStep(student) {
+    studentSignIn.hidden = true;
+    pinStep.hidden = false;
+    if (student) {
+        const label = student.class ? `${student.fullName} (${student.class})` : student.fullName;
+        document.getElementById("signedInName").textContent = label;
+        signedInInfo.hidden = false;
+    } else {
+        signedInInfo.hidden = true;
+    }
+    document.getElementById("candidateName").focus();
+}
+
+async function setUpStudentLogin() {
+    let mode = "off";
+    try {
+        const response = await fetch("/student/login-mode", { cache: "no-store" });
+        const result = await response.json();
+        if (response.ok && result && typeof result.mode === "string") mode = result.mode;
+    } catch (error) {
+        console.error("Unable to check the student login mode:", error);
+    }
+    if (mode === "off") return;
+
+    try {
+        const response = await fetch("/student/session", { cache: "no-store", credentials: "same-origin" });
+        if (response.ok) {
+            const result = await response.json();
+            if (result && result.success && result.student) {
+                showPinStep(result.student);
+                return;
+            }
+        }
+    } catch (error) {
+        console.error("Unable to check the student session:", error);
+    }
+    showSignIn(mode);
+}
+
+async function studentSignInSubmit() {
+    const registrationNumber = document.getElementById("registrationNumber").value.trim();
+    const accessCode = document.getElementById("accessCode").value.trim();
+    if (!registrationNumber || !accessCode) {
+        showSignInMessage("Enter your registration number and access code.");
+        return;
+    }
+
+    signInButton.disabled = true;
+    showSignInMessage("Signing in...", "info");
+    try {
+        const response = await fetch("/student/login", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ registrationNumber, accessCode })
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) {
+            showSignInMessage(result.message || "Unable to sign in. Please ask the school for help.");
+            return;
+        }
+        document.getElementById("accessCode").value = "";
+        showSignInMessage("");
+        showPinStep(result.student);
+    } catch (error) {
+        console.error("Unable to sign in:", error);
+        showSignInMessage("Unable to sign in. Please check your connection and try again.");
+    } finally {
+        signInButton.disabled = false;
+    }
+}
+
+async function studentSignOut() {
+    try {
+        await fetch("/student/logout", { method: "POST", credentials: "same-origin" });
+    } catch (error) {
+        console.error("Unable to sign out:", error);
+    }
+    window.location.reload();
+}
+
+signInButton.addEventListener("click", studentSignInSubmit);
+document.getElementById("accessCode").addEventListener("keydown", event => {
+    if (event.key === "Enter") studentSignInSubmit();
+});
+document.getElementById("registrationNumber").addEventListener("keydown", event => {
+    if (event.key === "Enter") document.getElementById("accessCode").focus();
+});
+document.getElementById("pinOnlyButton").addEventListener("click", () => showPinStep(null));
+document.getElementById("signOutButton").addEventListener("click", studentSignOut);
+
+setUpStudentLogin();
 
 async function studentLogin(){
 
@@ -250,8 +422,6 @@ window.location.href =
 }
 
 }
-
-
 </script>
 
 </body>
