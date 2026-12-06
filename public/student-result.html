@@ -340,13 +340,47 @@ body {
 
 .review-explanation {
     margin-top: 8px;
-    padding: 10px 12px;
+    border: 1px solid #cfe8d5;
+    border-radius: 8px;
     background: #f8fafc;
-    border-left: 4px solid #2b8a3e;
-    border-radius: 0 6px 6px 0;
     font-size: 14px;
-    line-height: 1.5;
     color: #1f2937;
+}
+
+.review-explanation summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    cursor: pointer;
+    font-weight: bold;
+    color: #2b8a3e;
+    list-style: none;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+}
+
+.review-explanation summary::-webkit-details-marker {
+    display: none;
+}
+
+.review-explanation summary::before {
+    content: "";
+    width: 0;
+    height: 0;
+    border-top: 6px solid transparent;
+    border-bottom: 6px solid transparent;
+    border-left: 8px solid #2b8a3e;
+    transition: transform 0.15s ease;
+}
+
+.review-explanation[open] summary::before {
+    transform: rotate(90deg);
+}
+
+.review-explanation-body {
+    padding: 0 12px 12px 12px;
+    line-height: 1.5;
 }
 
 .no-review-note {
@@ -726,7 +760,7 @@ function renderAnswerReview(student) {
                     &nbsp;|&nbsp;
                     Correct answer: <strong>${r.correctAnswer}</strong>
                 </p>
-                ${r.explanation ? `<div class="review-explanation"><strong>Why:</strong> <span data-review-explanation></span></div>` : ""}
+                ${r.explanation ? `<details class="review-explanation"><summary>Explanation</summary><div class="review-explanation-body" data-review-explanation></div></details>` : ""}
             </div>
         `;
     }).join("");
