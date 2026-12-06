@@ -338,6 +338,17 @@ body {
     font-weight: bold;
 }
 
+.review-explanation {
+    margin-top: 8px;
+    padding: 10px 12px;
+    background: #f8fafc;
+    border-left: 4px solid #2b8a3e;
+    border-radius: 0 6px 6px 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #1f2937;
+}
+
 .no-review-note {
     text-align: center;
     color: #888;
@@ -525,6 +536,7 @@ body {
 <script src="result-date.js"></script>
 <script>
 
+const resultMode = localStorage.getItem("resultMode") === "me" ? "me" : "name";
 const studentName = (localStorage.getItem("studentSearch") || "").trim();
 let studentHistory = [];
 let selectedResultId = null;
@@ -543,9 +555,24 @@ function escapeHtml(value) {
 
 async function loadStudentResult() {
     try {
-        const encodedName = encodeURIComponent(normalizeStudentKey(studentName));
-        const response = await fetch(`/results/${encodedName}`);
-        const results = await response.json();
+        let results;
+        if (resultMode === "me") {
+            const response = await fetch("/student/results", { cache: "no-store", credentials: "same-origin" });
+            if (response.status === 401) {
+                document.getElementById("studentInfo").innerHTML = `
+                    <h2 style="color:red;text-align:center; margin:0;">Please sign in again</h2>
+                    <p style="text-align:center;">Your sign-in has ended. <a href="login.html">Sign in</a>, then open Check Result again.</p>
+                `;
+                document.getElementById("attemptList").innerHTML = "";
+                return;
+            }
+            const body = await response.json();
+            results = body && body.success ? body.results : [];
+        } else {
+            const encodedName = encodeURIComponent(normalizeStudentKey(studentName));
+            const response = await fetch(`/results/${encodedName}`);
+            results = await response.json();
+        }
 
         studentHistory = Array.isArray(results) ? results : [];
 
@@ -699,6 +726,7 @@ function renderAnswerReview(student) {
                     &nbsp;|&nbsp;
                     Correct answer: <strong>${r.correctAnswer}</strong>
                 </p>
+                ${r.explanation ? `<div class="review-explanation"><strong>Why:</strong> <span data-review-explanation></span></div>` : ""}
             </div>
         `;
     }).join("");
@@ -711,6 +739,8 @@ function renderAnswerReview(student) {
     review.forEach((question, reviewIndex) => {
         const questionCard = section.querySelector(`[data-review-question="${reviewIndex}"]`);
         renderRichContent(question.question, questionCard.querySelector("[data-review-question-content]"));
+        const explanationTarget = questionCard.querySelector("[data-review-explanation]");
+        if (explanationTarget) renderRichContent(question.explanation, explanationTarget, { inline: true });
         optionLabels.forEach(letter => {
             if(question.options && question.options[letter] !== undefined && question.options[letter] !== null){
                 renderRichContent(

@@ -405,6 +405,9 @@ No PIN Generated
     </div>
 </div>
 
+<label for="explanation"><strong>Explanation (optional)</strong></label>
+<textarea id="explanation" rows="4" maxlength="2000" placeholder="Why the correct answer is right. Students see this only after they submit. Describe the answer, not its letter, because options are shuffled."></textarea>
+
 <button onclick="saveQuestion()">Save Question</button>
 
 <div class="stats" id="statsBox">
@@ -740,6 +743,7 @@ async function saveQuestion(){
     const optionD = optionDEditor.getContent();
     const answer = document.getElementById("answer").value;
     const imageUrl = document.getElementById("imageUrl").value;
+    const explanation = document.getElementById("explanation").value.trim();
     if(
         subject === "" ||
         topic === "" ||
@@ -779,7 +783,8 @@ const response = await adminFetch(url, {
     optionB,
     optionC,
     optionD,
-    answer
+    answer,
+    explanation
 })
 
 });
@@ -799,6 +804,7 @@ const response = await adminFetch(url, {
         optionCEditor.setContent('');
         optionDEditor.setContent('');
         document.getElementById("answer").value = "";
+        document.getElementById("explanation").value = "";
 
         loadQuestions();
 
@@ -851,6 +857,8 @@ async function loadQuestions(){
 
         <b>Correct Answer:</b> ${escapeHTML(q.answer)}<br><br>
 
+        ${q.explanation ? `<b>Explanation:</b> <span style="white-space:pre-wrap">${escapeHTML(q.explanation)}</span><br><br>` : ""}
+
         <button class="edit-btn"
         onclick="editQuestion('${q._id}')">
         Edit
@@ -894,6 +902,7 @@ async function editQuestion(id){
     optionCEditor.setContent(q.optionC);
     optionDEditor.setContent(q.optionD);
     document.getElementById("answer").value = q.answer;
+    document.getElementById("explanation").value = q.explanation || "";
 
     editIndex = id;
 

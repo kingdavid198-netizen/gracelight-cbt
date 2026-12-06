@@ -35,7 +35,8 @@ const ResultSchema = new mongoose.Schema({
             },
             selected: String,
             correctAnswer: String,
-            isCorrect: Boolean
+            isCorrect: Boolean,
+            explanation: String
         }],
         default: undefined
     }

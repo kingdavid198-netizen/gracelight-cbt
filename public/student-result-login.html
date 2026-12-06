@@ -1,24 +1,32 @@
 <!DOCTYPE html>
 <html>
 <head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Student Result Login</title>
 
 <style>
+*{
+    box-sizing:border-box;
+}
+
 body{
     font-family:Arial;
     background:#eef2ff;
     display:flex;
     justify-content:center;
     align-items:center;
-    height:100vh;
+    min-height:100vh;
+    margin:0;
+    padding:16px;
 }
 
 .box{
     background:white;
-    padding:40px;
+    padding:32px 28px;
     border-radius:15px;
-    width:350px;
+    width:100%;
+    max-width:380px;
     text-align:center;
     box-shadow:0 0 15px rgba(0,0,0,0.1);
 }
@@ -29,6 +37,7 @@ input{
     margin-top:15px;
     border:1px solid #ccc;
     border-radius:8px;
+    font-size:16px;
 }
 
 button{
@@ -42,6 +51,23 @@ button{
     font-size:16px;
     cursor:pointer;
 }
+
+[hidden]{
+    display:none !important;
+}
+
+.signed-in{
+    color:#334155;
+    line-height:1.5;
+    margin:10px 0 0;
+}
+
+.message{
+    color:#b42318;
+    font-size:14px;
+    min-height:18px;
+    margin:10px 0 0;
+}
 </style>
 </head>
 
@@ -51,26 +77,69 @@ button{
 
 <h2>Check Result</h2>
 
+<div id="signedInView" hidden>
+<p class="signed-in">Signed in as<br><strong id="signedInName"></strong></p>
+<button type="button" id="viewMyResults">View My Results</button>
+</div>
+
+<div id="nameView">
 <input type="text"
 id="studentName"
-placeholder="Enter Student Name">
+placeholder="Enter Student Name"
+autocomplete="name">
 
-<button onclick="checkResult()">
+<p class="message" id="nameMessage" role="status" aria-live="polite"></p>
+
+<button type="button" id="viewByName">
 View Result
 </button>
+</div>
 
 </div>
 
 <script>
-function checkResult(){
-
-const name =
-document.getElementById("studentName").value;
-
-localStorage.setItem("studentSearch", name);
-
-location.href = "student-result.html";
+async function setUpResultLogin(){
+    try{
+        const response = await fetch("/student/session", { cache:"no-store", credentials:"same-origin" });
+        if(!response.ok) return;
+        const result = await response.json();
+        if(!result || !result.success || !result.student) return;
+        const student = result.student;
+        document.getElementById("signedInName").textContent =
+            student.class ? `${student.fullName} (${student.class})` : student.fullName;
+        document.getElementById("nameView").hidden = true;
+        document.getElementById("signedInView").hidden = false;
+    }catch(error){
+        console.error("Unable to check the student session:", error);
+    }
 }
+
+document.getElementById("viewMyResults").addEventListener("click", () => {
+    localStorage.setItem("resultMode", "me");
+    localStorage.removeItem("studentSearch");
+    location.href = "student-result.html";
+});
+
+function checkResult(){
+    const name = document.getElementById("studentName").value.trim();
+    if(!name){
+        document.getElementById("nameMessage").textContent = "Enter the student's name.";
+        return;
+    }
+    localStorage.setItem("resultMode", "name");
+    localStorage.setItem("studentSearch", name);
+    location.href = "student-result.html";
+}
+
+document.getElementById("viewByName").addEventListener("click", checkResult);
+document.getElementById("studentName").addEventListener("keydown", event => {
+    if(event.key === "Enter") checkResult();
+});
+document.getElementById("studentName").addEventListener("input", () => {
+    document.getElementById("nameMessage").textContent = "";
+});
+
+setUpResultLogin();
 </script>
 
 </body>

@@ -13,6 +13,7 @@ const Student = require("./Student");
 const { registerStudentAdminRoutes } = require("./student-admin");
 const { createStudentAuth, registerStudentAuthRoutes } = require("./student-auth");
 const { safeQuestionImage } = require("./question-image");
+const { cleanExplanation, fillMissingExplanations } = require("./question-explanation");
 const Question = require("./Question");
 const ExamAttempt = require("./ExamAttempt");
 const CandidatePhoto = require("./CandidatePhoto");
@@ -1442,7 +1443,8 @@ app.post("/bulk-upload", adminAuth.requireAdmin, excelUpload.single("file"), asy
                 optionC: row.optionC,
                 optionD: row.optionD,
                 answer: row.answer,
-                image: safeQuestionImage(row.image)
+                image: safeQuestionImage(row.image),
+                explanation: cleanExplanation(row.explanation)
             });
 
             uploadedCount++;
@@ -1693,9 +1695,10 @@ app.get("/results/:studentKey", async (req, res) => {
         const studentKey = normalizeStudentKey(req.params.studentKey);
 
         const results = await Result.find({ studentKey })
-            .sort({ createdAt: -1, _id: -1 });
+            .sort({ createdAt: -1, _id: -1 })
+            .lean();
 
-        res.json(results);
+        res.json(await fillMissingExplanations(results, Question));
 
     } catch (error) {
 
@@ -1705,6 +1708,25 @@ app.get("/results/:studentKey", async (req, res) => {
 
     }
 
+});
+
+// Signed-in students see only their own results, found from their sign-in.
+app.get("/student/results", studentAuth.requireStudent, async (req, res) => {
+    res.set("Cache-Control", "no-store");
+    try {
+        const studentKey = normalizeStudentKey(req.student.fullName);
+        const results = await Result.find({ studentKey })
+            .sort({ createdAt: -1, _id: -1 })
+            .lean();
+        res.json({
+            success: true,
+            student: { fullName: req.student.fullName, class: req.student.class, registrationNumber: req.student.registrationNumber },
+            results: await fillMissingExplanations(results, Question)
+        });
+    } catch (error) {
+        console.log(error);
+        res.status(500).json({ success: false, message: "Unable to load your results right now." });
+    }
 });
 
 app.get("/results", adminAuth.requireAdmin, async (req, res) => {

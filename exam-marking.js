@@ -42,7 +42,8 @@ function markAttempt(questions, optionOrder, answers) {
             options,
             selected,
             correctAnswer,
-            isCorrect
+            isCorrect,
+            explanation: question.explanation || ""
         };
     });
 

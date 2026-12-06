@@ -12,7 +12,12 @@ const QuestionSchema = new mongoose.Schema({
     image: {
     type: String,
     default: ""
-}
+},
+    // Optional reason the answer is correct; shown to students only after they submit.
+    explanation: {
+        type: String,
+        default: ""
+    }
 });
 
 module.exports = mongoose.model("Question", QuestionSchema);
