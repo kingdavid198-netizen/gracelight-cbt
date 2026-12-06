@@ -12,6 +12,7 @@ const { createUsePinHandler } = require("./pin-auth");
 const Student = require("./Student");
 const { registerStudentAdminRoutes } = require("./student-admin");
 const { createStudentAuth, registerStudentAuthRoutes } = require("./student-auth");
+const { safeQuestionImage } = require("./question-image");
 const Question = require("./Question");
 const ExamAttempt = require("./ExamAttempt");
 const CandidatePhoto = require("./CandidatePhoto");
@@ -1440,7 +1441,8 @@ app.post("/bulk-upload", adminAuth.requireAdmin, excelUpload.single("file"), asy
                 optionB: row.optionB,
                 optionC: row.optionC,
                 optionD: row.optionD,
-                answer: row.answer
+                answer: row.answer,
+                image: safeQuestionImage(row.image)
             });
 
             uploadedCount++;

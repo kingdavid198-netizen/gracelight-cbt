@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="440" viewBox="0 0 360 440" font-family="Arial, Helvetica, sans-serif">
+  <title>Longitudinal section of a villus with parts labelled X, Y and Z</title>
+  <rect width="360" height="440" fill="#ffffff"/>
+  <!-- wall of intestine -->
+  <rect x="40" y="360" width="280" height="40" fill="#f3d3c4" stroke="#333" stroke-width="2"/>
+  <!-- villus outer epithelium -->
+  <path d="M110 362 L110 120 Q110 50 180 50 Q250 50 250 120 L250 362" fill="#f8e2d6" stroke="#333" stroke-width="7"/>
+  <!-- epithelial cell boundaries -->
+  <g stroke="#333" stroke-width="1.2">
+    <line x1="106" y1="300" x2="116" y2="300"/><line x1="106" y1="250" x2="116" y2="250"/>
+    <line x1="106" y1="200" x2="116" y2="200"/><line x1="106" y1="150" x2="116" y2="150"/>
+    <line x1="244" y1="300" x2="254" y2="300"/><line x1="244" y1="250" x2="254" y2="250"/>
+    <line x1="244" y1="200" x2="254" y2="200"/><line x1="244" y1="150" x2="254" y2="150"/>
+  </g>
+  <!-- blood capillary network: arteriole side (red) and venule side (blue) -->
+  <g fill="none" stroke-width="4">
+    <path d="M132 380 L132 120 Q132 78 180 74" stroke="#c0392b"/>
+    <path d="M228 380 L228 120 Q228 78 180 74" stroke="#2e5aa8"/>
+    <path d="M132 160 Q180 175 228 160" stroke="#8e44ad"/>
+    <path d="M132 220 Q180 235 228 220" stroke="#8e44ad"/>
+    <path d="M132 280 Q180 295 228 280" stroke="#8e44ad"/>
+  </g>
+  <!-- central lacteal -->
+  <path d="M170 380 L170 112 Q170 98 180 98 Q190 98 190 112 L190 380" fill="#fdf6c8" stroke="#333" stroke-width="2"/>
+  <!-- labels -->
+  <g stroke="#111" stroke-width="1.5">
+    <line x1="112" y1="140" x2="30" y2="140"/>
+    <line x1="182" y1="250" x2="320" y2="250"/>
+    <line x1="228" y1="190" x2="320" y2="190"/>
+  </g>
+  <g font-size="22" font-weight="bold" fill="#111">
+    <text x="8" y="147">X</text>
+    <text x="326" y="257">Y</text>
+    <text x="326" y="197">Z</text>
+  </g>
+  <text x="180" y="430" font-size="13" text-anchor="middle" fill="#444">Diagram: section through a villus of the ileum</text>
+</svg>

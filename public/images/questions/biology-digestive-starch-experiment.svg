@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="390" viewBox="0 0 440 390" font-family="Arial, Helvetica, sans-serif">
+  <title>Experiment: tube A has starch solution and saliva; tube B has starch solution and boiled saliva; both kept at 37 degrees Celsius</title>
+  <rect width="440" height="390" fill="#ffffff"/>
+  <!-- water bath -->
+  <rect x="40" y="120" width="360" height="170" fill="#d6ecfa" stroke="#333" stroke-width="2"/>
+  <line x1="40" y1="150" x2="400" y2="150" stroke="#5b9bd5" stroke-width="2" stroke-dasharray="8 5"/>
+  <text x="220" y="282" font-size="14" text-anchor="middle" fill="#1f4e79">water bath at 37 °C</text>
+  <!-- tube A -->
+  <path d="M120 60 L120 250 Q120 272 140 272 Q160 272 160 250 L160 60" fill="#ffffff" stroke="#333" stroke-width="2.5"/>
+  <path d="M122 170 L122 250 Q122 270 140 270 Q158 270 158 250 L158 170 Z" fill="#f4f1e1"/>
+  <!-- tube B -->
+  <path d="M280 60 L280 250 Q280 272 300 272 Q320 272 320 250 L320 60" fill="#ffffff" stroke="#333" stroke-width="2.5"/>
+  <path d="M282 170 L282 250 Q282 270 300 270 Q318 270 318 250 L318 170 Z" fill="#f4f1e1"/>
+  <g font-size="24" font-weight="bold" fill="#111" text-anchor="middle">
+    <text x="140" y="48">A</text>
+    <text x="300" y="48">B</text>
+  </g>
+  <g font-size="14" fill="#111" text-anchor="middle">
+    <text x="140" y="315">starch solution</text>
+    <text x="140" y="333">+ saliva</text>
+    <text x="300" y="315">starch solution</text>
+    <text x="300" y="333">+ boiled saliva</text>
+  </g>
+  <text x="220" y="360" font-size="13" text-anchor="middle" fill="#444">Both tubes were kept at 37 °C for 30 minutes,</text>
+  <text x="220" y="376" font-size="13" text-anchor="middle" fill="#444">then tested with iodine solution.</text>
+</svg>
