@@ -1,37 +1,38 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="360" height="440" viewBox="0 0 360 440" font-family="Arial, Helvetica, sans-serif">
   <title>Longitudinal section of a villus with parts labelled X, Y and Z</title>
+  <defs>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#444" stroke-width="0.9"/></pattern>
+  </defs>
   <rect width="360" height="440" fill="#ffffff"/>
-  <!-- wall of intestine -->
-  <rect x="40" y="360" width="280" height="40" fill="#f3d3c4" stroke="#333" stroke-width="2"/>
-  <!-- villus outer epithelium -->
-  <path d="M110 362 L110 120 Q110 50 180 50 Q250 50 250 120 L250 362" fill="#f8e2d6" stroke="#333" stroke-width="7"/>
-  <!-- epithelial cell boundaries -->
-  <g stroke="#333" stroke-width="1.2">
-    <line x1="106" y1="300" x2="116" y2="300"/><line x1="106" y1="250" x2="116" y2="250"/>
-    <line x1="106" y1="200" x2="116" y2="200"/><line x1="106" y1="150" x2="116" y2="150"/>
-    <line x1="244" y1="300" x2="254" y2="300"/><line x1="244" y1="250" x2="254" y2="250"/>
-    <line x1="244" y1="200" x2="254" y2="200"/><line x1="244" y1="150" x2="254" y2="150"/>
+  <g stroke="#222" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <rect x="40" y="360" width="280" height="40" fill="url(#hatch)" stroke-width="1.8"/>
+    <path d="M110 362 L110 120 Q110 50 180 50 Q250 50 250 120 L250 362" fill="#ffffff" stroke-width="1.8"/>
+    <path d="M120 362 L120 122 Q120 61 180 61 Q240 61 240 122 L240 362" stroke-width="1.4"/>
+    <g stroke-width="1">
+      <line x1="110" y1="300" x2="120" y2="300"/><line x1="110" y1="250" x2="120" y2="250"/>
+      <line x1="110" y1="200" x2="120" y2="200"/><line x1="110" y1="150" x2="120" y2="150"/>
+      <line x1="240" y1="300" x2="250" y2="300"/><line x1="240" y1="250" x2="250" y2="250"/>
+      <line x1="240" y1="200" x2="250" y2="200"/><line x1="240" y1="150" x2="250" y2="150"/>
+      <line x1="135" y1="70" x2="140" y2="78"/><line x1="180" y1="61" x2="180" y2="70"/><line x1="225" y1="70" x2="220" y2="78"/>
+    </g>
+    <g stroke-width="1.6">
+      <path d="M134 380 L134 122 Q134 82 180 78"/>
+      <path d="M226 380 L226 122 Q226 82 180 78"/>
+      <path d="M134 160 Q160 172 172 166"/><path d="M188 166 Q200 172 226 160"/>
+      <path d="M134 220 Q160 232 172 226"/><path d="M188 226 Q200 232 226 220"/>
+      <path d="M134 280 Q160 292 172 286"/><path d="M188 286 Q200 292 226 280"/>
+    </g>
+    <path d="M172 380 L172 112 Q172 100 180 100 Q188 100 188 112 L188 380" fill="#ffffff" stroke-width="1.6"/>
   </g>
-  <!-- blood capillary network: arteriole side (red) and venule side (blue) -->
-  <g fill="none" stroke-width="4">
-    <path d="M132 380 L132 120 Q132 78 180 74" stroke="#c0392b"/>
-    <path d="M228 380 L228 120 Q228 78 180 74" stroke="#2e5aa8"/>
-    <path d="M132 160 Q180 175 228 160" stroke="#8e44ad"/>
-    <path d="M132 220 Q180 235 228 220" stroke="#8e44ad"/>
-    <path d="M132 280 Q180 295 228 280" stroke="#8e44ad"/>
-  </g>
-  <!-- central lacteal -->
-  <path d="M170 380 L170 112 Q170 98 180 98 Q190 98 190 112 L190 380" fill="#fdf6c8" stroke="#333" stroke-width="2"/>
-  <!-- labels -->
-  <g stroke="#111" stroke-width="1.5">
-    <line x1="112" y1="140" x2="30" y2="140"/>
+  <g stroke="#111" stroke-width="1.2">
+    <line x1="114" y1="140" x2="30" y2="140"/>
     <line x1="182" y1="250" x2="320" y2="250"/>
-    <line x1="228" y1="190" x2="320" y2="190"/>
+    <line x1="226" y1="190" x2="320" y2="190"/>
   </g>
   <g font-size="22" font-weight="bold" fill="#111">
     <text x="8" y="147">X</text>
     <text x="326" y="257">Y</text>
     <text x="326" y="197">Z</text>
   </g>
-  <text x="180" y="430" font-size="13" text-anchor="middle" fill="#444">Diagram: section through a villus of the ileum</text>
+  <text x="180" y="430" font-size="13" text-anchor="middle" fill="#333">Diagram: section through a villus of the ileum</text>
 </svg>
