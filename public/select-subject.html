@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
+<meta charset="UTF-8">
 <title>GraceLight CBT - Subject Selection</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -35,6 +36,7 @@ margin-top:15px;
 
 input,select{
 width:100%;
+box-sizing:border-box;
 padding:12px;
 margin-top:5px;
 font-size:16px;
@@ -56,6 +58,23 @@ cursor:pointer;
 
 button:hover{
 background:green;
+}
+
+input[readonly]{
+background:#f1f5f9;
+color:#0f172a;
+font-weight:bold;
+cursor:default;
+}
+
+.signed-in-note{
+margin:6px 0 0;
+color:#475569;
+font-size:14px;
+}
+
+.signed-in-note:empty{
+display:none;
 }
 
 .passport-message{
@@ -121,10 +140,11 @@ if(localStorage.getItem("examAuthorized") !== "true"){
 
 <h1>GraceLight CBT</h1>
 
-<label>Candidate Name</label>
-<input type="text" id="name">
+<label for="name">Candidate Name</label>
+<input type="text" id="name" autocomplete="name">
+<p id="signedInNote" class="signed-in-note" role="status" aria-live="polite"></p>
 
-<label>Passport Photograph</label>
+<label for="passport">Passport Photograph (optional)</label>
 
 <input
 type="file"
@@ -167,6 +187,27 @@ const topicSelect = document.getElementById("topic");
 const passportInput = document.getElementById("passport");
 const passportMessage = document.getElementById("passportMessage");
 const maxPassportFileSize = 15 * 1024 * 1024;
+const nameInput = document.getElementById("name");
+
+// Signed-in students get their name from the school roster, so they cannot mistype it.
+const studentSessionReady = (async () => {
+    try {
+        const response = await fetch("/student/session", { cache: "no-store", credentials: "same-origin" });
+        if (!response.ok) return null;
+        const result = await response.json();
+        if (!result || !result.success || !result.student || !result.student.fullName) return null;
+        const student = result.student;
+        nameInput.value = student.fullName;
+        nameInput.readOnly = true;
+        const details = [student.class, student.registrationNumber].filter(Boolean).join(" · ");
+        document.getElementById("signedInNote").textContent =
+            details ? `Signed in: ${details}` : "Signed in";
+        return student;
+    } catch (error) {
+        console.error("Unable to check the student session:", error);
+        return null;
+    }
+})();
 
 function showPassportMessage(message, state = "error") {
     passportMessage.textContent = message;
@@ -245,7 +286,8 @@ alert("Error loading topics");
 
 async function startExam(){
 
-const name = document.getElementById("name").value.trim();
+const signedInStudent = await studentSessionReady;
+const name = signedInStudent ? signedInStudent.fullName.trim() : nameInput.value.trim();
 const subject = document.getElementById("subject").value;
 const topic = document.getElementById("topic").value;
 
