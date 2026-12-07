@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="360" viewBox="0 0 420 360" font-family="Arial, Helvetica, sans-serif">
+  <title>Load against extension for a metal wire: straight from O to A, then curving through B and C to the breaking point D</title>
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#222"/></marker>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#444" stroke-width="1"/></pattern>
+  </defs>
+  <rect width="420" height="360" fill="#ffffff"/>
+  <line x1="80" y1="300" x2="380" y2="300" stroke="#222" stroke-width="1.6" marker-end="url(#head)"/>
+  <line x1="80" y1="300" x2="80" y2="50" stroke="#222" stroke-width="1.6" marker-end="url(#head)"/>
+  <text x="230.0" y="342" font-size="15" text-anchor="middle" fill="#111">Extension</text>
+  <text x="34" y="175.0" font-size="15" text-anchor="middle" fill="#111" transform="rotate(-90 34 175.0)">Load</text>
+  <path d="M80 300 L190 170 Q205 150 222 140 Q250 136 285 128 Q325 118 342 96" fill="none" stroke="#222" stroke-width="2.4"/>
+  <circle cx="190" cy="170" r="4" fill="#222"/>
+  <text x="176" y="164" font-size="17" text-anchor="middle" fill="#111" font-weight="bold">A</text>
+  <circle cx="222" cy="140" r="4" fill="#222"/>
+  <text x="214" y="126" font-size="17" text-anchor="middle" fill="#111" font-weight="bold">B</text>
+  <circle cx="285" cy="128" r="4" fill="#222"/>
+  <text x="285" y="114" font-size="17" text-anchor="middle" fill="#111" font-weight="bold">C</text>
+  <circle cx="342" cy="96" r="4" fill="#222"/>
+  <text x="354" y="90" font-size="17" text-anchor="middle" fill="#111" font-weight="bold">D</text>
+  <text x="72" y="318" font-size="15" text-anchor="end" fill="#111" font-weight="bold">O</text>
+</svg>

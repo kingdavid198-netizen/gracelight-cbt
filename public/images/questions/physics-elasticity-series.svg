@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="350" viewBox="0 0 420 350" font-family="Arial, Helvetica, sans-serif">
+  <title>Two identical springs, each of force constant 200 newtons per metre, joined end to end in series and carrying a 10 N load</title>
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#222"/></marker>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#444" stroke-width="1"/></pattern>
+  </defs>
+  <rect width="420" height="350" fill="#ffffff"/>
+  <rect x="130" y="26" width="160" height="14" fill="url(#hatch)"/>
+  <line x1="130" y1="40" x2="290" y2="40" stroke="#222" stroke-width="2"/>
+  <polyline points="210,40 210,48 228.0,50.6 192.0,55.9 228.0,61.1 192.0,66.4 228.0,71.6 192.0,76.9 228.0,82.1 192.0,87.4 228.0,92.6 192.0,97.9 228.0,103.1 192.0,108.4 228.0,113.6 192.0,118.9 228.0,124.1 192.0,129.4 210,132 210,140" fill="none" stroke="#222" stroke-width="1.8" stroke-linejoin="round"/>
+  <rect x="196" y="140" width="28" height="6" fill="#222"/>
+  <polyline points="210,146 210,154 228.0,156.6 192.0,161.9 228.0,167.1 192.0,172.4 228.0,177.6 192.0,182.9 228.0,188.1 192.0,193.4 228.0,198.6 192.0,203.9 228.0,209.1 192.0,214.4 228.0,219.6 192.0,224.9 228.0,230.1 192.0,235.4 210,238 210,246" fill="none" stroke="#222" stroke-width="1.8" stroke-linejoin="round"/>
+  <rect x="175.0" y="246" width="70" height="46" fill="#ffffff" stroke="#222" stroke-width="2"/>
+  <text x="210" y="275.0" font-size="16" text-anchor="middle" fill="#111" font-weight="bold">10 N</text>
+  <text x="250" y="95" font-size="16" text-anchor="start" fill="#111">k</text>
+  <text x="250" y="200" font-size="16" text-anchor="start" fill="#111">k</text>
+  <text x="210" y="330" font-size="15" text-anchor="middle" fill="#111">Each spring: k = 200 N m⁻¹</text>
+</svg>

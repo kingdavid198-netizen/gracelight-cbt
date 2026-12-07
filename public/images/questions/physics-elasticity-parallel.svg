@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="340" viewBox="0 0 420 340" font-family="Arial, Helvetica, sans-serif">
+  <title>Two identical springs, each of force constant 200 newtons per metre, side by side in parallel and supporting a 10 N load through a light bar</title>
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#222"/></marker>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#444" stroke-width="1"/></pattern>
+  </defs>
+  <rect width="420" height="340" fill="#ffffff"/>
+  <rect x="110" y="26" width="200" height="14" fill="url(#hatch)"/>
+  <line x1="110" y1="40" x2="310" y2="40" stroke="#222" stroke-width="2"/>
+  <polyline points="170,40 170,48 188.0,52.2 152.0,60.6 188.0,68.9 152.0,77.3 188.0,85.7 152.0,94.1 188.0,102.4 152.0,110.8 188.0,119.2 152.0,127.6 188.0,135.9 152.0,144.3 188.0,152.7 152.0,161.1 188.0,169.4 152.0,177.8 170,182 170,190" fill="none" stroke="#222" stroke-width="1.8" stroke-linejoin="round"/>
+  <polyline points="250,40 250,48 268.0,52.2 232.0,60.6 268.0,68.9 232.0,77.3 268.0,85.7 232.0,94.1 268.0,102.4 232.0,110.8 268.0,119.2 232.0,127.6 268.0,135.9 232.0,144.3 268.0,152.7 232.0,161.1 268.0,169.4 232.0,177.8 250,182 250,190" fill="none" stroke="#222" stroke-width="1.8" stroke-linejoin="round"/>
+  <rect x="150" y="190" width="120" height="8" fill="#222"/>
+  <line x1="210" y1="198" x2="210" y2="222" stroke="#222" stroke-width="1.8"/>
+  <rect x="175.0" y="222" width="70" height="46" fill="#ffffff" stroke="#222" stroke-width="2"/>
+  <text x="210" y="251.0" font-size="16" text-anchor="middle" fill="#111" font-weight="bold">10 N</text>
+  <text x="140" y="120" font-size="16" text-anchor="end" fill="#111">k</text>
+  <text x="280" y="120" font-size="16" text-anchor="start" fill="#111">k</text>
+  <text x="210" y="320" font-size="15" text-anchor="middle" fill="#111">Each spring: k = 200 N m⁻¹</text>
+</svg>

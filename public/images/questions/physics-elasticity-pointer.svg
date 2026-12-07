@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="365" viewBox="0 0 460 365" font-family="Arial, Helvetica, sans-serif">
+  <title>A spring with a pointer against a centimetre scale: the pointer reads 10 cm with no load and 14 cm with a 4 N load</title>
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#222"/></marker>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#444" stroke-width="1"/></pattern>
+  </defs>
+  <rect width="460" height="365" fill="#ffffff"/>
+  <rect x="50" y="26" width="120" height="14" fill="url(#hatch)"/>
+  <line x1="50" y1="40" x2="170" y2="40" stroke="#222" stroke-width="2"/>
+  <rect x="150" y="40" width="26" height="250" fill="#ffffff" stroke="#222" stroke-width="1.6"/>
+  <line x1="150" y1="50.0" x2="168" y2="50.0" stroke="#222" stroke-width="1"/>
+  <line x1="150" y1="61.5" x2="162" y2="61.5" stroke="#222" stroke-width="1"/>
+  <line x1="150" y1="73.0" x2="162" y2="73.0" stroke="#222" stroke-width="1"/>
+  <line x1="150" y1="84.5" x2="162" y2="84.5" stroke="#222" stroke-width="1"/>
+  <line x1="150" y1="96.0" x2="162" y2="96.0" stroke="#222" stroke-width="1"/>
+  <line x1="150" y1="107.5" x2="168" y2="107.5" stroke="#222" stroke-width="1"/>
+  <text x="192" y="112.5" font-size="12" text-anchor="start" fill="#111">5</text>
+  <line x1="150" y1="119.0" x2="162" y2="119.0" stroke="#222" stroke-width="1"/>
+  <line x1="150" y1="130.5" x2="162" y2="130.5" stroke="#222" stroke-width="1"/>
+  <line x1="150" y1="142.0" x2="162" y2="142.0" stroke="#222" stroke-width="1"/>
+  <line x1="150" y1="153.5" x2="162" y2="153.5" stroke="#222" stroke-width="1"/>
+  <line x1="150" y1="165.0" x2="168" y2="165.0" stroke="#222" stroke-width="1"/>
+  <text x="192" y="170.0" font-size="12" text-anchor="start" fill="#111">10</text>
+  <line x1="150" y1="176.5" x2="162" y2="176.5" stroke="#222" stroke-width="1"/>
+  <line x1="150" y1="188.0" x2="162" y2="188.0" stroke="#222" stroke-width="1"/>
+  <line x1="150" y1="199.5" x2="162" y2="199.5" stroke="#222" stroke-width="1"/>
+  <line x1="150" y1="211.0" x2="162" y2="211.0" stroke="#222" stroke-width="1"/>
+  <line x1="150" y1="222.5" x2="168" y2="222.5" stroke="#222" stroke-width="1"/>
+  <text x="192" y="227.5" font-size="12" text-anchor="start" fill="#111">15</text>
+  <line x1="150" y1="234.0" x2="162" y2="234.0" stroke="#222" stroke-width="1"/>
+  <line x1="150" y1="245.5" x2="162" y2="245.5" stroke="#222" stroke-width="1"/>
+  <line x1="150" y1="257.0" x2="162" y2="257.0" stroke="#222" stroke-width="1"/>
+  <line x1="150" y1="268.5" x2="162" y2="268.5" stroke="#222" stroke-width="1"/>
+  <line x1="150" y1="280.0" x2="168" y2="280.0" stroke="#222" stroke-width="1"/>
+  <text x="192" y="285.0" font-size="12" text-anchor="start" fill="#111">20</text>
+  <polyline points="110,40 110,48 128.0,51.4 92.0,58.2 128.0,65.0 92.0,71.8 128.0,78.7 92.0,85.5 128.0,92.3 92.0,99.1 128.0,105.9 92.0,112.7 128.0,119.5 92.0,126.3 128.0,133.2 92.0,140.0 128.0,146.8 92.0,153.6 110,157.0 110,165.0" fill="none" stroke="#222" stroke-width="1.8" stroke-linejoin="round"/>
+  <line x1="110" y1="165.0" x2="150" y2="165.0" stroke="#222" stroke-width="1.6" marker-end="url(#head)"/>
+  <rect x="240" y="26" width="120" height="14" fill="url(#hatch)"/>
+  <line x1="240" y1="40" x2="360" y2="40" stroke="#222" stroke-width="2"/>
+  <rect x="340" y="40" width="26" height="250" fill="#ffffff" stroke="#222" stroke-width="1.6"/>
+  <line x1="340" y1="50.0" x2="358" y2="50.0" stroke="#222" stroke-width="1"/>
+  <line x1="340" y1="61.5" x2="352" y2="61.5" stroke="#222" stroke-width="1"/>
+  <line x1="340" y1="73.0" x2="352" y2="73.0" stroke="#222" stroke-width="1"/>
+  <line x1="340" y1="84.5" x2="352" y2="84.5" stroke="#222" stroke-width="1"/>
+  <line x1="340" y1="96.0" x2="352" y2="96.0" stroke="#222" stroke-width="1"/>
+  <line x1="340" y1="107.5" x2="358" y2="107.5" stroke="#222" stroke-width="1"/>
+  <text x="382" y="112.5" font-size="12" text-anchor="start" fill="#111">5</text>
+  <line x1="340" y1="119.0" x2="352" y2="119.0" stroke="#222" stroke-width="1"/>
+  <line x1="340" y1="130.5" x2="352" y2="130.5" stroke="#222" stroke-width="1"/>
+  <line x1="340" y1="142.0" x2="352" y2="142.0" stroke="#222" stroke-width="1"/>
+  <line x1="340" y1="153.5" x2="352" y2="153.5" stroke="#222" stroke-width="1"/>
+  <line x1="340" y1="165.0" x2="358" y2="165.0" stroke="#222" stroke-width="1"/>
+  <text x="382" y="170.0" font-size="12" text-anchor="start" fill="#111">10</text>
+  <line x1="340" y1="176.5" x2="352" y2="176.5" stroke="#222" stroke-width="1"/>
+  <line x1="340" y1="188.0" x2="352" y2="188.0" stroke="#222" stroke-width="1"/>
+  <line x1="340" y1="199.5" x2="352" y2="199.5" stroke="#222" stroke-width="1"/>
+  <line x1="340" y1="211.0" x2="352" y2="211.0" stroke="#222" stroke-width="1"/>
+  <line x1="340" y1="222.5" x2="358" y2="222.5" stroke="#222" stroke-width="1"/>
+  <text x="382" y="227.5" font-size="12" text-anchor="start" fill="#111">15</text>
+  <line x1="340" y1="234.0" x2="352" y2="234.0" stroke="#222" stroke-width="1"/>
+  <line x1="340" y1="245.5" x2="352" y2="245.5" stroke="#222" stroke-width="1"/>
+  <line x1="340" y1="257.0" x2="352" y2="257.0" stroke="#222" stroke-width="1"/>
+  <line x1="340" y1="268.5" x2="352" y2="268.5" stroke="#222" stroke-width="1"/>
+  <line x1="340" y1="280.0" x2="358" y2="280.0" stroke="#222" stroke-width="1"/>
+  <text x="382" y="285.0" font-size="12" text-anchor="start" fill="#111">20</text>
+  <polyline points="300,40 300,48 318.0,52.8 282.0,62.5 318.0,72.2 282.0,81.9 318.0,91.6 282.0,101.3 318.0,111.0 282.0,120.7 318.0,130.3 282.0,140.0 318.0,149.7 282.0,159.4 318.0,169.1 282.0,178.8 318.0,188.5 282.0,198.2 300,203.0 300,211.0" fill="none" stroke="#222" stroke-width="1.8" stroke-linejoin="round"/>
+  <line x1="300" y1="211.0" x2="340" y2="211.0" stroke="#222" stroke-width="1.6" marker-end="url(#head)"/>
+  <line x1="300" y1="211.0" x2="300" y2="225.0" stroke="#222" stroke-width="1.8"/>
+  <rect x="275.0" y="225.0" width="50" height="36" fill="#ffffff" stroke="#222" stroke-width="2"/>
+  <text x="300" y="249.0" font-size="16" text-anchor="middle" fill="#111" font-weight="bold">4 N</text>
+  <text x="110" y="330" font-size="14" text-anchor="middle" fill="#111">No load</text>
+  <text x="300" y="330" font-size="14" text-anchor="middle" fill="#111">Load 4 N</text>
+  <text x="245" y="352" font-size="13" text-anchor="middle" fill="#111">scale in cm</text>
+</svg>
