@@ -168,6 +168,7 @@ color:#777;
       max-width:100%;
       height:auto;
    }
+}
 
  @media screen and (max-width:768px){
 
@@ -208,6 +209,70 @@ h1{
     margin-top:5px;
 }
 }
+
+/* ---- GraceLight brand look (logo colours: navy #054b88, gold #c2860f) ---- */
+body{
+background:radial-gradient(circle at 20% 10%,#2f6fb3 0%,#0b4a8b 45%,#062a5c 100%);
+}
+.container{
+box-shadow:0 20px 50px rgba(2,20,50,0.45);
+}
+.right{
+background:linear-gradient(180deg,#fffdf9 0%,#f8f1e6 100%);
+}
+.brand-logo{
+display:block;
+width:min(240px,80%);
+height:auto;
+margin:0 auto 6px;
+}
+.portal-label{
+display:flex;
+align-items:center;
+gap:12px;
+margin:4px auto 20px;
+max-width:420px;
+color:#054b88;
+font-size:14px;
+font-weight:bold;
+letter-spacing:3px;
+text-transform:uppercase;
+text-align:center;
+}
+.portal-label::before,
+.portal-label::after{
+content:"";
+flex:1;
+height:2px;
+min-width:16px;
+background:linear-gradient(to right,transparent,#c2860f);
+}
+.portal-label::after{
+background:linear-gradient(to left,transparent,#c2860f);
+}
+@media(max-width:768px){
+.brand-logo{
+width:min(180px,70%);
+}
+.portal-label{
+font-size:12px;
+letter-spacing:1.5px;
+gap:8px;
+margin-bottom:14px;
+}
+}
+.student{
+background:linear-gradient(to right,#054b88,#1f6fbf);
+box-shadow:0 6px 16px rgba(5,75,136,0.2);
+}
+input:focus{
+outline:none;
+border-color:#054b88;
+box-shadow:0 0 0 3px rgba(5,75,136,0.15);
+}
+.link-button{
+color:#054b88;
+}
 </style>
 </head>
 <body>
@@ -220,17 +285,9 @@ h1{
 
 <div class="right">
 
-<img src="logo.png" class="logo">
+<img src="/images/brand/gracelight-logo.png" class="brand-logo" width="720" height="621" alt="GraceLight Learning Centre – Where Wisdom Meets Purpose">
 
-<h1>GraceLight CBT</h1>
-
-<div class="subtitle" style="
-color:#6a5acd;
-font-weight:bold;
-letter-spacing:1px;
-">
-Where Wisdom Meets Purpose
-</div>
+<div class="portal-label">CBT Exam Login</div>
 
 <div id="studentSignIn" hidden>
 <input type="text" id="registrationNumber" placeholder="Registration Number" autocomplete="username" autocapitalize="characters" spellcheck="false" maxlength="64">
