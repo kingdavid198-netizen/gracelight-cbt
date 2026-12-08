@@ -86,6 +86,53 @@ button:hover{
     margin:0;
 }
 
+.site-pictures-help{
+    color:#555;
+    max-width:720px;
+}
+.site-pictures-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));
+    gap:18px;
+    margin-top:15px;
+}
+.site-picture-card{
+    border:1px solid #ddd;
+    border-radius:12px;
+    overflow:hidden;
+    background:#fff;
+}
+.site-picture-card img{
+    display:block;
+    width:100%;
+    aspect-ratio:3 / 2;
+    object-fit:cover;
+    background:#f1f1f1;
+}
+.site-picture-body{
+    padding:12px 14px 14px;
+}
+.site-picture-body h3{
+    margin:0 0 4px;
+    font-size:16px;
+}
+.site-picture-status{
+    font-size:13px;
+    color:#666;
+    margin:0 0 10px;
+}
+.site-picture-actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+}
+.site-picture-actions button{
+    margin:0;
+}
+.site-picture-message{
+    font-size:13px;
+    margin:10px 0 0;
+}
 .admin-nav button.active-tab{
     background:#1028aa;
 }
@@ -310,6 +357,7 @@ adminFetch("/admin/session")
     <button type="button" data-section="resultsSection" onclick="showAdminSection('resultsSection', this)">Results</button>
     <button type="button" data-section="integritySection" onclick="showAdminSection('integritySection', this)">Integrity Flags</button>
     <button type="button" data-section="formulaSection" onclick="showAdminSection('formulaSection', this)">Notes &amp; Assignments</button>
+    <button type="button" data-section="sitePicturesSection" onclick="showAdminSection('sitePicturesSection', this)">Site Pictures</button>
     <button type="button" onclick="window.location.href='students.html'">Student Roster</button>
 </nav>
 
@@ -510,6 +558,12 @@ Total Questions: 0
             <tr><td colspan="8">Loading integrity events...</td></tr>
         </tbody>
     </table>
+</section>
+
+<section id="sitePicturesSection" class="admin-section">
+    <h2>Site Pictures</h2>
+    <p class="site-pictures-help">Replace the pictures on the home page and the exam login page. Changes show within about a minute, and you can always go back to the original. Use a JPG, PNG or WEBP picture of up to 10 MB; a wide (landscape) photo fits best.</p>
+    <div id="sitePicturesList" class="site-pictures-grid"><p>Loading pictures...</p></div>
 </section>
 
 <section id="formulaSection" class="admin-section">
@@ -979,6 +1033,96 @@ async function deleteSelectedQuestions(){
     }
 }
 
+async function loadSitePictures(){
+    const list = document.getElementById("sitePicturesList");
+    try{
+        const response = await fetch("/admin/site-images", { cache: "no-store" });
+        const payload = await response.json().catch(() => null);
+        if(!response.ok || !payload || !payload.success){
+            throw new Error((payload && payload.message) || "Unable to load site pictures.");
+        }
+        list.innerHTML = payload.images.map(image => `
+            <div class="site-picture-card" data-key="${escapeHTML(image.key)}">
+                <img src="${escapeHTML(image.url)}" alt="${escapeHTML(image.label)}">
+                <div class="site-picture-body">
+                    <h3>${escapeHTML(image.label)}</h3>
+                    <p class="site-picture-status">${image.replaced ? "Showing your picture" : "Showing the original picture"}</p>
+                    <input type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="uploadSitePicture('${escapeHTML(image.key)}', this)">
+                    <div class="site-picture-actions">
+                        <button type="button" onclick="this.closest('.site-picture-card').querySelector('input[type=file]').click()">Replace picture</button>
+                        ${image.replaced ? `<button type="button" style="background:#6c757d" onclick="restoreSitePicture('${escapeHTML(image.key)}', this)">Use original</button>` : ""}
+                    </div>
+                    <p class="site-picture-message" role="status"></p>
+                </div>
+            </div>`).join("");
+    }catch(error){
+        list.innerHTML = `<p>${escapeHTML(error.message)}</p>`;
+    }
+}
+
+function sitePictureMessage(card, text, isError){
+    const message = card.querySelector(".site-picture-message");
+    message.textContent = text;
+    message.style.color = isError ? "#c0392b" : "#1e7e34";
+}
+
+async function uploadSitePicture(key, input){
+    const card = input.closest(".site-picture-card");
+    const file = input.files && input.files[0];
+    if(!file) return;
+    if(!["image/jpeg", "image/png", "image/webp"].includes(file.type)){
+        sitePictureMessage(card, "Choose a JPG, PNG or WEBP picture.", true);
+        input.value = "";
+        return;
+    }
+    if(file.size > 10 * 1024 * 1024){
+        sitePictureMessage(card, "This picture is larger than 10 MB. Choose a smaller one.", true);
+        input.value = "";
+        return;
+    }
+
+    const buttons = card.querySelectorAll("button");
+    buttons.forEach(button => { button.disabled = true; });
+    sitePictureMessage(card, "Uploading...", false);
+
+    const formData = new FormData();
+    formData.append("image", file);
+    try{
+        const response = await fetch(`/admin/site-images/${encodeURIComponent(key)}`, { method: "POST", body: formData });
+        const payload = await response.json().catch(() => null);
+        if(!response.ok || !payload || !payload.success){
+            throw new Error((payload && payload.message) || "Upload failed.");
+        }
+        await loadSitePictures();
+        const refreshed = document.querySelector(`.site-picture-card[data-key="${key}"]`);
+        if(refreshed) sitePictureMessage(refreshed, "Picture updated. It is now live on the site.", false);
+    }catch(error){
+        buttons.forEach(button => { button.disabled = false; });
+        sitePictureMessage(card, error.message, true);
+    }finally{
+        input.value = "";
+    }
+}
+
+async function restoreSitePicture(key, button){
+    if(!confirm("Go back to the original picture?")) return;
+    const card = button.closest(".site-picture-card");
+    button.disabled = true;
+    try{
+        const response = await fetch(`/admin/site-images/${encodeURIComponent(key)}`, { method: "DELETE" });
+        const payload = await response.json().catch(() => null);
+        if(!response.ok || !payload || !payload.success){
+            throw new Error((payload && payload.message) || "Unable to restore the original picture.");
+        }
+        await loadSitePictures();
+        const refreshed = document.querySelector(`.site-picture-card[data-key="${key}"]`);
+        if(refreshed) sitePictureMessage(refreshed, "Original picture restored.", false);
+    }catch(error){
+        button.disabled = false;
+        sitePictureMessage(card, error.message, true);
+    }
+}
+
 function showAdminSection(sectionId, button){
     document.querySelectorAll(".admin-section").forEach(section => {
         section.classList.toggle("active-section", section.id === sectionId);
@@ -994,6 +1138,10 @@ function showAdminSection(sectionId, button){
 
     if(sectionId === "integritySection"){
         loadIntegrityEvents();
+    }
+
+    if(sectionId === "sitePicturesSection"){
+        loadSitePictures();
     }
 
     if(sectionId === "formulaSection"){

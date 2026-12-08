@@ -11,6 +11,7 @@ const { createAdminAuth } = require("./admin-auth");
 const { createUsePinHandler } = require("./pin-auth");
 const Student = require("./Student");
 const { registerStudentAdminRoutes } = require("./student-admin");
+const { registerSiteImageRoutes } = require("./site-images");
 const { createStudentAuth, registerStudentAuthRoutes } = require("./student-auth");
 const { safeQuestionImage } = require("./question-image");
 const { cleanExplanation, fillMissingExplanations } = require("./question-explanation");
@@ -140,6 +141,7 @@ app.post("/admin/login", adminAuth.login);
 app.post("/admin/logout", adminAuth.logout);
 app.get("/admin/session", adminAuth.requireAdmin, adminAuth.session);
 registerStudentAdminRoutes(app, { Student, adminAuth });
+registerSiteImageRoutes(app, { adminAuth, cloudinary, publicDir: path.join(__dirname, "public") });
 const studentAuth = createStudentAuth({ Student });
 registerStudentAuthRoutes(app, studentAuth);
 
