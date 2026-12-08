@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Login</title>
+<title>Exam Login - GraceLight CBT</title>
 
 <style>
 *{
@@ -331,7 +331,7 @@ Enter Exam
 </div>
 
 <div class="footer">
-© 2026 GraceLight Learning Centre, Oda<br>
+© <span class="current-year">2026</span> GraceLight Learning Centre, Oda<br>
 <a href="/privacy.html" style="color:inherit;">Privacy Policy</a>
 </div>
 
@@ -489,5 +489,6 @@ window.location.href =
 }
 </script>
 
+<script>document.querySelectorAll(".current-year").forEach(element => { element.textContent = new Date().getFullYear(); });</script>
 </body>
 </html>

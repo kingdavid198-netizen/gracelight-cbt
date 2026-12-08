@@ -28,6 +28,7 @@ const Result = require("./Result");
 const Pin = require("./Pin");
 const { loadExamPass, decideAttemptStart } = require("./exam-pass");
 const { createStudentIdentity } = require("./student-identity");
+const { validateQuestionRows } = require("./question-import");
 const Formula = require("./Formula");
 const Assignment = require("./Assignment");
 const Submission = require("./Submission");
@@ -177,6 +178,27 @@ app.get("/", (req, res) => {
 
 app.use("/uploads", express.static("uploads"));
 
+// Uploads are only kept on disk until they reach Cloudinary. Remove any copy left behind (for example
+// after a failed upload) once it is an hour old.
+const UPLOAD_MAX_AGE_MS = 60 * 60 * 1000;
+function removeStaleUploads() {
+    fs.readdir("uploads", (readError, names) => {
+        if (readError) return;
+        const cutoff = Date.now() - UPLOAD_MAX_AGE_MS;
+        for (const name of names) {
+            const filePath = path.join("uploads", name);
+            fs.stat(filePath, (statError, stats) => {
+                if (!statError && stats.isFile() && stats.mtimeMs < cutoff) {
+                    fs.unlink(filePath, () => {});
+                }
+            });
+        }
+    });
+}
+removeStaleUploads();
+const staleUploadSweep = setInterval(removeStaleUploads, UPLOAD_MAX_AGE_MS);
+if (typeof staleUploadSweep.unref === "function") staleUploadSweep.unref();
+
 const storage = multer.diskStorage({
 
     destination: function(req, file, cb){
@@ -216,11 +238,6 @@ const excelUpload = multer({
   storage: multer.memoryStorage()
 });
 
-const questionsFile = "questions.json";
-
-if (!fs.existsSync(questionsFile)) {
-    fs.writeFileSync(questionsFile, "[]");
-}
 
 app.get("/topics/:subject", async (req, res) => {
 
@@ -1498,80 +1515,55 @@ app.get("/subject-topics/:subject", async (req, res) => {
 
 app.post("/bulk-upload", adminAuth.requireAdmin, excelUpload.single("file"), async (req, res) => {
     try {
-
-        const workbook = XLSX.read(req.file.buffer, {
-            type: "buffer"
-        });
-
-        const sheetName = workbook.SheetNames[0];
-
-        const sheet = workbook.Sheets[sheetName];
-
-        const rows = XLSX.utils.sheet_to_json(sheet);
-
-        let uploadedCount = 0;
-
-        for (const row of rows) {
-
-            await Question.create({
-                subject: row.subject,
-                topic: row.topic,
-                question: row.question,
-                optionA: row.optionA,
-                optionB: row.optionB,
-                optionC: row.optionC,
-                optionD: row.optionD,
-                answer: row.answer,
-                image: safeQuestionImage(row.image),
-                explanation: cleanExplanation(row.explanation)
-            });
-
-            uploadedCount++;
+        if (!req.file) {
+            return res.status(400).json({ success: false, message: "Choose an Excel file to upload." });
         }
 
-        res.json({
-            success: true,
-            count: uploadedCount
-        });
+        const workbook = XLSX.read(req.file.buffer, { type: "buffer" });
+        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+        const rows = sheet ? XLSX.utils.sheet_to_json(sheet) : [];
 
+        // Check every row first: the file is saved completely or not at all.
+        const { questions, errors } = validateQuestionRows(rows);
+        if (errors.length) {
+            return res.status(400).json({
+                success: false,
+                message: `Nothing was uploaded. Fix these rows and upload the file again:\n${errors.join("\n")}`,
+                errors
+            });
+        }
+
+        await Question.insertMany(questions, { ordered: true });
+        res.json({ success: true, count: questions.length });
     } catch (error) {
-
         console.log(error);
-
-        res.json({
+        res.status(500).json({
             success: false,
-            message: error.message
+            message: "Unable to read or save this file. Check that it is an Excel (.xlsx) file with the usual column names."
         });
-
     }
 });
 
-app.post("/save-pin", adminAuth.requireAdmin, async (req, res) => {
+// PINs are created on the server with a secure random generator: 8 digits, never repeating an existing PIN.
+const PIN_DIGITS = 8;
 
-    try {
-
-        const { pin } = req.body;
-
-        const newPin = new Pin({
-            pin: pin
-        });
-
-        await newPin.save();
-
-        res.json({
-            success: true
-        });
-
-    } catch (error) {
-
-        console.log(error);
-
-        res.json({
-            success: false
-        });
-
+async function generateUniquePin() {
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+        const pin = String(crypto.randomInt(10 ** (PIN_DIGITS - 1), 10 ** PIN_DIGITS));
+        if (!await Pin.exists({ pin })) return pin;
     }
+    throw new Error("Unable to create a unique PIN");
+}
 
+app.post("/save-pin", adminAuth.requireAdmin, async (req, res) => {
+    try {
+        const pin = await generateUniquePin();
+        await new Pin({ pin }).save();
+        res.json({ success: true, pin });
+    } catch (error) {
+        console.log(error);
+        res.status(500).json({ success: false, message: "Unable to create a PIN" });
+    }
 });
 
 app.get("/get-pin", adminAuth.requireAdmin, async (req, res) => {
@@ -1977,6 +1969,9 @@ app.post(
         success: false
       });
 
+    } finally {
+      // The picture is on Cloudinary now; do not leave a copy in the public uploads folder.
+      if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
     }
 
   }

@@ -1809,43 +1809,40 @@ async function loadExamConfig(){
     }
 }
 
+// The server creates the PIN (8 digits, secure random) and sends it back.
 function generatePin(){
 
-const pin =
-Math.floor(100000 + Math.random() * 900000);
-
 adminFetch("/save-pin",{
-
 method:"POST",
-
 headers:{
 "Content-Type":"application/json"
 },
-
-body:JSON.stringify({
-pin:pin
-})
-
+body:"{}"
 })
 
 .then(response => response.json())
 
 .then(data => {
 
-if(data.success){
+if(data.success && data.pin){
 
-document.getElementById("pinBox").innerHTML =
-"PIN: " + pin;
-currentPin = pin;
-    
+document.getElementById("pinBox").textContent =
+"PIN: " + data.pin;
+currentPin = data.pin;
+
 alert("PIN Generated Successfully");
 
 }else{
 
-alert("Error Saving PIN");
+alert(data.message || "Error Saving PIN");
 
 }
 
+})
+
+.catch(error => {
+console.log(error);
+alert("Error Saving PIN");
 });
 
 }
@@ -1862,7 +1859,7 @@ function loadLatestPin(){
             const latestPin =
             data.pins[data.pins.length - 1].pin;
 
-            document.getElementById("pinBox").innerHTML =
+            document.getElementById("pinBox").textContent =
             "PIN: " + latestPin;
 currentPin = latestPin;
         }

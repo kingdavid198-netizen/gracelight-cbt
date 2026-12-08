@@ -392,10 +392,11 @@ th{
     <!-- FOOTER -->
 
     <div class="footer">
-        © 2026 GraceLight CBT System. All rights reserved.
+        © <span class="current-year">2026</span> GraceLight CBT System. All rights reserved.
     </div>
 
 </div>
 
+<script>document.querySelectorAll(".current-year").forEach(element => { element.textContent = new Date().getFullYear(); });</script>
 </body>
 </html>
