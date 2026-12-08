@@ -1647,47 +1647,8 @@ app.get("/integrity-events", adminAuth.requireAdmin, async (req, res) => {
     }
 });
 
-app.post("/save-result", async (req, res) => {
-
-    try {
-
-        const studentKey = normalizeStudentKey(
-            req.body.studentKey || req.body.candidateName
-        );
-
-        if (!studentKey) {
-            return res.status(400).json({
-                success: false,
-                message: "Student key is required"
-            });
-        }
-
-        const resultData = {
-            ...req.body,
-            studentKey,
-            date: req.body.date || new Date().toLocaleString()
-        };
-
-        const result = new Result(resultData);
-
-        await result.save();
-
-        res.json({
-            success: true,
-            resultId: result._id
-        });
-
-    } catch (error) {
-
-        console.log(error);
-
-        res.status(500).json({
-            success: false
-        });
-
-    }
-
-});
+// Results are created only by the server when an exam attempt is submitted (see finalizeAttempt).
+// The old open "/save-result" endpoint was removed because it let anyone create results.
 
 app.get("/results/:studentKey", async (req, res) => {
 

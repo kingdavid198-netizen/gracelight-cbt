@@ -1002,11 +1002,11 @@ const selectedTopic = localStorage.getItem("topic") || "";
 localStorage.removeItem("exitCount");
 localStorage.removeItem("examFlagCount");
 
-document.getElementById("candidateName").innerHTML = "Candidate: " + candidateName;
+document.getElementById("candidateName").textContent = "Candidate: " + candidateName;
 
-document.getElementById("subjectName").innerHTML = "Subject: " + selectedSubject;
+document.getElementById("subjectName").textContent = "Subject: " + selectedSubject;
 
-document.getElementById("topicName").innerHTML = "Topic: " + selectedTopic;
+document.getElementById("topicName").textContent = "Topic: " + selectedTopic;
 
 let questions = [];
 let currentQuestion = 0;

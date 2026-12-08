@@ -275,7 +275,7 @@ async function loadPins() {
 
         table.innerHTML += `
         <tr>
-            <td>${pin.pin}</td>
+            <td>${String(pin.pin).replace(/[&<>"']/g, character => "&#" + character.charCodeAt(0) + ";")}</td>
             <td>
 ${pin.used
  ? '<span class="used-badge">Used</span>'

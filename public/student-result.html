@@ -639,10 +639,10 @@ function renderAttemptList() {
     list.innerHTML = studentHistory.map(result => {
         const isActive = result._id === selectedResultId ? "active" : "";
         return `
-            <button type="button" class="history-item ${isActive}" data-result-id="${result._id}">
+            <button type="button" class="history-item ${isActive}" data-result-id="${escapeHtml(result._id)}">
                 <span class="date">${escapeHtml(formatResultDate(result))}</span>
                 <div class="meta">
-                    <span>${result.subject || "N/A"}</span>
+                    <span>${escapeHtml(result.subject || "N/A")}</span>
                     <span class="score-badge">${result.score || 0}/${result.totalQuestions || 0}</span>
                 </div>
             </button>

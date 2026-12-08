@@ -901,7 +901,7 @@ async function loadQuestions(){
         <div class="rich-content" data-question-preview="${index}"></div>
         <br>
 
-        ${q.image ? `<img src="${q.image}" style="max-width:300px;display:block;margin-bottom:15px;">` : ""}
+        ${q.image ? `<img src="${escapeHTML(q.image)}" style="max-width:300px;display:block;margin-bottom:15px;">` : ""}
 
         <div>A. <span class="rich-content" data-question-option="${index}-A"></span></div>
         <div>B. <span class="rich-content" data-question-option="${index}-B"></span></div>
@@ -1176,15 +1176,15 @@ async function loadResults(){
         allResults.forEach(result => {
             resultsBody.innerHTML += `
                 <tr>
-                    <td><input type="checkbox" class="result-checkbox" value="${result._id}"></td>
-                    <td>${result.candidateName || result.candidate || "N/A"}</td>
-                    <td>${result.subject || "N/A"}</td>
-                    <td>${result.topic || "N/A"}</td>
-                    <td>${result.score || 0}/${result.totalQuestions || 0}</td>
-                    <td>${result.percentage || 0}%</td>
-                    <td>${result.remark || "N/A"}</td>
-                    <td>${result.date || "N/A"}</td>
-                    <td><button type="button" class="danger-button" onclick="deleteResult('${result._id}')">Delete</button></td>
+                    <td><input type="checkbox" class="result-checkbox" value="${escapeHTML(result._id)}"></td>
+                    <td>${escapeHTML(result.candidateName || result.candidate || "N/A")}</td>
+                    <td>${escapeHTML(result.subject || "N/A")}</td>
+                    <td>${escapeHTML(result.topic || "N/A")}</td>
+                    <td>${escapeHTML(String(Number(result.score) || 0))}/${escapeHTML(String(Number(result.totalQuestions) || 0))}</td>
+                    <td>${escapeHTML(String(Number(result.percentage) || 0))}%</td>
+                    <td>${escapeHTML(result.remark || "N/A")}</td>
+                    <td>${escapeHTML(result.date || "N/A")}</td>
+                    <td><button type="button" class="danger-button" onclick="deleteResult('${escapeHTML(result._id)}')">Delete</button></td>
                 </tr>
             `;
         });
@@ -1394,11 +1394,11 @@ async function loadFormulas(){
 
         formulaList.innerHTML = formulas.map((formula, index) => `
                 <div class="formula-card">
-                    <b>${formula.subject}</b>
-                    <div>${formula.topic || "General"}</div>
-                    <h3>${formula.title}</h3>
+                    <b>${escapeHTML(formula.subject)}</b>
+                    <div>${escapeHTML(formula.topic || "General")}</div>
+                    <h3>${escapeHTML(formula.title)}</h3>
                     <div class="rich-content" data-formula-preview="${index}"></div>
-                    ${formula.image ? `<img src="${formula.image}" style="max-width:300px;display:block;margin-top:10px;margin-bottom:10px;">` : ""}
+                    ${formula.image ? `<img src="${escapeHTML(formula.image)}" style="max-width:300px;display:block;margin-top:10px;margin-bottom:10px;">` : ""}
                     <button type="button" class="edit-btn" onclick="editFormula('${formula._id}')">Edit</button>
                     <button type="button" class="danger-button" onclick="deleteFormula('${formula._id}')">Delete</button>
                 </div>
@@ -1791,8 +1791,8 @@ async function loadExamConfig(){
                 <tbody>
                     ${examConfigs.map(config => `
                         <tr>
-                            <td style="padding:8px; border-bottom:1px solid #eee;">${config.subject || "N/A"}</td>
-                            <td style="padding:8px; border-bottom:1px solid #eee;">${config.topic || "default"}</td>
+                            <td style="padding:8px; border-bottom:1px solid #eee;">${escapeHTML(config.subject || "N/A")}</td>
+                            <td style="padding:8px; border-bottom:1px solid #eee;">${escapeHTML(config.topic || "default")}</td>
                             <td style="padding:8px; border-bottom:1px solid #eee;">${config.durationMinutes || 0} min</td>
                             <td style="padding:8px; border-bottom:1px solid #eee;">
                                 <button type="button" onclick="editExamConfig('${config._id}')" style="width:auto; margin-right:8px; padding:8px 10px;">Edit</button>
