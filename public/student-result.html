@@ -604,7 +604,17 @@ async function loadStudentResult() {
             results = body && body.success ? body.results : [];
         } else {
             const encodedName = encodeURIComponent(normalizeStudentKey(studentName));
-            const response = await fetch(`/results/${encodedName}`);
+            const response = await fetch(`/results/${encodedName}`, { cache: "no-store", credentials: "same-origin" });
+            if (!response.ok) {
+                const body = await response.json().catch(() => ({}));
+                document.getElementById("studentInfo").innerHTML = `
+                    <h2 style="color:red;text-align:center; margin:0;">Please sign in</h2>
+                    <p style="text-align:center;">${escapeHtml(body.message || "Unable to show these results.")}</p>
+                    <p style="text-align:center;"><a href="login.html">Sign in</a>, then open Check Result again.</p>
+                `;
+                document.getElementById("attemptList").innerHTML = "";
+                return;
+            }
             results = await response.json();
         }
 

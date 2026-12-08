@@ -117,7 +117,17 @@ View Result
 async function setUpResultLogin(){
     try{
         const response = await fetch("/student/session", { cache:"no-store", credentials:"same-origin" });
-        if(!response.ok) return;
+        if(!response.ok){
+            // When the school requires sign-in, results are not available by name.
+            const modeResponse = await fetch("/student/login-mode", { cache:"no-store" });
+            const modeResult = modeResponse.ok ? await modeResponse.json() : null;
+            if(modeResult && modeResult.mode === "required"){
+                document.getElementById("nameView").innerHTML =
+                    '<p class="signed-in">Sign in with your registration number and access code to see your results.</p>' +
+                    '<button type="button" onclick="location.href=\'login.html\'">Sign In</button>';
+            }
+            return;
+        }
         const result = await response.json();
         if(!result || !result.success || !result.student) return;
         const student = result.student;

@@ -119,6 +119,11 @@ input,select,textarea{
     .filters{grid-template-columns:1fr;gap:12px}
     .tabs button{flex:1;padding:11px 8px}
 }
+.identity-note{
+    margin:6px 0 0;
+    font-size:13px;
+    color:#555;
+}
 </style>
 </head>
 <body>
@@ -140,6 +145,7 @@ input,select,textarea{
         <div>
             <label for="studentName">Student name</label>
             <input id="studentName" type="text" autocomplete="name" placeholder="Enter your name to submit">
+            <p id="identityNote" class="identity-note" role="status" aria-live="polite"></p>
         </div>
     </section>
 
@@ -316,8 +322,12 @@ async function loadSavedStudentAnswers(visibleAssignments){
     if(!name) return;
     await Promise.all(visibleAssignments.map(async assignment => {
         try{
-            const response = await fetch(`/assignments/${assignment._id}/submissions?studentKey=${encodeURIComponent(name)}`);
+            const response = await fetch(`/assignments/${assignment._id}/submissions?studentKey=${encodeURIComponent(name)}`, { cache:"no-store", credentials:"same-origin" });
             const submissions = await response.json();
+            if(!response.ok){
+                showIdentityNote(submissions && submissions.message);
+                return;
+            }
             if(!Array.isArray(submissions)) return;
             const answerField = document.getElementById(`answer-${assignment._id}`);
             const answerSubmission = submissions.find(submission => submission.answer);
@@ -515,8 +525,35 @@ async function loadResources(){
     }
 }
 
+function showIdentityNote(message){
+    document.getElementById("identityNote").textContent = message
+        ? `${message} Sign in on the Start Exam page, then come back here.`
+        : "";
+}
+
+// Signed-in students work under their roster name, so the name box is filled in and locked.
+async function setUpStudentIdentity(){
+    try{
+        const response = await fetch("/student/session", { cache:"no-store", credentials:"same-origin" });
+        if(!response.ok) return;
+        const result = await response.json();
+        if(!result || !result.success || !result.student) return;
+        studentNameField.value = result.student.fullName;
+        studentNameField.readOnly = true;
+        studentNameField.title = "Signed in";
+        document.getElementById("identityNote").textContent = "Signed in. Your answers are private to you.";
+        if(activeTab === "assignments") renderResources();
+    }catch(error){
+        console.log(error);
+    }
+}
+
 studentNameField.value = localStorage.getItem("candidateName") || "";
-document.addEventListener("DOMContentLoaded", loadResources, { once:true });
+studentNameField.addEventListener("input", () => showIdentityNote(""));
+document.addEventListener("DOMContentLoaded", () => {
+    loadResources();
+    setUpStudentIdentity();
+}, { once:true });
 </script>
 </body>
 </html>

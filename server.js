@@ -27,6 +27,7 @@ const {
 const Result = require("./Result");
 const Pin = require("./Pin");
 const { loadExamPass, decideAttemptStart } = require("./exam-pass");
+const { createStudentIdentity } = require("./student-identity");
 const Formula = require("./Formula");
 const Assignment = require("./Assignment");
 const Submission = require("./Submission");
@@ -145,6 +146,7 @@ registerStudentAdminRoutes(app, { Student, adminAuth });
 registerSiteImageRoutes(app, { adminAuth, cloudinary, publicDir: path.join(__dirname, "public") });
 const studentAuth = createStudentAuth({ Student });
 registerStudentAuthRoutes(app, studentAuth);
+const studentIdentity = createStudentIdentity({ Student, studentAuth, normalizeStudentKey });
 
 app.get("/.well-known/assetlinks.json", (req, res) => {
     const packageName = process.env.ANDROID_PACKAGE_NAME?.trim();
@@ -593,26 +595,43 @@ app.delete("/assignments/:id", adminAuth.requireAdmin, async (req, res) => {
     }
 });
 
+// Students see only their own submissions (see student-identity.js).
 app.get("/assignments/:id/submissions", async (req, res) => {
+    res.set("Cache-Control", "no-store");
     try {
-        const filters = { assignment: req.params.id };
-        if (req.query.studentKey) {
-            filters.studentKey = normalizeStudentKey(req.query.studentKey);
-        }
-        const submissions = await Submission.find(filters)
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.json([]);
+        const identity = await studentIdentity.resolve(req, req.query.studentKey);
+        if (!identity.ok) return res.status(identity.status).json({ success: false, message: identity.message });
+        const submissions = await Submission.find({ assignment: req.params.id, studentKey: identity.studentKey })
             .sort({ submittedAt: -1 });
         res.json(submissions);
     } catch (error) {
         console.log(error);
-        res.json([]);
+        res.status(500).json({ success: false, message: "Unable to load your submissions" });
+    }
+});
+
+// Admins see every student's submission for an assignment.
+app.get("/admin/assignments/:id/submissions", adminAuth.requireAdmin, async (req, res) => {
+    res.set("Cache-Control", "no-store");
+    try {
+        if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.json([]);
+        const submissions = await Submission.find({ assignment: req.params.id })
+            .sort({ submittedAt: -1 });
+        res.json(submissions);
+    } catch (error) {
+        console.log(error);
+        res.status(500).json({ success: false, message: "Unable to load submissions" });
     }
 });
 
 app.delete("/assignments/:id/submissions/:submissionId/files/:fileId", async (req, res) => {
     try {
-        const studentKey = normalizeStudentKey(req.body.studentKey);
-        if (!studentKey) {
-            return res.status(400).json({ success: false, message: "Student name is required" });
+        const identity = await studentIdentity.resolve(req, req.body && req.body.studentKey);
+        if (!identity.ok) return res.status(identity.status).json({ success: false, message: identity.message });
+        const studentKey = identity.studentKey;
+        if (!mongoose.Types.ObjectId.isValid(req.params.id) || !mongoose.Types.ObjectId.isValid(req.params.submissionId)) {
+            return res.status(404).json({ success: false, message: "Uploaded file not found" });
         }
 
         const submission = await Submission.findOne({
@@ -675,10 +694,15 @@ app.post("/assignments/:id/submissions", (req, res, next) => {
         if (!await databaseReady) {
             return res.status(503).json({ success: false, message: "Submission service is unavailable" });
         }
-        const studentKey = normalizeStudentKey(req.body.studentKey || req.body.studentName);
+        const identity = await studentIdentity.resolve(req, req.body.studentName || req.body.studentKey);
+        if (!identity.ok) return res.status(identity.status).json({ success: false, message: identity.message });
+        const studentKey = identity.studentKey;
         const answer = String(req.body.answer || "").trim();
-        if (!studentKey || (!answer && !files.length)) {
-            return res.status(400).json({ success: false, message: "Student name and an answer or file are required" });
+        if (!answer && !files.length) {
+            return res.status(400).json({ success: false, message: "Write an answer or choose a file to submit" });
+        }
+        if (!mongoose.Types.ObjectId.isValid(req.params.id) || !await Assignment.exists({ _id: req.params.id })) {
+            return res.status(404).json({ success: false, message: "This assignment is no longer available" });
         }
 
         for (const file of files) {
@@ -700,7 +724,7 @@ app.post("/assignments/:id/submissions", (req, res, next) => {
         const submission = await Submission.create({
             assignment: req.params.id,
             studentKey,
-            studentName: req.body.studentName || studentKey,
+            studentName: identity.studentName,
             answer,
             files: uploadedFiles,
             submittedAt: new Date()
@@ -1707,8 +1731,11 @@ app.get("/results/:studentKey", async (req, res) => {
 
     try {
 
-        /* TODO: Protect this route during the security phase. */
-        const studentKey = normalizeStudentKey(req.params.studentKey);
+        // Signed-in students get their own results; typed names follow the login-mode rules (student-identity.js).
+        res.set("Cache-Control", "no-store");
+        const identity = await studentIdentity.resolve(req, req.params.studentKey);
+        if (!identity.ok) return res.status(identity.status).json({ success: false, message: identity.message });
+        const studentKey = identity.studentKey;
 
         const results = await Result.find({ studentKey })
             .sort({ createdAt: -1, _id: -1 })

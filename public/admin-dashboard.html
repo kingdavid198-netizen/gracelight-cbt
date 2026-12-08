@@ -1541,7 +1541,7 @@ async function loadAssignmentSubmissions(assignmentId){
     const panel = document.getElementById("submissionPanel");
     panel.innerHTML = "<h3>Submissions</h3>";
     try{
-        const response = await adminFetch(`/assignments/${assignmentId}/submissions`);
+        const response = await adminFetch(`/admin/assignments/${assignmentId}/submissions`);
         const submissions = await response.json();
         if(!submissions.length){
             panel.innerHTML += "<p>No student answers have been submitted yet. Saving an assignment publishes it; students must submit their answers from the student Notes &amp; Assignments page.</p>";
