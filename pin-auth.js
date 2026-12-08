@@ -3,6 +3,7 @@ const PIN_RATE_WINDOW_MS = 10 * 60 * 1000;
 const PIN_ATTEMPT_LIMIT = 300;
 const PIN_FAILURE_LIMIT = 60;
 const MAX_PIN_LENGTH = 32;
+const { createPassToken, passCookieHeader } = require("./exam-pass");
 
 function normalizePin(value) {
     if (typeof value === "number") {
@@ -66,9 +67,10 @@ function createUsePinHandler(Pin, { now = Date.now, logger = console.error } = {
         }
 
         try {
+            const pass = createPassToken(timestamp);
             const consumedPin = await Pin.findOneAndUpdate(
                 { pin, used: false },
-                { $set: { used: true } },
+                { $set: { used: true, passHash: pass.passHash, passExpiresAt: pass.passExpiresAt } },
                 { new: true }
             );
             if (!consumedPin) {
@@ -79,6 +81,8 @@ function createUsePinHandler(Pin, { now = Date.now, logger = console.error } = {
                 });
             }
 
+            // The exam pass cookie is what lets this browser start (one) exam.
+            res.setHeader("Set-Cookie", passCookieHeader(pass.token, Boolean(req.secure)));
             return res.status(200).json({ success: true });
         } catch (error) {
             logger(error);

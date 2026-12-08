@@ -339,7 +339,13 @@ function createStudentAuth({
         return next();
     }
 
-    return { login, logout, session, mode, requireStudent, loginMode };
+    // The signed-in student for this request, or null. Throws only if the database lookup fails.
+    async function currentStudent(req) {
+        const current = await loadSessionStudent(req);
+        return current ? { id: String(current.student._id), ...publicSessionStudent(current.student) } : null;
+    }
+
+    return { login, logout, session, mode, requireStudent, loginMode, currentStudent };
 }
 
 function registerStudentAuthRoutes(app, studentAuth) {

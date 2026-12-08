@@ -106,3 +106,28 @@ test("the total PIN attempt burst is limited per IP", async t => {
     const limitedResponse = await postPin(context.baseUrl, "123456");
     assert.equal(limitedResponse.status, 429);
 });
+
+test("an accepted PIN stores a hashed exam pass and sets the pass cookie", async t => {
+    const record = { pin: "654321", used: false };
+    let savedUpdate = null;
+    const Pin = {
+        async findOneAndUpdate(filter, update) {
+            if (record.pin !== filter.pin || record.used !== filter.used) return null;
+            savedUpdate = update.$set;
+            Object.assign(record, update.$set);
+            return { ...record };
+        }
+    };
+    const context = await startTestServer(Pin);
+    t.after(context.close);
+
+    const response = await postPin(context.baseUrl, "654321");
+    assert.equal(response.status, 200);
+    const cookie = response.headers.get("set-cookie");
+    const match = /exam_pass=([A-Za-z0-9_-]{43});/.exec(cookie || "");
+    assert.ok(match, "exam_pass cookie is set");
+    assert.match(cookie, /HttpOnly/);
+    assert.equal(savedUpdate.used, true);
+    assert.equal(savedUpdate.passHash, require("../exam-pass").hashPassToken(match[1]));
+    assert.ok(savedUpdate.passExpiresAt instanceof Date);
+});

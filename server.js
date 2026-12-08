@@ -26,6 +26,7 @@ const {
 } = require("./attempt-result");
 const Result = require("./Result");
 const Pin = require("./Pin");
+const { loadExamPass, decideAttemptStart } = require("./exam-pass");
 const Formula = require("./Formula");
 const Assignment = require("./Assignment");
 const Submission = require("./Submission");
@@ -899,13 +900,31 @@ app.post("/attempt/start", async (req, res) => {
         if (typeof body.studentKey !== "string") {
             return res.status(400).json({ success: false, message: "Student key must be a string" });
         }
-        const studentKey = normalizeStudentKey(body.studentKey);
-        const candidateName = typeof body.candidateName === "string" ? body.candidateName.trim() : "";
+        let studentKey = normalizeStudentKey(body.studentKey);
+        let candidateName = typeof body.candidateName === "string" ? body.candidateName.trim() : "";
         const subject = typeof body.subject === "string" ? body.subject.trim() : "";
         const topic = typeof body.topic === "string" ? body.topic.trim() : "";
         if (!studentKey || studentKey.length > 200 || !candidateName || candidateName.length > 200 || !subject || subject.length > 200 || !topic || topic.length > 200) {
             return res.status(400).json({ success: false, message: "Candidate, student key, subject and topic are required" });
         }
+
+        // A signed-in student always sits the exam under their roster name; "required" mode needs a sign-in.
+        const signedInStudent = await studentAuth.currentStudent(req);
+        if (!signedInStudent && studentAuth.loginMode() === "required") {
+            return res.status(401).json({ success: false, message: "Please sign in with your registration number and access code before starting the exam." });
+        }
+        if (signedInStudent) {
+            studentKey = normalizeStudentKey(signedInStudent.fullName);
+            candidateName = signedInStudent.fullName;
+        }
+        const signedInKey = signedInStudent ? studentKey : null;
+
+        // The exam pass proves this browser used a valid PIN (see exam-pass.js).
+        const pin = await loadExamPass(req, Pin);
+        if (!pin) {
+            return res.status(403).json({ success: false, message: "Your exam PIN pass is missing or has expired. Go back to the login page and enter your exam PIN again." });
+        }
+
         let photoId;
         if (body.photoId !== undefined && body.photoId !== null && body.photoId !== "") {
             if (typeof body.photoId !== "string" || !mongoose.Types.ObjectId.isValid(body.photoId)) {
@@ -919,13 +938,25 @@ app.post("/attempt/start", async (req, res) => {
         }
 
         const now = new Date();
-        let activeAttempt = await ExamAttempt.findOne({ studentKey, subject, topic, status: "active" });
-        if (activeAttempt && now.getTime() >= activeAttempt.endsAt.getTime() + attemptSubmitGraceMs) {
-            await finalizeAttempt(activeAttempt, now);
-            activeAttempt = null;
+        const expireIfOverdue = async attempt => {
+            if (attempt && attempt.status === "active" && now.getTime() >= attempt.endsAt.getTime() + attemptSubmitGraceMs) {
+                return (await finalizeAttempt(attempt, now)).attempt;
+            }
+            return attempt;
+        };
+        const linkedAttempt = pin.attemptId ? await expireIfOverdue(await ExamAttempt.findOne({ attemptId: pin.attemptId })) : null;
+        let activeAttempt = pin.attemptId ? null : await expireIfOverdue(await ExamAttempt.findOne({ studentKey, subject, topic, status: "active" }));
+        if (activeAttempt && activeAttempt.status !== "active") activeAttempt = null;
+
+        const decision = decideAttemptStart({ pin, linkedAttempt, activeAttempt, request: { studentKey, subject, topic }, signedInKey });
+        if (decision.action === "reject") {
+            return res.status(decision.status).json({ success: false, message: decision.message });
         }
-        if (activeAttempt) {
-            return res.json(await buildAttemptResponse(activeAttempt, now));
+        if (decision.action === "resume") {
+            if (!pin.attemptId) {
+                await Pin.updateOne({ _id: pin._id, attemptId: null }, { $set: { attemptId: decision.attempt.attemptId } });
+            }
+            return res.json(await buildAttemptResponse(decision.attempt, now));
         }
 
         const questions = await Question.find({ subject, topic }).select("_id").lean();
@@ -944,8 +975,30 @@ app.post("/attempt/start", async (req, res) => {
             order: shuffleItems(labels)
         }));
         const startedAt = new Date();
+        const newAttemptId = crypto.randomUUID();
+
+        // Claim the pass for this exam first, so one PIN can never start two exams (e.g. a double click).
+        const claimedPin = await Pin.findOneAndUpdate(
+            { _id: pin._id, attemptId: null },
+            { $set: { attemptId: newAttemptId } },
+            { new: true }
+        );
+        if (!claimedPin) {
+            const current = await Pin.findById(pin._id).lean();
+            const concurrent = current && current.attemptId ? await ExamAttempt.findOne({ attemptId: current.attemptId }) : null;
+            if (concurrent && concurrent.studentKey === studentKey && concurrent.subject === subject && concurrent.topic === topic) {
+                return res.json(await buildAttemptResponse(concurrent, new Date()));
+            }
+            if (current && current.attemptId && !concurrent) {
+                // Another request from this browser is creating the exam right now.
+                return res.status(409).json({ success: false, message: "Your exam is still being prepared. Please wait a moment and press Retry." });
+            }
+            return res.status(409).json({ success: false, message: "This exam PIN has already been used for another exam. Please get a new PIN from the school." });
+        }
+
         const attempt = new ExamAttempt({
-            attemptId: crypto.randomUUID(),
+            attemptId: newAttemptId,
+            pinId: pin._id,
             studentKey,
             candidateName,
             photoId,
@@ -962,10 +1015,10 @@ app.post("/attempt/start", async (req, res) => {
         try {
             await attempt.save();
         } catch (error) {
+            // Release the pass so the student can retry with the same PIN.
+            await Pin.updateOne({ _id: pin._id, attemptId: newAttemptId }, { $set: { attemptId: null } });
             if (error.code !== 11000) throw error;
-            const concurrentAttempt = await ExamAttempt.findOne({ studentKey, subject, topic, status: "active" });
-            if (!concurrentAttempt) throw error;
-            return res.json(await buildAttemptResponse(concurrentAttempt, new Date()));
+            return res.status(409).json({ success: false, message: "This exam is already in progress for this candidate on another device. Continue on that device, or ask the school for help." });
         }
         return res.json(await buildAttemptResponse(attempt, new Date()));
     } catch (error) {

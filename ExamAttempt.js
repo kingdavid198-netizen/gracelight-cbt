@@ -64,6 +64,11 @@ const ExamAttemptSchema = new mongoose.Schema({
         required: true
     },
     submittedAt: Date,
+    // The PIN whose exam pass started this attempt.
+    pinId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Pin"
+    },
     resultId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Result"
