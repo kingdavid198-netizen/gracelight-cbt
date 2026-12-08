@@ -715,6 +715,45 @@ margin-bottom:0px;
     .timer-ring #timer{ font-size:18px; }
     .calc-launch svg{ width:32px; height:42px; }
 }
+
+/* Candidate / Subject / Topic cards (GraceLight navy, gold and teal) */
+.candidate-details h3{
+display:flex;
+flex-direction:column;
+gap:2px;
+margin:0 0 8px;
+padding:8px 12px;
+border-radius:10px;
+border-left:5px solid;
+font-size:18px;
+line-height:1.25;
+}
+.candidate-details h3 .detail-label{
+font-size:11px;
+font-weight:bold;
+letter-spacing:1.5px;
+text-transform:uppercase;
+opacity:0.85;
+}
+.candidate-details h3 .detail-value{
+font-weight:bold;
+overflow-wrap:anywhere;
+}
+#candidateName{
+background:#e8f0fa;
+border-left-color:#054b88;
+color:#054b88;
+}
+#subjectName{
+background:#fbf3e2;
+border-left-color:#c2860f;
+color:#8a5a00;
+}
+#topicName{
+background:#e6f5f3;
+border-left-color:#0f766e;
+color:#0f5f58;
+}
 </style>
 
 </head>
@@ -1002,11 +1041,23 @@ const selectedTopic = localStorage.getItem("topic") || "";
 localStorage.removeItem("exitCount");
 localStorage.removeItem("examFlagCount");
 
-document.getElementById("candidateName").textContent = "Candidate: " + candidateName;
+// Each detail shows a small coloured label above the value (built as text, never as HTML).
+function setExamDetail(elementId, label, value){
+    const element = document.getElementById(elementId);
+    const labelElement = document.createElement("span");
+    labelElement.className = "detail-label";
+    labelElement.textContent = label;
+    const valueElement = document.createElement("span");
+    valueElement.className = "detail-value";
+    valueElement.textContent = value;
+    element.replaceChildren(labelElement, valueElement);
+}
 
-document.getElementById("subjectName").textContent = "Subject: " + selectedSubject;
+setExamDetail("candidateName", "Candidate", candidateName);
 
-document.getElementById("topicName").textContent = "Topic: " + selectedTopic;
+setExamDetail("subjectName", "Subject", selectedSubject);
+
+setExamDetail("topicName", "Topic", selectedTopic);
 
 let questions = [];
 let currentQuestion = 0;

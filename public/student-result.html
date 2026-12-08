@@ -40,10 +40,10 @@ body {
 }
 
 .school-logo {
-    width: 90px;
-    height: 90px;
-    object-fit: contain;
-    margin-bottom: 10px;
+    display: block;
+    width: min(230px, 65%);
+    height: auto;
+    margin: 0 auto 14px;
 }
 
 .school-header h1 {
@@ -441,9 +441,9 @@ body {
     }
 
     .school-logo {
-        width: 18mm;
-        height: 18mm;
-        margin-bottom: 1mm;
+        width: 42mm;
+        height: auto;
+        margin: 0 auto 2mm;
     }
 
     .school-header h1 {
@@ -523,11 +523,7 @@ body {
 <div class="result-slip" id="resultSlip">
 <div class="school-header">
 
-<img src="logo.png" class="school-logo">
-
-<h1>GraceLight Learning Centre</h1>
-
-<h3>Where Wisdom Meets Purpose</h3>
+<img src="/images/brand/gracelight-logo.png" class="school-logo" width="720" height="621" alt="GraceLight Learning Centre – Where Wisdom Meets Purpose">
 
 <div class="identity-row">
 
@@ -935,14 +931,10 @@ async function createResultPdf(student) {
     pdf.setTextColor(31, 41, 55);
     pdf.setFont("helvetica", "bold");
     pdf.setFontSize(16);
-    pdf.addImage(schoolLogo, "PNG", centerX - 9, 15, 18, 18);
-    pdf.setTextColor(37, 99, 235);
-    pdf.text("GraceLight Learning Centre", centerX, 39, { align: "center" });
-    pdf.setFont("helvetica", "normal");
-    pdf.setFont("helvetica", "italic");
-    pdf.setFontSize(9);
-    pdf.setTextColor(85, 85, 85);
-    pdf.text("Where Wisdom Meets Purpose", centerX, 45, { align: "center" });
+    // The full logo already includes "GraceLight Learning Centre" and the motto.
+    const logoHeight = 30;
+    const logoWidth = logoHeight * 720 / 621;
+    pdf.addImage(schoolLogo, "PNG", centerX - logoWidth / 2, 14, logoWidth, logoHeight);
     pdf.setFont("helvetica", "bold");
     pdf.setFontSize(13);
     pdf.setTextColor(30, 60, 114);
