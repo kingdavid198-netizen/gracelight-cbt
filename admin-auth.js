@@ -1,5 +1,6 @@
 const crypto = require("node:crypto");
 const { promisify } = require("node:util");
+const { clientIp } = require("./client-ip");
 
 const scrypt = promisify(crypto.scrypt);
 const SESSION_COOKIE = "admin_session";
@@ -162,7 +163,7 @@ function createAdminAuth({
             return res.status(503).json({ success: false, message: "Admin login is not configured" });
         }
 
-        const ip = req.ip || req.socket.remoteAddress || "unknown";
+        const ip = clientIp(req);
         const currentTime = now();
         let bucket = failedLoginBuckets.get(ip);
         if (!bucket || currentTime >= bucket.resetAt) {

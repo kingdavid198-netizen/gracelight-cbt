@@ -1,9 +1,11 @@
 const PIN_RATE_WINDOW_MS = 10 * 60 * 1000;
-// Students may share a school IP, so allow a classroom-sized burst.
-const PIN_ATTEMPT_LIMIT = 300;
-const PIN_FAILURE_LIMIT = 60;
+// A whole exam room shares one internet connection, so allow a large room's worth of typing mistakes.
+// Guessing stays impractical: PINs are 8 digits (100 million possibilities) and each works only once.
+const PIN_ATTEMPT_LIMIT = 600;
+const PIN_FAILURE_LIMIT = 200;
 const MAX_PIN_LENGTH = 32;
 const { createPassToken, passCookieHeader } = require("./exam-pass");
+const { clientIp } = require("./client-ip");
 
 function normalizePin(value) {
     if (typeof value === "number") {
@@ -34,7 +36,7 @@ function createUsePinHandler(Pin, { now = Date.now, logger = console.error } = {
 
     return async function usePin(req, res) {
         const timestamp = now();
-        const ip = req.ip || (req.socket && req.socket.remoteAddress) || "unknown";
+        const ip = clientIp(req);
         const cutoff = timestamp - PIN_RATE_WINDOW_MS;
         const bucket = buckets.get(ip) || { attempts: [], failures: [] };
         bucket.attempts = bucket.attempts.filter(attempt => attempt > cutoff);
@@ -94,4 +96,4 @@ function createUsePinHandler(Pin, { now = Date.now, logger = console.error } = {
     };
 }
 
-module.exports = { createUsePinHandler };
+module.exports = { createUsePinHandler, PIN_ATTEMPT_LIMIT, PIN_FAILURE_LIMIT };

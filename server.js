@@ -28,6 +28,7 @@ const Result = require("./Result");
 const Pin = require("./Pin");
 const { loadExamPass, decideAttemptStart } = require("./exam-pass");
 const { createStudentIdentity } = require("./student-identity");
+const { clientIp } = require("./client-ip");
 const { validateQuestionRows } = require("./question-import");
 const Formula = require("./Formula");
 const Assignment = require("./Assignment");
@@ -905,7 +906,7 @@ async function finalizeAttempt(attempt, finalizedAt = new Date()) {
 }
 
 function rateLimitCandidatePhoto(req, res, next) {
-    const key = req.ip || req.socket.remoteAddress || "unknown";
+    const key = clientIp(req);
     const now = Date.now();
     const recent = (candidatePhotoIpBuckets.get(key) || [])
         .filter(timestamp => now - timestamp < integrityRateWindowMs);
@@ -1654,7 +1655,7 @@ function validateIntegrityEvent(req, res, next) {
 
 function enforceIntegrityRateLimit(req, res, next) {
     const studentKey = req.integrityEvent.studentKey;
-    const key = `${req.ip || req.socket.remoteAddress || "unknown"}:${studentKey}`;
+    const key = `${clientIp(req)}:${studentKey}`;
     const now = Date.now();
     const cutoff = now - integrityRateWindowMs;
     const recent = (integrityIpBuckets.get(key) || []).filter(timestamp => timestamp > cutoff);

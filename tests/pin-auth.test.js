@@ -2,7 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const express = require("express");
 const { once } = require("node:events");
-const { createUsePinHandler } = require("../pin-auth");
+const { createUsePinHandler, PIN_ATTEMPT_LIMIT, PIN_FAILURE_LIMIT } = require("../pin-auth");
 
 async function startTestServer(Pin, options) {
     const app = express();
@@ -81,7 +81,7 @@ test("repeated PIN failures are limited per IP", async t => {
     const context = await startTestServer(Pin);
     t.after(context.close);
 
-    for (let attempt = 0; attempt < 60; attempt += 1) {
+    for (let attempt = 0; attempt < PIN_FAILURE_LIMIT; attempt += 1) {
         const response = await postPin(context.baseUrl, "000000");
         assert.equal(response.status, 401);
     }
@@ -98,7 +98,7 @@ test("the total PIN attempt burst is limited per IP", async t => {
     const context = await startTestServer(Pin);
     t.after(context.close);
 
-    for (let attempt = 0; attempt < 300; attempt += 1) {
+    for (let attempt = 0; attempt < PIN_ATTEMPT_LIMIT; attempt += 1) {
         const response = await postPin(context.baseUrl, "123456");
         assert.equal(response.status, 200);
     }

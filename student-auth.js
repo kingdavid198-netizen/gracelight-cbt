@@ -1,6 +1,7 @@
 const crypto = require("node:crypto");
 const { hashPassword, verifyPassword, getCookie, isSameOrigin } = require("./admin-auth");
 const { normalizeRegistrationNumber } = require("./Student");
+const { clientIp } = require("./client-ip");
 
 const STUDENT_SESSION_COOKIE = "student_session";
 const STUDENT_SESSION_TTL_SECONDS = 6 * 60 * 60;
@@ -9,8 +10,8 @@ const LOGIN_MODES = new Set(["off", "optional", "required"]);
 
 // A whole school may share one public IP, so the per-IP limits are generous.
 const IP_WINDOW_MS = 10 * 60 * 1000;
-const IP_ATTEMPT_LIMIT = 300;
-const IP_FAILURE_LIMIT = 60;
+const IP_ATTEMPT_LIMIT = 600;
+const IP_FAILURE_LIMIT = 200;
 
 // Per registration number: lock after repeated wrong codes, whether or not the number exists.
 const STUDENT_FAILURE_WINDOW_MS = 15 * 60 * 1000;
@@ -218,7 +219,7 @@ function createStudentAuth({
         const sessionSecret = secret();
 
         const currentTime = now();
-        const ip = req.ip || (req.socket && req.socket.remoteAddress) || "unknown";
+        const ip = clientIp(req);
         const ipBucket = boundedGet(ipBuckets, ip, () => ({ attempts: [], failures: [] }));
         pruneIpBucket(ipBucket, currentTime);
         if (ipBucket.attempts.length >= ipAttemptLimit || ipBucket.failures.length >= ipFailureLimit) {
