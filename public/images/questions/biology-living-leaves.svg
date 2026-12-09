@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="400" viewBox="0 0 420 400" font-family="Arial, Helvetica, sans-serif">
+  <title>Two leaves: leaf I long and narrow, leaf II broad with a midrib and branching veins</title>
+  <defs>
+    <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="0.85" fill="#333"/></pattern>
+    <pattern id="fine" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="0.7" fill="#333"/></pattern>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><line x1="0" y1="0" x2="0" y2="6" stroke="#555" stroke-width="0.9"/></pattern>
+  </defs>
+  <rect width="420" height="400" fill="#ffffff"/>
+  <g stroke="#262626" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <path d="M110 330 C70 230 80 110 110 30 C140 110 150 230 110 330 Z" fill="#ffffff"/>
+    <path d="M110 326 C74.8 240 74.8 110 110 36" fill="none" stroke-width="0.9"/>
+    <path d="M110 326 C92.4 240 92.4 110 110 36" fill="none" stroke-width="0.9"/>
+    <path d="M110 326 C110.0 240 110.0 110 110 36" fill="none" stroke-width="0.9"/>
+    <path d="M110 326 C127.6 240 127.6 110 110 36" fill="none" stroke-width="0.9"/>
+    <path d="M110 326 C145.2 240 145.2 110 110 36" fill="none" stroke-width="0.9"/>
+    <line x1="110" y1="330" x2="110" y2="350" stroke-width="2"/>
+    <path d="M300 300 C210 260 200 120 300 40 C400 120 390 260 300 300 Z" fill="#ffffff"/>
+    <line x1="300" y1="300" x2="300" y2="46" stroke-width="1.8"/>
+    <line x1="300" y1="300" x2="300" y2="345" stroke-width="2"/>
+    <path d="M300 100 Q276.25 84 252.5 74" fill="none" stroke-width="1.2"/>
+    <path d="M300 100 Q323.75 84 347.5 74" fill="none" stroke-width="1.2"/>
+    <path d="M273.875 88 l-8 14 M326.125 88 l8 14 M281.0 92 l10 10 M319.0 92 l-10 10" fill="none" stroke-width="0.7"/>
+    <path d="M300 134 Q272.0 118 244.0 108" fill="none" stroke-width="1.2"/>
+    <path d="M300 134 Q328.0 118 356.0 108" fill="none" stroke-width="1.2"/>
+    <path d="M269.2 122 l-8 14 M330.8 122 l8 14 M277.6 126 l10 10 M322.4 126 l-10 10" fill="none" stroke-width="0.7"/>
+    <path d="M300 168 Q267.75 152 235.5 142" fill="none" stroke-width="1.2"/>
+    <path d="M300 168 Q332.25 152 364.5 142" fill="none" stroke-width="1.2"/>
+    <path d="M264.525 156 l-8 14 M335.475 156 l8 14 M274.2 160 l10 10 M325.8 160 l-10 10" fill="none" stroke-width="0.7"/>
+    <path d="M300 202 Q266.5 186 233.0 176" fill="none" stroke-width="1.2"/>
+    <path d="M300 202 Q333.5 186 367.0 176" fill="none" stroke-width="1.2"/>
+    <path d="M263.15 190 l-8 14 M336.85 190 l8 14 M273.2 194 l10 10 M326.8 194 l-10 10" fill="none" stroke-width="0.7"/>
+    <path d="M300 236 Q270.75 220 241.5 210" fill="none" stroke-width="1.2"/>
+    <path d="M300 236 Q329.25 220 358.5 210" fill="none" stroke-width="1.2"/>
+    <path d="M267.825 224 l-8 14 M332.175 224 l8 14 M276.6 228 l10 10 M323.4 228 l-10 10" fill="none" stroke-width="0.7"/>
+    <path d="M300 270 Q275.0 254 250.0 244" fill="none" stroke-width="1.2"/>
+    <path d="M300 270 Q325.0 254 350.0 244" fill="none" stroke-width="1.2"/>
+    <path d="M272.5 258 l-8 14 M327.5 258 l8 14 M280.0 262 l10 10 M320.0 262 l-10 10" fill="none" stroke-width="0.7"/>
+    <path d="M300 304 Q279.25 288 258.5 278" fill="none" stroke-width="1.2"/>
+    <path d="M300 304 Q320.75 288 341.5 278" fill="none" stroke-width="1.2"/>
+    <path d="M277.175 292 l-8 14 M322.825 292 l8 14 M283.4 296 l10 10 M316.6 296 l-10 10" fill="none" stroke-width="0.7"/>
+    <text x="110" y="380" font-size="20" text-anchor="middle" fill="#111" stroke="none" font-weight="bold">I</text>
+    <text x="300" y="380" font-size="20" text-anchor="middle" fill="#111" stroke="none" font-weight="bold">II</text>
+  </g>
+</svg>

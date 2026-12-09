@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="350" viewBox="0 0 420 350" font-family="Arial, Helvetica, sans-serif">
+  <title>Top view of a spider with parts labelled P, Q, R, S and T</title>
+  <defs>
+    <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="0.85" fill="#333"/></pattern>
+    <pattern id="fine" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="0.7" fill="#333"/></pattern>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><line x1="0" y1="0" x2="0" y2="6" stroke="#555" stroke-width="0.9"/></pattern>
+  </defs>
+  <rect width="420" height="350" fill="#ffffff"/>
+  <g stroke="#262626" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <ellipse cx="210" cy="120" rx="30" ry="26" fill="url(#dots)"/>
+    <ellipse cx="210" cy="120" rx="30" ry="26" fill="none"/>
+    <line x1="210" y1="146" x2="210" y2="158" stroke-width="3"/>
+    <ellipse cx="210" cy="220" rx="46" ry="62" fill="#ffffff"/>
+    <path d="M204 282 l-4 10 M210 283 v11 M216 282 l4 10" fill="none" stroke-width="1.4"/>
+    <path d="M198 96 q-6 -16 -16 -20 M222 96 q6 -16 16 -20" fill="none" stroke-width="2"/>
+    <path d="M196.0 99.2 L166.0 17.3 L146.0 87.3" fill="none" stroke-width="1.6"/>
+    <path d="M224.0 99.2 L254.0 17.3 L274.0 87.3" fill="none" stroke-width="1.6"/>
+    <path d="M184.6 109.9 L130.2 54.5 L94.0 124.5" fill="none" stroke-width="1.6"/>
+    <path d="M235.4 109.9 L289.8 54.5 L326.0 124.5" fill="none" stroke-width="1.6"/>
+    <path d="M183.0 126.2 L125.0 111.7 L86.4 181.7" fill="none" stroke-width="1.6"/>
+    <path d="M237.0 126.2 L295.0 111.7 L333.6 181.7" fill="none" stroke-width="1.6"/>
+    <path d="M192.0 138.4 L153.4 154.3 L127.7 224.3" fill="none" stroke-width="1.6"/>
+    <path d="M228.0 138.4 L266.6 154.3 L292.3 224.3" fill="none" stroke-width="1.6"/>
+    <line x1="184" y1="78" x2="80" y2="40" stroke-width="1.1"/>
+    <circle cx="184" cy="78" r="2.2" fill="#262626" stroke-width="0.5"/>
+    <text x="70" y="46" font-size="17" text-anchor="end" fill="#111" stroke="none" font-weight="bold">P</text>
+    <line x1="222" y1="124" x2="360" y2="60" stroke-width="1.1"/>
+    <circle cx="222" cy="124" r="2.2" fill="#262626" stroke-width="0.5"/>
+    <text x="370" y="66" font-size="17" text-anchor="start" fill="#111" stroke="none" font-weight="bold">Q</text>
+    <line x1="240" y1="230" x2="360" y2="250" stroke-width="1.1"/>
+    <circle cx="240" cy="230" r="2.2" fill="#262626" stroke-width="0.5"/>
+    <text x="370" y="256" font-size="17" text-anchor="start" fill="#111" stroke="none" font-weight="bold">R</text>
+    <line x1="210" y1="292" x2="360" y2="320" stroke-width="1.1"/>
+    <circle cx="210" cy="292" r="2.2" fill="#262626" stroke-width="0.5"/>
+    <text x="370" y="326" font-size="17" text-anchor="start" fill="#111" stroke="none" font-weight="bold">S</text>
+    <line x1="105.7" y1="146.7" x2="50" y2="230" stroke-width="1.1"/>
+    <circle cx="105.7" cy="146.7" r="2.2" fill="#262626" stroke-width="0.5"/>
+    <text x="40" y="236" font-size="17" text-anchor="end" fill="#111" stroke="none" font-weight="bold">T</text>
+  </g>
+</svg>

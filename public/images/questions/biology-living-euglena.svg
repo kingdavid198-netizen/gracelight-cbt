@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="280" viewBox="0 0 420 280" font-family="Arial, Helvetica, sans-serif">
+  <title>Euglena with parts labelled P, Q, R and S</title>
+  <defs>
+    <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="0.85" fill="#333"/></pattern>
+    <pattern id="fine" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="0.7" fill="#333"/></pattern>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><line x1="0" y1="0" x2="0" y2="6" stroke="#555" stroke-width="0.9"/></pattern>
+  </defs>
+  <rect width="420" height="280" fill="#ffffff"/>
+  <g stroke="#262626" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <path d="M90 150 C110 110 200 104 280 120 C330 130 360 146 380 160 C360 172 330 188 280 196 C200 206 110 196 90 150 Z" fill="#ffffff" stroke-width="2"/>
+    <path d="M92 148 C60 120 40 160 24 120 S10 80 30 60" fill="none" stroke-width="1.6"/>
+    <circle cx="116" cy="134" r="6" fill="#262626"/>
+    <circle cx="122" cy="160" r="8" fill="#ffffff" stroke-width="1.2"/>
+    <ellipse cx="170" cy="130" rx="14" ry="7.700000000000001" fill="url(#hatch)" transform="rotate(-10 170 130)"/>
+    <ellipse cx="200" cy="176" rx="12" ry="6.6000000000000005" fill="url(#hatch)" transform="rotate(-20 200 176)"/>
+    <ellipse cx="250" cy="134" rx="16" ry="8.8" fill="url(#hatch)" transform="rotate(-10 250 134)"/>
+    <ellipse cx="300" cy="172" rx="14" ry="7.700000000000001" fill="url(#hatch)" transform="rotate(0 300 172)"/>
+    <ellipse cx="330" cy="150" rx="11" ry="6.050000000000001" fill="url(#hatch)" transform="rotate(-10 330 150)"/>
+    <ellipse cx="160" cy="176" rx="10" ry="5.5" fill="url(#hatch)" transform="rotate(-20 160 176)"/>
+    <circle cx="240" cy="162" r="15" fill="url(#dots)"/>
+    <circle cx="240" cy="162" r="15" fill="none"/>
+    <line x1="30" y1="70" x2="70" y2="40" stroke-width="1.1"/>
+    <circle cx="30" cy="70" r="2.2" fill="#262626" stroke-width="0.5"/>
+    <text x="80" y="46" font-size="17" text-anchor="start" fill="#111" stroke="none" font-weight="bold">P</text>
+    <line x1="116" y1="134" x2="130" y2="70" stroke-width="1.1"/>
+    <circle cx="116" cy="134" r="2.2" fill="#262626" stroke-width="0.5"/>
+    <text x="140" y="76" font-size="17" text-anchor="start" fill="#111" stroke="none" font-weight="bold">Q</text>
+    <line x1="250" y1="128" x2="300" y2="60" stroke-width="1.1"/>
+    <circle cx="250" cy="128" r="2.2" fill="#262626" stroke-width="0.5"/>
+    <text x="310" y="66" font-size="17" text-anchor="start" fill="#111" stroke="none" font-weight="bold">R</text>
+    <line x1="246" y1="170" x2="300" y2="250" stroke-width="1.1"/>
+    <circle cx="246" cy="170" r="2.2" fill="#262626" stroke-width="0.5"/>
+    <text x="310" y="256" font-size="17" text-anchor="start" fill="#111" stroke="none" font-weight="bold">S</text>
+  </g>
+</svg>
