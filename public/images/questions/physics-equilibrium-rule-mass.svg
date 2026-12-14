@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="230" viewBox="0 0 600 230" font-family="Arial, Helvetica, sans-serif">
+  <title>A uniform metre rule balanced on a knife edge at the 60 cm mark with a 50 g mass hanging at the 90 cm mark</title>
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#222"/></marker>
+    <marker id="tick" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><line x1="5" y1="0" x2="5" y2="10" stroke="#222" stroke-width="1.5"/></marker>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#444" stroke-width="1"/></pattern>
+  </defs>
+  <rect width="600" height="230" fill="#ffffff"/>
+  <rect x="40" y="110" width="520" height="14" fill="#ffffff" stroke="#222" stroke-width="2"/>
+  <line x1="40.0" y1="110.0" x2="40.0" y2="117.0" stroke="#222" stroke-width="1.2"/>
+  <text x="40.0" y="103.0" font-size="15" text-anchor="middle" fill="#111">0</text>
+  <line x1="352.0" y1="110.0" x2="352.0" y2="117.0" stroke="#222" stroke-width="1.2"/>
+  <text x="352.0" y="103.0" font-size="15" text-anchor="middle" fill="#111">60</text>
+  <line x1="508.0" y1="110.0" x2="508.0" y2="117.0" stroke="#222" stroke-width="1.2"/>
+  <text x="508.0" y="103.0" font-size="15" text-anchor="middle" fill="#111">90</text>
+  <line x1="560.0" y1="110.0" x2="560.0" y2="117.0" stroke="#222" stroke-width="1.2"/>
+  <text x="560.0" y="103.0" font-size="15" text-anchor="middle" fill="#111">100</text>
+  <path d="M352.0 124 L336.6 146 L367.4 146 Z" fill="#ffffff" stroke="#222" stroke-width="2"/>
+  <line x1="508.0" y1="124.0" x2="508.0" y2="175.0" stroke="#222" stroke-width="1.5"/>
+  <rect x="478.0" y="175" width="60" height="34" fill="#ffffff" stroke="#222" stroke-width="2"/>
+  <text x="508.0" y="197.0" font-size="15" text-anchor="middle" fill="#111" font-weight="bold">50 g</text>
+</svg>

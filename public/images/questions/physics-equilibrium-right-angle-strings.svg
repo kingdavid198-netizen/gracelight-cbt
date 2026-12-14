@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="310" viewBox="0 0 520 310" font-family="Arial, Helvetica, sans-serif">
+  <title>A weight W hangs from a knot held by two strings at right angles to each other with tensions 8 N and 6 N</title>
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#222"/></marker>
+    <marker id="tick" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><line x1="5" y1="0" x2="5" y2="10" stroke="#222" stroke-width="1.5"/></marker>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#444" stroke-width="1"/></pattern>
+  </defs>
+  <rect width="520" height="310" fill="#ffffff"/>
+  <rect x="40" y="26" width="440" height="14" fill="url(#hatch)"/>
+  <line x1="40.0" y1="40.0" x2="480.0" y2="40.0" stroke="#222" stroke-width="2"/>
+  <line x1="260.0" y1="200.0" x2="120.0" y2="40.0" stroke="#222" stroke-width="1.8"/>
+  <line x1="260.0" y1="200.0" x2="420.0" y2="40.0" stroke="#222" stroke-width="1.8"/>
+  <text x="170.0" y="120.0" font-size="16" text-anchor="end" fill="#111">8 N</text>
+  <text x="360.0" y="120.0" font-size="16" text-anchor="start" fill="#111">6 N</text>
+  <path d="M248 189 l12 -11 l12 11" fill="none" stroke="#222" stroke-width="1.3"/>
+  <line x1="260.0" y1="200.0" x2="260.0" y2="250.0" stroke="#222" stroke-width="1.6"/>
+  <rect x="235.0" y="250" width="50" height="34" fill="#ffffff" stroke="#222" stroke-width="2"/>
+  <text x="260.0" y="272.0" font-size="15" text-anchor="middle" fill="#111" font-weight="bold">W</text>
+</svg>
