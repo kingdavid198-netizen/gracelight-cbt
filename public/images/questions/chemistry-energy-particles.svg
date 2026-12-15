@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="245" viewBox="0 0 600 245" font-family="Arial, Helvetica, sans-serif">
+  <title>Three boxes X, Y and Z: X has particles in a regular packed pattern, Y has particles close together but irregular, Z has few widely spaced particles</title>
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#222"/></marker>
+    <marker id="tick" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><line x1="5" y1="0" x2="5" y2="10" stroke="#222" stroke-width="1.5"/></marker>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#444" stroke-width="1"/></pattern>
+  </defs>
+  <rect width="600" height="245" fill="#ffffff"/>
+  <rect x="30" y="40" width="160" height="160" fill="#ffffff" stroke="#222" stroke-width="2"/>
+  <circle cx="55" cy="65" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="77" cy="65" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="99" cy="65" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="121" cy="65" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="143" cy="65" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="165" cy="65" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="55" cy="87" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="77" cy="87" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="99" cy="87" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="121" cy="87" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="143" cy="87" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="165" cy="87" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="55" cy="109" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="77" cy="109" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="99" cy="109" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="121" cy="109" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="143" cy="109" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="165" cy="109" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="55" cy="131" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="77" cy="131" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="99" cy="131" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="121" cy="131" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="143" cy="131" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="165" cy="131" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="55" cy="153" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="77" cy="153" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="99" cy="153" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="121" cy="153" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="143" cy="153" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="165" cy="153" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="55" cy="175" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="77" cy="175" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="99" cy="175" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="121" cy="175" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="143" cy="175" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="165" cy="175" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <text x="110.0" y="228.0" font-size="18" text-anchor="middle" fill="#111" font-weight="bold">X</text>
+  <rect x="220" y="40" width="160" height="160" fill="#ffffff" stroke="#222" stroke-width="2"/>
+  <circle cx="264.4" cy="66.8" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="288.0" cy="67.2" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="306.7" cy="69.2" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="337.2" cy="72.4" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="247.7" cy="89.8" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="267.4" cy="90.2" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="285.7" cy="88.8" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="308.1" cy="95.4" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="358.3" cy="94.5" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="248.0" cy="111.5" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="265.1" cy="115.0" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="291.3" cy="116.8" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="336.8" cy="110.7" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="356.1" cy="115.4" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="245.1" cy="133.4" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="266.7" cy="132.7" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="315.3" cy="138.9" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="333.5" cy="134.4" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="359.1" cy="136.6" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="248.8" cy="160.8" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="289.1" cy="157.3" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="312.0" cy="157.4" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="329.6" cy="156.4" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="358.1" cy="154.3" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="262.5" cy="181.0" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="286.8" cy="180.3" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="310.7" cy="178.7" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="338.0" cy="177.6" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <text x="300.0" y="228.0" font-size="18" text-anchor="middle" fill="#111" font-weight="bold">Y</text>
+  <rect x="410" y="40" width="160" height="160" fill="#ffffff" stroke="#222" stroke-width="2"/>
+  <circle cx="440" cy="80" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="520" cy="70" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="480" cy="130" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="540" cy="160" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="450" cy="180" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="510" cy="100" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="470" cy="165" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <circle cx="545" cy="110" r="9" fill="#ffffff" stroke="#222" stroke-width="1.5"/>
+  <text x="490.0" y="228.0" font-size="18" text-anchor="middle" fill="#111" font-weight="bold">Z</text>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="370" viewBox="0 0 600 370" font-family="Arial, Helvetica, sans-serif">
+  <title>Heating curve of a pure substance from solid to gas, with stages labelled P, Q, R, S and T</title>
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#222"/></marker>
+    <marker id="tick" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><line x1="5" y1="0" x2="5" y2="10" stroke="#222" stroke-width="1.5"/></marker>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#444" stroke-width="1"/></pattern>
+  </defs>
+  <rect width="600" height="370" fill="#ffffff"/>
+  <line x1="90.0" y1="320.0" x2="90.0" y2="30.0" stroke="#222" stroke-width="1.8" marker-end="url(#head)"/>
+  <line x1="90.0" y1="320.0" x2="570.0" y2="320.0" stroke="#222" stroke-width="1.8" marker-end="url(#head)"/>
+  <text x="50" y="175.0" font-size="15" text-anchor="middle" fill="#111" transform="rotate(-90 50 175.0)">Temperature (°C)</text>
+  <text x="330.0" y="350.0" font-size="15" text-anchor="middle" fill="#111">Time (heat supplied)</text>
+  <polyline points="90,280 160,220 260,220 340,130 480,130 540,60" fill="none" stroke="#222" stroke-width="2.4"/>
+  <text x="113.0" y="240.0" font-size="17" text-anchor="middle" fill="#111" font-weight="bold">P</text>
+  <text x="210.0" y="210.0" font-size="17" text-anchor="middle" fill="#111" font-weight="bold">Q</text>
+  <text x="288.0" y="165.0" font-size="17" text-anchor="middle" fill="#111" font-weight="bold">R</text>
+  <text x="410.0" y="120.0" font-size="17" text-anchor="middle" fill="#111" font-weight="bold">S</text>
+  <text x="498.0" y="85.0" font-size="17" text-anchor="middle" fill="#111" font-weight="bold">T</text>
+</svg>
