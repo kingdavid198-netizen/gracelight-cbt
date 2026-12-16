@@ -5,6 +5,61 @@ const { safeQuestionImage } = require("./question-image");
 const { cleanExplanation } = require("./question-explanation");
 
 const REQUIRED_COLUMNS = ["subject", "topic", "question", "optionA", "optionB", "optionC", "optionD", "answer"];
+
+// One question file works for both GraceLight apps: column names are matched without caring
+// about capitals, spaces or underscores, and the Learning Centre names are accepted too.
+const COLUMN_ALIASES = {
+    subject: "subject",
+    topic: "topic",
+    question: "question",
+    questiontext: "question",
+    optiona: "optionA",
+    optionb: "optionB",
+    optionc: "optionC",
+    optiond: "optionD",
+    answer: "answer",
+    correctanswer: "answer",
+    correctoption: "answer",
+    image: "image",
+    imageurl: "image",
+    explanation: "explanation"
+};
+
+// The subject list in this app is fixed, so common alternative names are mapped onto it.
+const SUBJECT_ALIASES = {
+    "use of english": "English",
+    "english language": "English",
+    english: "English",
+    maths: "Mathematics",
+    math: "Mathematics",
+    "general mathematics": "Mathematics",
+    mathematics: "Mathematics",
+    accounting: "Account",
+    accounts: "Account",
+    "financial accounting": "Account",
+    "principles of accounts": "Account",
+    account: "Account",
+    "christian religious studies": "CRS",
+    "christian religious knowledge": "CRS",
+    crk: "CRS",
+    crs: "CRS",
+    "literature in english": "Literature",
+    "literature-in-english": "Literature",
+    literature: "Literature"
+};
+
+function normalizeRow(row) {
+    const normalized = {};
+    for (const [key, value] of Object.entries(row || {})) {
+        const canonical = COLUMN_ALIASES[String(key).toLowerCase().replace(/[^a-z0-9]/g, "")];
+        if (canonical && normalized[canonical] === undefined) normalized[canonical] = value;
+    }
+    return normalized;
+}
+
+function canonicalSubject(subject) {
+    return SUBJECT_ALIASES[subject.toLowerCase().replace(/\s+/g, " ")] || subject;
+}
 const MAX_ROWS = 2000;
 const MAX_REPORTED_ERRORS = 20;
 
@@ -28,8 +83,9 @@ function validateQuestionRows(rows) {
         return { questions, errors: [`The file has ${rows.length} rows. Upload at most ${MAX_ROWS} questions at a time.`] };
     }
 
-    rows.forEach((row, index) => {
+    rows.forEach((rawRow, index) => {
         const rowNumber = index + 2; // row 1 is the header
+        const row = normalizeRow(rawRow);
         const values = {};
         for (const column of REQUIRED_COLUMNS) values[column] = cellText(row[column]);
 
@@ -53,7 +109,7 @@ function validateQuestionRows(rows) {
         }
 
         questions.push({
-            subject: values.subject,
+            subject: canonicalSubject(values.subject),
             topic: values.topic,
             question: values.question,
             optionA: values.optionA,
@@ -73,4 +129,4 @@ function validateQuestionRows(rows) {
     return { questions: errors.length ? [] : questions, errors };
 }
 
-module.exports = { validateQuestionRows, REQUIRED_COLUMNS, MAX_ROWS };
+module.exports = { validateQuestionRows, canonicalSubject, REQUIRED_COLUMNS, MAX_ROWS };

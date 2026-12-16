@@ -40,3 +40,29 @@ test("empty files and very long error lists are handled", () => {
     assert.equal(errors.length, 21);
     assert.match(errors[20], /and 10 more row/);
 });
+
+test("Learning Centre column names and subject names are accepted", () => {
+    const { questions, errors } = validateQuestionRows([{
+        Subject: "Use of English", Topic: "Wounds to Wings", Question: "Who narrates the novel?",
+        OptionA: "Ade", OptionB: "Jerry", OptionC: "David", OptionD: "Simi",
+        CorrectAnswer: "a", Explanation: "Ade tells the story.", Difficulty: "Easy", Year: "", ExamType: "UTME", Image: ""
+    }]);
+    assert.deepEqual(errors, []);
+    assert.equal(questions[0].subject, "English");
+    assert.equal(questions[0].answer, "A");
+    assert.equal(questions[0].explanation, "Ade tells the story.");
+});
+
+test("column names ignore capitals, spaces and underscores", () => {
+    const { questions, errors } = validateQuestionRows([{
+        SUBJECT: "maths", topic: "Indices", "Question Text": "2 squared is", option_a: "4", "Option B": "2", optionc: "8", OptionD: "6", Answer: "A"
+    }]);
+    assert.deepEqual(errors, []);
+    assert.equal(questions[0].subject, "Mathematics");
+    assert.equal(questions[0].question, "2 squared is");
+});
+
+test("subjects already on the fixed list are kept as they are", () => {
+    const { questions } = validateQuestionRows([good({ subject: "Biology" })]);
+    assert.equal(questions[0].subject, "Biology");
+});
