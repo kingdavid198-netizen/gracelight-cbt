@@ -163,6 +163,46 @@ body{
     color:#2563eb;
 }
 
+/* Multi-subject exams: one tab per subject, and the palette grouped by subject. */
+.subject-tabs{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(120px, 1fr));
+    gap:8px;
+    margin-bottom:16px;
+}
+.subject-tabs button{
+    border:2px solid #c7d2fe;
+    background:#fff;
+    color:#1e3a8a;
+    border-radius:10px;
+    padding:8px 10px;
+    font-size:15px;
+    font-weight:bold;
+    cursor:pointer;
+    text-align:center;
+}
+.subject-tabs button small{
+    display:block;
+    font-weight:normal;
+    font-size:12px;
+    color:#475569;
+}
+.subject-tabs button.active{
+    background:#2563eb;
+    border-color:#2563eb;
+    color:#fff;
+}
+.subject-tabs button.active small{
+    color:#e0e7ff;
+}
+.palette .palette-section{
+    flex-basis:100%;
+    font-size:13px;
+    font-weight:bold;
+    color:#1e3a8a;
+    margin-top:6px;
+}
+
 .question-text{
     font-size:22px;
     margin-bottom:20px;
@@ -1038,6 +1078,18 @@ const selectedSubject = localStorage.getItem("subject") || "";
 
 const selectedTopic = localStorage.getItem("topic") || "";
 
+// Multi-subject exam (2 to 4 subjects, English first), chosen on the selection page.
+const selectedSections = (() => {
+    try {
+        const parsed = JSON.parse(localStorage.getItem("examSections") || "null");
+        return Array.isArray(parsed) && parsed.length > 1 ? parsed : null;
+    } catch (error) {
+        return null;
+    }
+})();
+// Each subject's place in the question list: { subject, topic, start, count }. Empty for one subject.
+let examSections = [];
+
 localStorage.removeItem("exitCount");
 localStorage.removeItem("examFlagCount");
 
@@ -1110,6 +1162,16 @@ function normalizeExamConfig(config) {
 }
 
 async function loadExamConfig() {
+    if (selectedSections) {
+        // The selection page saved the settings for a multi-subject exam.
+        try {
+            const cachedConfig = localStorage.getItem("examConfig");
+            examConfig = cachedConfig ? normalizeExamConfig(JSON.parse(cachedConfig)) : getExamConfigDefaults();
+        } catch (error) {
+            examConfig = getExamConfigDefaults();
+        }
+        return;
+    }
     let controller;
     let timeoutId;
     try {
@@ -1454,6 +1516,15 @@ function applyAttemptData(data, offline = false) {
     attemptId = data.attemptId;
     localStorage.setItem("examAttemptId", attemptId);
     questions = data.questions.filter(question => question && question.questionId && question.options && !Object.prototype.hasOwnProperty.call(question, "answer"));
+    examSections = [];
+    if (Array.isArray(data.sections) && data.sections.length > 1) {
+        let start = 0;
+        data.sections.forEach(section => {
+            const count = Number(section.questionCount) || 0;
+            examSections.push({ subject: section.subject, topic: section.topic, start, count });
+            start += count;
+        });
+    }
     attemptEndsAtMs = Date.parse(data.endsAt);
     attemptStartedAtMs = Date.parse(data.startedAt) || 0;
     const serverNowMs = Date.parse(data.serverNow);
@@ -1608,6 +1679,7 @@ async function startOrResumeAttempt() {
                 candidateName,
                 subject: selectedSubject,
                 topic: selectedTopic,
+                ...(selectedSections ? { sections: selectedSections.map(section => ({ subject: section.subject, topic: section.topic })) } : {}),
                 ...(candidatePhotoId ? { photoId: candidatePhotoId } : {})
             })
         });
@@ -1645,6 +1717,7 @@ function renderAttemptResult(status = "submitted") {
     localStorage.removeItem(getAttemptCacheKey(attemptId));
     localStorage.removeItem(getAnswerQueueKey(attemptId));
     localStorage.removeItem("examAuthorized");
+    localStorage.removeItem("examSections");
     sessionStorage.setItem("examResultConfirmation", JSON.stringify({
         candidateName,
         subject: selectedSubject,
@@ -1723,6 +1796,29 @@ function showNoQuestions(message){
     section.innerHTML = `<div class="no-question"><h1>No Questions Found</h1><p>${escapeHTML(message)}</p><p><a href="select-subject.html">Go back to exam selection</a></p></div>`;
 }
 
+function sectionIndexOf(questionIndex){
+    for (let index = examSections.length - 1; index >= 0; index--) {
+        if (questionIndex >= examSections[index].start) return index;
+    }
+    return 0;
+}
+
+function subjectTabsHtml(){
+    if (examSections.length < 2) return "";
+    const activeIndex = sectionIndexOf(currentQuestion);
+    return `<div class="subject-tabs" role="tablist">${examSections.map((section, index) => {
+        const sectionQuestions = questions.slice(section.start, section.start + section.count);
+        const answeredCount = sectionQuestions.filter(question => answers[question.questionId]).length;
+        return `<button type="button" role="tab" data-section-tab="${index}" class="${index === activeIndex ? "active" : ""}" aria-selected="${index === activeIndex}">${escapeHTML(section.subject)}<small>${answeredCount}/${section.count} answered</small></button>`;
+    }).join("")}</div>`;
+}
+
+function questionHeading(){
+    if (examSections.length < 2) return `Question ${currentQuestion + 1}`;
+    const section = examSections[sectionIndexOf(currentQuestion)];
+    return `${escapeHTML(section.subject)} · Question ${currentQuestion - section.start + 1} of ${section.count}`;
+}
+
 function loadQuestion(){
     const q = questions[currentQuestion];
     if (!q) return;
@@ -1730,7 +1826,8 @@ function loadQuestion(){
     const options = q.options || {};
     const examSection = document.getElementById("examSection");
     examSection.innerHTML = `
-        <div class="question-number">Question ${currentQuestion + 1}</div>
+        ${subjectTabsHtml()}
+        <div class="question-number">${questionHeading()}</div>
         <div class="question-text" data-question-content></div>
         ${q.image ? `<div class="question-image"><img src="${escapeHTML(q.image)}" alt="Question Image" style="max-width:100%;height:auto;margin-top:15px;border-radius:8px;" /></div>` : ""}
         ${["A", "B", "C", "D"].map(label => `
@@ -1748,6 +1845,14 @@ function loadQuestion(){
         );
     };
     renderQuestionContent();
+    examSection.querySelectorAll("[data-section-tab]").forEach(tab => {
+        tab.addEventListener("click", () => {
+            const section = examSections[Number(tab.dataset.sectionTab)];
+            if (!section) return;
+            currentQuestion = section.start;
+            loadQuestion();
+        });
+    });
     ["A", "B", "C", "D"].forEach(label => {
         examSection.querySelector(`[data-option-container="${label}"]`).addEventListener("change", event => {
             if(event.target.matches('input[type="radio"]')){
@@ -1767,6 +1872,17 @@ function saveAnswer(answer){
     queueAnswerChange(question.questionId, answer);
     requestWakeLock();
     updatePalette();
+    refreshSubjectTabCounts();
+}
+
+function refreshSubjectTabCounts(){
+    document.querySelectorAll("[data-section-tab]").forEach(tab => {
+        const section = examSections[Number(tab.dataset.sectionTab)];
+        const count = tab.querySelector("small");
+        if (!section || !count) return;
+        const answeredCount = questions.slice(section.start, section.start + section.count).filter(question => answers[question.questionId]).length;
+        count.textContent = `${answeredCount}/${section.count} answered`;
+    });
 }
 
 function nextQuestion(){
@@ -1802,10 +1918,19 @@ function createPalette(){
 
     for(let i = 0; i < questions.length; i++){
 
+        // Multi-subject exams: a heading before each subject, and numbers restart per subject.
+        const sectionIndex = examSections.length > 1 ? sectionIndexOf(i) : -1;
+        if (sectionIndex >= 0 && examSections[sectionIndex].start === i) {
+            const heading = document.createElement("div");
+            heading.className = "palette-section";
+            heading.textContent = examSections[sectionIndex].subject;
+            palette.appendChild(heading);
+        }
+
         const btn =
         document.createElement("button");
 
-        btn.innerHTML = i + 1;
+        btn.innerHTML = sectionIndex >= 0 ? i - examSections[sectionIndex].start + 1 : i + 1;
 
         btn.onclick = function(){
 

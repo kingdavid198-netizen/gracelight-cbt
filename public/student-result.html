@@ -668,6 +668,25 @@ function renderAttemptList() {
     });
 }
 
+// A multi-subject exam saves one result per subject with the same attemptId: show the total.
+function combinedTotalHtml(student) {
+    if (!student.attemptId || !(Number(student.sectionCount) > 1)) return "";
+    const parts = studentHistory
+        .filter(item => item.attemptId === student.attemptId)
+        .sort((a, b) => (a.sectionIndex || 0) - (b.sectionIndex || 0));
+    if (parts.length < 2) return "";
+    const score = parts.reduce((sum, item) => sum + (Number(item.score) || 0), 0);
+    const total = parts.reduce((sum, item) => sum + (Number(item.totalQuestions) || 0), 0);
+    const percentage = total ? Math.round((score / total) * 100) : 0;
+    const lines = parts.map(item => `${escapeHtml(item.subject || "")}: ${escapeHtml(item.score || 0)}/${escapeHtml(item.totalQuestions || 0)}`).join(" · ");
+    return `
+        <div style="margin-top:12px;padding:12px;border-radius:10px;background:#eef2ff;border:1px solid #c7d2fe">
+            <p style="margin:0"><strong>Combined total (${parts.length} subjects):</strong> <span class="score">${score}/${total}</span> (${percentage}%)</p>
+            <p style="margin:6px 0 0;font-size:14px;color:#334155">${lines}</p>
+        </div>
+    `;
+}
+
 function renderSelectedResult(student) {
     document.getElementById("studentInfo").innerHTML = `
         <p><strong>Candidate:</strong> ${escapeHtml(student.candidateName || "N/A")}</p>
@@ -677,6 +696,7 @@ function renderSelectedResult(student) {
         <p><strong>Score:</strong> <span class="score">${escapeHtml(student.score || 0)}/${escapeHtml(student.totalQuestions || 0)}</span></p>
         <p><strong>Percentage:</strong> ${escapeHtml(student.percentage || 0)}%</p>
         <p><strong>Remark:</strong> ${escapeHtml(student.remark || "N/A")}</p>
+        ${combinedTotalHtml(student)}
     `;
 
     loadResultPhoto(student);

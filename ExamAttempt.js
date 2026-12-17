@@ -72,6 +72,17 @@ const ExamAttemptSchema = new mongoose.Schema({
     resultId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Result"
+    },
+    // Multi-subject exam (JAMB style): the subjects in order. questionIds holds each
+    // section's questions one after another, questionCount long each. Absent for one subject.
+    sections: {
+        type: [{
+            _id: false,
+            subject: String,
+            topic: String,
+            questionCount: Number
+        }],
+        default: undefined
     }
 }, { timestamps: true });
 

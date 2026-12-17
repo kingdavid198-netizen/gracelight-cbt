@@ -21,6 +21,11 @@ const ResultSchema = new mongoose.Schema({
         type: Date,
         default: Date.now
     },
+    // Multi-subject exams create one result per subject, all with the same attemptId,
+    // so the combined total can be shown. Absent on older results.
+    attemptId: { type: String, index: true, sparse: true },
+    sectionIndex: Number,
+    sectionCount: Number,
     // Optional per-question review detail; absent on older result documents.
     answersReview: {
         type: [{

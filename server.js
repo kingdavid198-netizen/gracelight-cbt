@@ -10,6 +10,7 @@ const crypto = require("crypto");
 const { createAdminAuth } = require("./admin-auth");
 const { createMongoAdminStore } = require("./admin-credentials");
 const { sendAdminResetEmail } = require("./gmail-mailer");
+const { normalizeSections, splitAttemptSections } = require("./multi-exam");
 const { createUsePinHandler } = require("./pin-auth");
 const Student = require("./Student");
 const { registerStudentAdminRoutes } = require("./student-admin");
@@ -22,6 +23,7 @@ const ExamAttempt = require("./ExamAttempt");
 const CandidatePhoto = require("./CandidatePhoto");
 const markAttempt = require("./exam-marking");
 const {
+    deterministicResultId,
     finalizeAttemptResult,
     formatLagosDate,
     getAttemptAnswerConflict
@@ -843,7 +845,10 @@ async function buildAttemptResponse(attempt, now = new Date()) {
         serverNow: now,
         status: attempt.status,
         questions: await getAttemptQuestions(attempt),
-        answers: attempt.answers || {}
+        answers: attempt.answers || {},
+        ...(Array.isArray(attempt.sections) && attempt.sections.length > 1
+            ? { sections: attempt.sections.map(section => ({ subject: section.subject, topic: section.topic, questionCount: section.questionCount })) }
+            : {})
     };
     if (attempt.status !== "active") {
         const result = attempt.resultId ? await Result.findById(attempt.resultId).lean() : null;
@@ -866,36 +871,16 @@ async function finalizeAttempt(attempt, finalizedAt = new Date()) {
             { new: true }
         ),
         findAttempt: attemptId => ExamAttempt.findOne({ attemptId }),
-        buildResult: async (resultId, claimedAttempt, resultDate) => {
-            const questions = await Question.find({ _id: { $in: claimedAttempt.questionIds } }).lean();
-            const questionMap = new Map(questions.map(question => [String(question._id), question]));
-            const optionOrder = getAttemptOptionOrder(claimedAttempt);
-            const answers = claimedAttempt.answers || {};
-            const orderedQuestions = claimedAttempt.questionIds
-                .map(questionId => questionMap.get(String(questionId)))
-                .filter(Boolean);
-            const { score, review: answersReview } = markAttempt(orderedQuestions, optionOrder, answers);
-
-            const totalQuestions = claimedAttempt.questionIds.length;
-            const percentage = totalQuestions ? Math.round((score / totalQuestions) * 100) : 0;
-            const remark = percentage >= 80 ? "Excellent" : percentage >= 50 ? "Pass" : "Fail";
-            return new Result({
-                _id: resultId,
-                studentKey: claimedAttempt.studentKey,
-                candidateName: claimedAttempt.candidateName,
-                photoId: claimedAttempt.photoId,
-                subject: claimedAttempt.subject,
-                topic: claimedAttempt.topic,
-                score,
-                totalQuestions,
-                percentage,
-                remark,
-                date: formatLagosDate(resultDate),
-                answersReview
-            });
-        },
+        // A multi-subject exam's first subject is the attempt's main result; the others follow below.
+        buildResult: async (resultId, claimedAttempt, resultDate) =>
+            new Result({ _id: resultId, ...(await buildSectionResults(claimedAttempt, resultDate))[0] }),
         saveResult: resultDocument => resultDocument.save(),
         completeAttempt: async (currentAttempt, result, resultDate) => {
+            // Create the other subjects' results before marking the attempt finished, so an
+            // interrupted submit is completed by the next try (or the expiry sweep).
+            if (Array.isArray(currentAttempt.sections) && currentAttempt.sections.length > 1) {
+                await ensureSectionResults(currentAttempt, result);
+            }
             const status = resultDate.getTime() >= currentAttempt.endsAt.getTime() + attemptSubmitGraceMs
                 ? "expired"
                 : "submitted";
@@ -908,6 +893,56 @@ async function finalizeAttempt(attempt, finalizedAt = new Date()) {
         }
     });
     return finalized;
+}
+
+// One result per subject. For a one-subject exam this is a single entry covering every question.
+async function buildSectionResults(attempt, resultDate) {
+    const questions = await Question.find({ _id: { $in: attempt.questionIds } }).lean();
+    const questionMap = new Map(questions.map(question => [String(question._id), question]));
+    const optionOrder = getAttemptOptionOrder(attempt);
+    const answers = attempt.answers || {};
+    const sections = splitAttemptSections(attempt);
+    const multi = sections.length > 1;
+
+    return sections.map(section => {
+        const sectionIds = section.questionIds;
+        const orderedQuestions = sectionIds.map(questionId => questionMap.get(String(questionId))).filter(Boolean);
+        const { score, review: answersReview } = markAttempt(orderedQuestions, optionOrder, answers);
+        const totalQuestions = sectionIds.length;
+        const percentage = totalQuestions ? Math.round((score / totalQuestions) * 100) : 0;
+        const remark = percentage >= 80 ? "Excellent" : percentage >= 50 ? "Pass" : "Fail";
+        return {
+            studentKey: attempt.studentKey,
+            candidateName: attempt.candidateName,
+            photoId: attempt.photoId,
+            subject: section.subject,
+            topic: section.topic,
+            score,
+            totalQuestions,
+            percentage,
+            remark,
+            date: formatLagosDate(resultDate),
+            answersReview,
+            attemptId: attempt.attemptId,
+            ...(multi ? { sectionIndex: section.sectionIndex, sectionCount: section.sectionCount } : {})
+        };
+    });
+}
+
+// Creates the results for subjects 2 to 4 of a multi-subject exam. Safe to run again:
+// each has a fixed id, so a repeat finds the existing result instead of making a copy.
+async function ensureSectionResults(attempt, mainResult) {
+    const resultDate = attempt.submittedAt || (mainResult && mainResult.createdAt) || new Date();
+    const built = await buildSectionResults(attempt, resultDate);
+    for (let index = 1; index < built.length; index++) {
+        const resultId = deterministicResultId(`${attempt.attemptId}:section:${index}`);
+        if (await Result.exists({ _id: resultId })) continue;
+        try {
+            await new Result({ _id: resultId, ...built[index], createdAt: resultDate }).save();
+        } catch (error) {
+            if (error.code !== 11000) throw error;
+        }
+    }
 }
 
 function rateLimitCandidatePhoto(req, res, next) {
@@ -940,7 +975,7 @@ function rateLimitAttemptAnswers(req, res, next) {
 app.post("/attempt/start", async (req, res) => {
     try {
         const body = req.body || {};
-        const allowedFields = new Set(["studentKey", "candidateName", "subject", "topic", "photoId"]);
+        const allowedFields = new Set(["studentKey", "candidateName", "subject", "topic", "photoId", "sections"]);
         if (typeof body !== "object" || Array.isArray(body) || Object.keys(body).some(key => !allowedFields.has(key))) {
             return res.status(400).json({ success: false, message: "Invalid exam start request" });
         }
@@ -949,9 +984,19 @@ app.post("/attempt/start", async (req, res) => {
         }
         let studentKey = normalizeStudentKey(body.studentKey);
         let candidateName = typeof body.candidateName === "string" ? body.candidateName.trim() : "";
-        const subject = typeof body.subject === "string" ? body.subject.trim() : "";
-        const topic = typeof body.topic === "string" ? body.topic.trim() : "";
-        if (!studentKey || studentKey.length > 200 || !candidateName || candidateName.length > 200 || !subject || subject.length > 200 || !topic || topic.length > 200) {
+        let subject = typeof body.subject === "string" ? body.subject.trim() : "";
+        let topic = typeof body.topic === "string" ? body.topic.trim() : "";
+        // Several subjects in one sitting (JAMB style): one PIN, one timer, English compulsory.
+        let sections = null;
+        if (body.sections !== undefined) {
+            const chosen = normalizeSections(body.sections);
+            if (chosen.error) return res.status(400).json({ success: false, message: chosen.error });
+            sections = chosen.sections;
+            subject = chosen.subject;
+            topic = chosen.topic;
+        }
+        const labelLimit = sections ? 700 : 200;
+        if (!studentKey || studentKey.length > 200 || !candidateName || candidateName.length > 200 || !subject || subject.length > labelLimit || !topic || topic.length > labelLimit) {
             return res.status(400).json({ success: false, message: "Candidate, student key, subject and topic are required" });
         }
 
@@ -1006,16 +1051,31 @@ app.post("/attempt/start", async (req, res) => {
             return res.json(await buildAttemptResponse(decision.attempt, now));
         }
 
-        const questions = await Question.find({ subject, topic }).select("_id").lean();
-        if (!questions.length) {
-            return res.status(404).json({ success: false, message: "No questions are available for this exam" });
+        // Each subject keeps its own questions and time; a multi-subject exam adds the times together.
+        const plannedSections = sections || [{ subject, topic }];
+        const builtSections = [];
+        for (const section of plannedSections) {
+            const sectionQuestions = await Question.find({ subject: section.subject, topic: section.topic }).select("_id").lean();
+            if (!sectionQuestions.length) {
+                return res.status(404).json({
+                    success: false,
+                    message: sections
+                        ? `No questions are available for ${section.subject} (${section.topic}). Choose another topic.`
+                        : "No questions are available for this exam"
+                });
+            }
+            let config = await ExamConfig.findOne({ subject: section.subject, topic: section.topic });
+            if (!config) config = await ExamConfig.findOne({ subject: section.subject, topic: "" });
+            const configuredDuration = Number(config && config.durationMinutes);
+            builtSections.push({
+                subject: section.subject,
+                topic: section.topic,
+                questions: shuffleItems(sectionQuestions),
+                durationMinutes: Number.isFinite(configuredDuration) && configuredDuration > 0 ? configuredDuration : 30
+            });
         }
-
-        let config = await ExamConfig.findOne({ subject, topic });
-        if (!config) config = await ExamConfig.findOne({ subject, topic: "" });
-        const configuredDuration = Number(config && config.durationMinutes);
-        const durationMinutes = Number.isFinite(configuredDuration) && configuredDuration > 0 ? configuredDuration : 30;
-        const orderedQuestions = shuffleItems(questions);
+        const durationMinutes = builtSections.reduce((sum, section) => sum + section.durationMinutes, 0);
+        const orderedQuestions = builtSections.flatMap(section => section.questions);
         const labels = ["A", "B", "C", "D"];
         const optionOrder = orderedQuestions.map(question => ({
             questionId: question._id,
@@ -1056,7 +1116,14 @@ app.post("/attempt/start", async (req, res) => {
             answers: {},
             startedAt,
             endsAt: new Date(startedAt.getTime() + durationMinutes * 60 * 1000),
-            status: "active"
+            status: "active",
+            ...(sections ? {
+                sections: builtSections.map(section => ({
+                    subject: section.subject,
+                    topic: section.topic,
+                    questionCount: section.questions.length
+                }))
+            } : {})
         });
 
         try {
@@ -1223,7 +1290,7 @@ app.get("/admin/exam-day", adminAuth.requireAdmin, async (req, res) => {
             Result.find({ createdAt: { $gte: dayStart } })
                 .sort({ createdAt: -1 })
                 .limit(40)
-                .select("candidateName studentKey subject topic score totalQuestions percentage remark createdAt")
+                .select("candidateName studentKey subject topic score totalQuestions percentage remark createdAt attemptId")
                 .lean(),
             Pin.countDocuments({ used: { $ne: true } }),
             Pin.countDocuments({ used: true })
@@ -1231,6 +1298,7 @@ app.get("/admin/exam-day", adminAuth.requireAdmin, async (req, res) => {
 
         const attemptIds = activeAttempts.map(attempt => attempt.attemptId);
         const resultIds = results.map(result => result._id);
+        const resultAttemptIds = [...new Set(results.map(result => result.attemptId).filter(Boolean))];
         const [flagRows, endings] = await Promise.all([
             attemptIds.length
                 ? IntegrityEvent.aggregate([
@@ -1239,11 +1307,12 @@ app.get("/admin/exam-day", adminAuth.requireAdmin, async (req, res) => {
                 ])
                 : [],
             resultIds.length
-                ? ExamAttempt.find({ resultId: { $in: resultIds } }).select("resultId status").lean()
+                ? ExamAttempt.find({ $or: [{ resultId: { $in: resultIds } }, { attemptId: { $in: resultAttemptIds } }] }).select("attemptId resultId status").lean()
                 : []
         ]);
         const flagsByAttempt = new Map(flagRows.map(row => [row._id, row]));
         const endingByResult = new Map(endings.map(row => [String(row.resultId), row.status]));
+        const endingByAttempt = new Map(endings.map(row => [row.attemptId, row.status]));
 
         const writing = activeAttempts
             .map(attempt => {
@@ -1298,7 +1367,7 @@ app.get("/admin/exam-day", adminAuth.requireAdmin, async (req, res) => {
                 remark: result.remark,
                 submittedAt: result.createdAt,
                 // "expired" means time ran out and the server submitted it automatically.
-                endedBy: endingByResult.get(String(result._id)) === "expired" ? "time" : "candidate"
+                endedBy: (endingByAttempt.get(result.attemptId) || endingByResult.get(String(result._id))) === "expired" ? "time" : "candidate"
             }))
         });
     } catch (error) {

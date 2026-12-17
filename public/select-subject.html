@@ -90,6 +90,61 @@ display:none;
 .passport-message[data-state="success"]{
 color:#176b35;
 }
+.subject-row{
+border:1px solid #dbe3ef;
+border-radius:10px;
+padding:12px 14px 14px;
+margin-top:14px;
+background:#f8fafc;
+}
+.subject-row-head{
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:10px;
+}
+.subject-row-head strong{
+color:#054b88;
+}
+.subject-row label{
+margin-top:8px;
+font-weight:normal;
+font-size:14px;
+color:#334155;
+}
+button.remove-subject{
+width:auto;
+margin:0;
+padding:6px 12px;
+font-size:14px;
+background:#fff;
+color:#b42318;
+border:1px solid #f1c4c0;
+}
+button.remove-subject:hover{
+background:#fef2f2;
+}
+button.add-subject{
+margin-top:14px;
+background:#fff;
+color:#054b88;
+border:2px dashed #9fb3d1;
+font-size:16px;
+}
+button.add-subject:hover{
+background:#eef4fb;
+}
+.multi-note{
+margin:10px 0 0;
+padding:10px 12px;
+border-radius:8px;
+background:#fff8e6;
+color:#7a5200;
+font-size:14px;
+}
+.multi-note:empty{
+display:none;
+}
 
   @media(max-width:768px){
 
@@ -166,26 +221,9 @@ accept="image/*"
 >
 <p id="passportMessage" class="passport-message" role="status" aria-live="polite"></p>
 
-<label>Select Subject</label>
-<select id="subject">
-<option value="">-- Select Subject --</option>
-<option>Account</option>
-<option>Biology</option>
-<option>Chemistry</option>
-<option>Commerce</option>
-<option>CRS</option>
-<option>Economics</option>
-<option>English</option>
-<option>Government</option>
-<option>Literature</option>
-<option>Mathematics</option>
-<option>Physics</option>
-</select>
-
-<label>Select Topic</label>
-<select id="topic">
-<option value="">-- Select Topic --</option>
-</select>
+<div id="subjectRows"></div>
+<button type="button" class="add-subject" id="addSubjectButton">+ Add another subject</button>
+<p class="multi-note" id="multiNote"></p>
 
 <button onclick="startExam()">Start Exam</button>
 
@@ -195,8 +233,6 @@ accept="image/*"
 
 localStorage.removeItem("candidatePassport");
 
-const subjectSelect = document.getElementById("subject");
-const topicSelect = document.getElementById("topic");
 const passportInput = document.getElementById("passport");
 const passportMessage = document.getElementById("passportMessage");
 const maxPassportFileSize = 15 * 1024 * 1024;
@@ -252,62 +288,137 @@ passportInput.addEventListener("change", () => {
     showPassportMessage("Image selected. It will be resized before upload.", "success");
 });
 
-subjectSelect.addEventListener("change", async ()=>{
+// ---- Subjects: 1 to 4 per exam (JAMB style). With more than one, English is compulsory. ----
+const SUBJECTS = ["Account", "Biology", "Chemistry", "Commerce", "CRS", "Economics", "English", "Government", "Literature", "Mathematics", "Physics"];
+const MAX_SUBJECTS = 4;
+const subjectRows = document.getElementById("subjectRows");
+const addSubjectButton = document.getElementById("addSubjectButton");
+const multiNote = document.getElementById("multiNote");
 
-const subject = subjectSelect.value;
-
-if(subject===""){
-topicSelect.innerHTML =
-'<option value="">-- Select Topic --</option>';
-return;
+function makeOption(value, text){
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = text;
+    return option;
 }
 
-topicSelect.innerHTML =
-'<option value="">Loading topics...</option>';
-
-try{
-
-const response = await fetch(`/topics/${subject}`);
-
-const topics = await response.json();
-
-topicSelect.innerHTML =
-'<option value="">-- Select Topic --</option>';
-
-if(topics.length===0){
-
-topicSelect.innerHTML +=
-'<option value="">No Topics Found</option>';
-
-return;
+async function loadTopics(subject, topicSelect){
+    topicSelect.replaceChildren(makeOption("", subject ? "Loading topics..." : "-- Select Topic --"));
+    if(!subject) return;
+    try{
+        const response = await fetch(`/topics/${encodeURIComponent(subject)}`);
+        const topics = await response.json();
+        topicSelect.replaceChildren(makeOption("", "-- Select Topic --"));
+        if(!Array.isArray(topics) || topics.length === 0){
+            topicSelect.appendChild(makeOption("", "No Topics Found"));
+            return;
+        }
+        topics.forEach(topic => topicSelect.appendChild(makeOption(topic, topic)));
+    }catch(error){
+        topicSelect.replaceChildren(makeOption("", "Could not load topics"));
+    }
 }
 
-topics.forEach(topic => {
-
-topicSelect.innerHTML +=
-`<option value="${topic}">
-${topic}
-</option>`;
-
-});
-
-}catch(error){
-alert("Error loading topics");
+function refreshSubjectRows(){
+    const rows = [...subjectRows.querySelectorAll(".subject-row")];
+    rows.forEach((row, index) => {
+        row.querySelector("strong").textContent = rows.length > 1 ? `Subject ${index + 1}` : "Subject";
+        row.querySelector(".remove-subject").hidden = rows.length === 1;
+    });
+    addSubjectButton.hidden = rows.length >= MAX_SUBJECTS;
+    multiNote.textContent = rows.length > 1
+        ? "English is compulsory when you take more than one subject. One PIN covers all your subjects, and your time is the total of each subject's time."
+        : "";
 }
 
-});
+function addSubjectRow(){
+    if(subjectRows.querySelectorAll(".subject-row").length >= MAX_SUBJECTS) return;
+    const row = document.createElement("div");
+    row.className = "subject-row";
+
+    const head = document.createElement("div");
+    head.className = "subject-row-head";
+    const title = document.createElement("strong");
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "remove-subject";
+    remove.textContent = "Remove";
+    remove.addEventListener("click", () => {
+        row.remove();
+        refreshSubjectRows();
+    });
+    head.append(title, remove);
+
+    const subjectLabel = document.createElement("label");
+    subjectLabel.textContent = "Subject";
+    const subjectSelect = document.createElement("select");
+    subjectSelect.className = "subject-select";
+    subjectSelect.appendChild(makeOption("", "-- Select Subject --"));
+    SUBJECTS.forEach(subject => subjectSelect.appendChild(makeOption(subject, subject)));
+
+    const topicLabel = document.createElement("label");
+    topicLabel.textContent = "Topic";
+    const topicSelect = document.createElement("select");
+    topicSelect.className = "topic-select";
+    topicSelect.appendChild(makeOption("", "-- Select Topic --"));
+    subjectSelect.addEventListener("change", () => loadTopics(subjectSelect.value, topicSelect));
+
+    subjectLabel.appendChild(subjectSelect);
+    topicLabel.appendChild(topicSelect);
+    row.append(head, subjectLabel, topicLabel);
+    subjectRows.appendChild(row);
+    refreshSubjectRows();
+}
+
+addSubjectButton.addEventListener("click", addSubjectRow);
+addSubjectRow();
+
+function chosenSections(){
+    return [...subjectRows.querySelectorAll(".subject-row")].map(row => ({
+        subject: row.querySelector(".subject-select").value,
+        topic: row.querySelector(".topic-select").value
+    }));
+}
+
+async function fetchExamConfig(subject, topic){
+    try {
+        const response = await fetch(`/exam-config/${encodeURIComponent(subject)}/${encodeURIComponent(topic)}`);
+        return await response.json();
+    } catch (error) {
+        console.log(error);
+        return null;
+    }
+}
 
 async function startExam(){
 
 const signedInStudent = await studentSessionReady;
 const name = signedInStudent ? signedInStudent.fullName.trim() : nameInput.value.trim();
-const subject = document.getElementById("subject").value;
-const topic = document.getElementById("topic").value;
+let sections = chosenSections();
 
-if(name==="" || subject==="" || topic===""){
-alert("Please fill all fields");
+if(name==="" || sections.some(section => !section.subject || !section.topic)){
+alert("Please enter your name and choose a subject and topic for each subject box.");
 return;
 }
+const seenSubjects = new Set();
+for (const section of sections) {
+    if (seenSubjects.has(section.subject)) {
+        alert(`${section.subject} is chosen more than once. Choose each subject only once.`);
+        return;
+    }
+    seenSubjects.add(section.subject);
+}
+if (sections.length > 1) {
+    const english = sections.find(section => section.subject === "English");
+    if (!english) {
+        alert("English is compulsory when you take more than one subject. Add English or remove the extra subjects.");
+        return;
+    }
+    // English first, matching the order the server uses.
+    sections = [english, ...sections.filter(section => section !== english)];
+}
+const subject = sections.map(section => section.subject).join(" + ");
+const topic = sections.map(section => section.topic).join(" + ");
 
 const studentKey = name.toLowerCase().replace(/\s+/g, " ");
 const previousStudentKey = localStorage.getItem("candidatePhotoActiveStudentKey");
@@ -323,9 +434,10 @@ localStorage.removeItem("exitCount");
 localStorage.removeItem("examFlagCount");
 
 try {
-    const response = await fetch(`/exam-config/${encodeURIComponent(subject)}/${encodeURIComponent(topic)}`);
-    const config = await response.json();
-    const durationMinutes = Number(config && config.durationMinutes ? config.durationMinutes : 30);
+    const configs = await Promise.all(sections.map(section => fetchExamConfig(section.subject, section.topic)));
+    // The first subject's settings (English in a multi-subject exam) apply to the whole sitting.
+    const config = configs[0];
+    const durationMinutes = configs.reduce((sum, item) => sum + Number(item && item.durationMinutes ? item.durationMinutes : 30), 0);
     const graceSeconds = Number(config && Number.isFinite(Number(config.graceSeconds)) ? Number(config.graceSeconds) : 10);
     const maxFlagsBeforeAutoSubmit = Number(config && Number.isFinite(Number(config.maxFlagsBeforeAutoSubmit)) ? Number(config.maxFlagsBeforeAutoSubmit) : 0);
     const showWarnings = config && typeof config.showWarnings === "boolean" ? config.showWarnings : true;
@@ -373,6 +485,11 @@ try {
 localStorage.setItem("candidateName", name);
 localStorage.setItem("subject", subject);
 localStorage.setItem("topic", topic);
+if (sections.length > 1) {
+    localStorage.setItem("examSections", JSON.stringify(sections));
+} else {
+    localStorage.removeItem("examSections");
+}
 window.location.href = "exam.html";
 }
 
