@@ -313,6 +313,43 @@ button:hover{
 .answer-row .option-field select{
     min-height:46px;
 }
+/* ---- Exam day (Today) and Password sections ---- */
+.ed-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.ed-head h2{margin:0}
+.ed-muted{color:#5b6475;font-size:14px;margin:4px 0 0}
+.ed-btn{width:auto;display:inline-block;margin:0;padding:8px 14px;font-size:14px;border-radius:999px}
+.ed-btn.secondary{background:#fff;color:#1e3cff;border:1px solid #c7d0ff}
+.ed-btn.secondary:hover{background:#eef2ff}
+.ed-btn.danger{background:#fff;color:#b91c1c;border:1px solid #fecaca}
+.ed-btn.danger:hover{background:#fef2f2}
+.ed-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+.ed-stat{background:#eef2ff;border-radius:10px;padding:12px;text-align:center}
+.ed-stat b{display:block;font-size:26px;color:#1e3cff}
+.ed-stat span{font-size:12px;color:#5b6475}
+.ed-card{border:1px solid #e3e7f5;border-radius:12px;padding:14px;margin-top:14px;background:#fff}
+.ed-card h3{margin:0 0 8px;font-size:17px}
+.ed-exams{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.ed-exam{border:1px solid #e3e7f5;border-radius:10px;padding:10px;background:#fafbff}
+.ed-exam p{margin:0}
+.ed-exam .counts{display:flex;gap:12px;margin-top:6px;font-size:13px;color:#374151}
+.ed-table{width:100%;border-collapse:collapse;font-size:14px}
+.ed-table th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#6b7280;border-bottom:1px solid #e5e7eb;padding:6px}
+.ed-table td{border-bottom:1px solid #f1f2f6;padding:8px 6px;vertical-align:top}
+.ed-table tr.quiet{background:#fffbeb}
+.ed-bar{height:6px;width:90px;background:#eef0f6;border-radius:999px;overflow:hidden;margin-top:4px}
+.ed-bar i{display:block;height:100%;background:#1e3cff}
+.ed-flag{color:#b91c1c;font-size:12px;font-weight:bold;margin-top:3px}
+.ed-badge{display:inline-block;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:bold}
+.ed-badge.time{background:#fef3c7;color:#92400e}
+.ed-list{list-style:none;margin:0;padding:0}
+.ed-list li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #f1f2f6}
+.ed-notice{border-radius:10px;padding:10px 12px;margin-top:12px;font-size:14px}
+.ed-notice.ok{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}
+.ed-notice.err{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
+.ed-scroll{overflow-x:auto}
+.pw-form{max-width:420px}
+.pw-form label{display:block;font-weight:bold;margin-top:6px}
+@media (max-width:640px){.ed-stats{grid-template-columns:repeat(2,1fr)}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/tinymce@7/tinymce.min.js"></script>
 </head>
@@ -352,6 +389,7 @@ adminFetch("/admin/session")
 </button>    
 
 <nav class="admin-nav" aria-label="Admin sections">
+    <button type="button" data-section="examDaySection" onclick="showAdminSection('examDaySection', this)">Exam day (Today)</button>
     <button type="button" data-section="questionsSection" onclick="showAdminSection('questionsSection', this)">Questions</button>
     <button type="button" data-section="pinSection" onclick="showAdminSection('pinSection', this)">Pin Generation</button>
     <button type="button" data-section="resultsSection" onclick="showAdminSection('resultsSection', this)">Results</button>
@@ -359,7 +397,61 @@ adminFetch("/admin/session")
     <button type="button" data-section="formulaSection" onclick="showAdminSection('formulaSection', this)">Notes &amp; Assignments</button>
     <button type="button" data-section="sitePicturesSection" onclick="showAdminSection('sitePicturesSection', this)">Site Pictures</button>
     <button type="button" onclick="window.location.href='students.html'">Student Roster</button>
+    <button type="button" data-section="passwordSection" onclick="showAdminSection('passwordSection', this)">Password</button>
 </nav>
+
+<section id="examDaySection" class="admin-section">
+    <div class="ed-head">
+        <div>
+            <h2>Exam day (Today)</h2>
+            <p class="ed-muted" id="edUpdated">Loading...</p>
+        </div>
+        <button type="button" class="ed-btn secondary" onclick="loadExamDay()">Refresh now</button>
+    </div>
+    <div class="ed-stats">
+        <div class="ed-stat"><b id="edWriting">0</b><span>Writing now</span></div>
+        <div class="ed-stat"><b id="edSubmitted">0</b><span>Submitted today</span></div>
+        <div class="ed-stat"><b id="edPinsUnused">0</b><span>Unused PINs</span></div>
+        <div class="ed-stat"><b id="edPinsUsed">0</b><span>Used PINs</span></div>
+    </div>
+    <div id="edNotice"></div>
+
+    <div class="ed-card">
+        <h3>Exams started today</h3>
+        <div class="ed-exams" id="edExams"></div>
+    </div>
+
+    <div class="ed-card">
+        <h3 id="edWritingTitle">Writing now</h3>
+        <p class="ed-muted">When time runs out, each exam is submitted automatically, even if the candidate's page is closed. Use Submit now only for someone who has to stop early. Rows in yellow have had no answer saved for over 5 minutes.</p>
+        <div class="ed-scroll">
+            <table class="ed-table">
+                <thead><tr><th>Candidate</th><th>Exam</th><th>Time left</th><th>Answered</th><th>Last activity</th><th></th></tr></thead>
+                <tbody id="edWritingBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="ed-card">
+        <h3>Just submitted</h3>
+        <ul class="ed-list" id="edSubmittedList"></ul>
+    </div>
+</section>
+
+<section id="passwordSection" class="admin-section">
+    <h2>Change admin password</h2>
+    <p class="ed-muted">Changing it signs out every other device that is logged in. If you ever forget it, use "Forgot password?" on the login page: a reset link is emailed to the centre's Gmail.</p>
+    <form class="pw-form" id="passwordForm" onsubmit="changeAdminPassword(event)">
+        <label for="pwCurrent">Current password</label>
+        <input id="pwCurrent" type="password" autocomplete="current-password" required>
+        <label for="pwNew">New password (at least 10 characters)</label>
+        <input id="pwNew" type="password" autocomplete="new-password" minlength="10" required>
+        <label for="pwConfirm">Type the new password again</label>
+        <input id="pwConfirm" type="password" autocomplete="new-password" minlength="10" required>
+        <button type="submit" id="pwButton">Change password</button>
+        <div id="pwNotice"></div>
+    </form>
+</section>
 
 <section id="pinSection" class="admin-section">
 <h2>Generate Exam PIN</h2>
@@ -1124,6 +1216,188 @@ async function restoreSitePicture(key, button){
     }
 }
 
+// ---- Exam day (Today) --------------------------------------------------------------
+const EXAM_DAY_REFRESH_MS = 30000;
+const QUIET_MS = 5 * 60 * 1000;
+let examDayData = null;
+let examDayLoadedAt = 0;
+let examDayPoll = null;
+let examDayTick = null;
+
+function edEl(tag, attrs = {}, children = []){
+    const node = document.createElement(tag);
+    Object.entries(attrs).forEach(([key, value]) => {
+        if(key === "text") node.textContent = value;
+        else if(key === "className") node.className = value;
+        else if(key === "onclick") node.addEventListener("click", value);
+        else node.setAttribute(key, value);
+    });
+    (Array.isArray(children) ? children : [children]).filter(Boolean).forEach(child => node.appendChild(child));
+    return node;
+}
+
+function edClock(seconds){
+    const safe = Math.max(0, Math.round(seconds));
+    const h = Math.floor(safe / 3600), m = Math.floor((safe % 3600) / 60), s = safe % 60;
+    return h ? `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}` : `${m}:${String(s).padStart(2, "0")}`;
+}
+
+function edAgo(iso){
+    const minutes = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
+    if(minutes < 1) return "just now";
+    if(minutes < 60) return `${minutes} min ago`;
+    return `${Math.floor(minutes / 60)} h ${minutes % 60} min ago`;
+}
+
+function edTime(iso){
+    return new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Lagos" });
+}
+
+function edNotice(message, ok = true){
+    const box = document.getElementById("edNotice");
+    box.replaceChildren(message ? edEl("div", { className: `ed-notice ${ok ? "ok" : "err"}`, text: message }) : document.createTextNode(""));
+}
+
+async function loadExamDay(){
+    try {
+        const response = await adminFetch("/admin/exam-day", { cache: "no-store" });
+        const data = await response.json();
+        if(!response.ok || !data.success) throw new Error(data.message || "Unable to load");
+        examDayData = data;
+        examDayLoadedAt = Date.now();
+        renderExamDay();
+    } catch (error) {
+        console.error("Exam day load failed", error);
+        document.getElementById("edUpdated").textContent = "Could not load today's activity. Retrying shortly...";
+    }
+}
+
+function renderExamDay(){
+    const data = examDayData;
+    if(!data) return;
+    const elapsed = Math.floor((Date.now() - examDayLoadedAt) / 1000);
+    document.getElementById("edUpdated").textContent = `Updated ${elapsed < 5 ? "just now" : elapsed + "s ago"} · refreshes every 30 seconds`;
+    document.getElementById("edWriting").textContent = data.writing.length;
+    document.getElementById("edSubmitted").textContent = data.submitted.length >= 40 ? "40+" : data.submitted.length;
+    document.getElementById("edPinsUnused").textContent = data.pins.unused;
+    document.getElementById("edPinsUsed").textContent = data.pins.used;
+
+    const exams = document.getElementById("edExams");
+    exams.replaceChildren(...(data.exams.length ? data.exams.map(exam => edEl("div", { className: "ed-exam" }, [
+        edEl("p", { text: exam.subject, style: "font-weight:bold" }),
+        edEl("p", { text: exam.topic, className: "ed-muted" }),
+        edEl("div", { className: "counts" }, [
+            edEl("span", { text: `Started ${exam.started}` }),
+            edEl("span", { text: `Writing ${exam.writing}` }),
+            edEl("span", { text: `Submitted ${exam.submitted}` })
+        ])
+    ])) : [edEl("p", { className: "ed-muted", text: "No exams have been started today yet." })]));
+
+    const quietCount = data.writing.filter(row => Date.now() - new Date(row.lastActivity).getTime() > QUIET_MS).length;
+    document.getElementById("edWritingTitle").textContent = `Writing now (${data.writing.length})${quietCount ? ` · ${quietCount} quiet for over 5 min` : ""}`;
+    const body = document.getElementById("edWritingBody");
+    body.replaceChildren(...(data.writing.length ? data.writing.map(row => {
+        const left = row.remainingSeconds - elapsed;
+        const quiet = Date.now() - new Date(row.lastActivity).getTime() > QUIET_MS;
+        const percent = row.total ? Math.min(100, (row.answered / row.total) * 100) : 0;
+        const submitButton = edEl("button", {
+            type: "button",
+            className: "ed-btn danger",
+            text: "Submit now",
+            onclick: () => submitAttemptNow(row, submitButton)
+        });
+        return edEl("tr", quiet ? { className: "quiet" } : {}, [
+            edEl("td", {}, [
+                edEl("div", { text: row.candidateName, style: "font-weight:bold" }),
+                edEl("div", { className: "ed-muted", text: row.studentKey }),
+                row.flags ? edEl("div", { className: "ed-flag", text: `⚠ Left the exam screen ${row.flags}× (${row.hiddenSeconds}s away)` }) : null
+            ]),
+            edEl("td", {}, [edEl("div", { text: row.subject }), edEl("div", { className: "ed-muted", text: row.topic })]),
+            edEl("td", { text: left > 0 ? edClock(left) : "Time up", style: `font-family:monospace;font-weight:bold;color:${left < 300 ? "#b91c1c" : "#111"}` }),
+            edEl("td", {}, [
+                edEl("div", { text: `${row.answered} of ${row.total}` }),
+                edEl("div", { className: "ed-bar" }, edEl("i", { style: `width:${percent}%` }))
+            ]),
+            edEl("td", { text: edAgo(row.lastActivity), style: quiet ? "font-weight:bold;color:#92400e" : "" }),
+            edEl("td", {}, submitButton)
+        ]);
+    }) : [edEl("tr", {}, edEl("td", { colspan: "6", className: "ed-muted", text: "Nobody is writing right now." }))]));
+
+    const list = document.getElementById("edSubmittedList");
+    list.replaceChildren(...(data.submitted.length ? data.submitted.map(row => edEl("li", {}, [
+        edEl("div", {}, [
+            edEl("div", { text: row.candidateName, style: "font-weight:bold" }),
+            edEl("div", { className: "ed-muted", text: `${edTime(row.submittedAt)} · ${row.subject} · ${row.topic}` }),
+            row.endedBy === "time" ? edEl("span", { className: "ed-badge time", text: "Time ran out · submitted automatically" }) : null
+        ]),
+        edEl("div", { text: `${row.percentage}%`, style: `font-weight:bold;font-size:18px;color:${row.percentage >= 50 ? "#047857" : "#b91c1c"}` })
+    ])) : [edEl("li", { className: "ed-muted", text: "No submissions yet today." })]));
+}
+
+async function submitAttemptNow(row, button){
+    const message = `Submit ${row.candidateName}'s exam now?\n\nTheir ${row.answered} saved answers (of ${row.total}) will be marked and they cannot continue. This cannot be undone.`;
+    if(!confirm(message)) return;
+    button.disabled = true;
+    button.textContent = "Submitting...";
+    try {
+        const response = await adminFetch(`/admin/attempts/${encodeURIComponent(row.attemptId)}/submit`, { method: "POST" });
+        const data = await response.json();
+        if(!response.ok || !data.success) throw new Error(data.message || "Unable to submit");
+        edNotice(data.alreadySubmitted
+            ? `${row.candidateName}'s exam had already been submitted.`
+            : `${row.candidateName}'s exam was submitted: ${data.score} of ${data.total}.`);
+        loadExamDay();
+    } catch (error) {
+        edNotice(error.message || "Unable to submit this exam.", false);
+        button.disabled = false;
+        button.textContent = "Submit now";
+    }
+}
+
+function startExamDayPolling(){
+    stopExamDayPolling();
+    examDayPoll = setInterval(() => { if(document.visibilityState === "visible") loadExamDay(); }, EXAM_DAY_REFRESH_MS);
+    examDayTick = setInterval(renderExamDay, 1000);
+}
+
+function stopExamDayPolling(){
+    if(examDayPoll) clearInterval(examDayPoll);
+    if(examDayTick) clearInterval(examDayTick);
+    examDayPoll = null;
+    examDayTick = null;
+}
+
+// ---- Change password ---------------------------------------------------------------
+async function changeAdminPassword(event){
+    event.preventDefault();
+    const notice = document.getElementById("pwNotice");
+    const button = document.getElementById("pwButton");
+    const currentPassword = document.getElementById("pwCurrent").value;
+    const newPassword = document.getElementById("pwNew").value;
+    const confirmPassword = document.getElementById("pwConfirm").value;
+    const show = (text, ok) => notice.replaceChildren(edEl("div", { className: `ed-notice ${ok ? "ok" : "err"}`, text }));
+    if(newPassword !== confirmPassword){
+        show("The two new passwords do not match.", false);
+        return;
+    }
+    button.disabled = true;
+    try {
+        const response = await adminFetch("/admin/password", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ currentPassword, newPassword })
+        });
+        const data = await response.json();
+        if(!response.ok || !data.success) throw new Error(data.message || "Unable to change the password");
+        document.getElementById("passwordForm").reset();
+        show("Password changed. Use the new password next time you log in.", true);
+    } catch (error) {
+        show(error.message || "Unable to change the password.", false);
+    } finally {
+        button.disabled = false;
+    }
+}
+
 function showAdminSection(sectionId, button){
     document.querySelectorAll(".admin-section").forEach(section => {
         section.classList.toggle("active-section", section.id === sectionId);
@@ -1135,6 +1409,13 @@ function showAdminSection(sectionId, button){
 
     if(sectionId === "resultsSection"){
         loadResults();
+    }
+
+    if(sectionId === "examDaySection"){
+        loadExamDay();
+        startExamDayPolling();
+    } else {
+        stopExamDayPolling();
     }
 
     if(sectionId === "integritySection"){

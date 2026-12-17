@@ -29,6 +29,10 @@
         button{border:0;background:linear-gradient(to right,#054b88,#1f6fbf);color:#fff;font-weight:bold;cursor:pointer}
         button:disabled{opacity:.65;cursor:wait}
         #loginError{min-height:1.4em;color:#a11;margin-bottom:0}
+        .link-button{width:auto;background:none;color:#054b88;padding:6px 0;font-size:15px;text-decoration:underline;font-weight:normal}
+        .forgot-box{margin-top:12px;padding:14px;border-radius:10px;background:#f1f5fb;font-size:14px;color:#334}
+        .forgot-box button{margin-top:10px}
+        #forgotMessage{min-height:1.2em;margin:10px 0 0}
     
 /* GraceLight logo (navy #054b88, gold #c2860f) */
 .brand-mark{
@@ -49,6 +53,12 @@ margin:0 auto 14px;
             <button id="loginButton" type="submit">Login</button>
             <p id="loginError" role="alert" aria-live="polite"></p>
         </form>
+        <button type="button" class="link-button" id="forgotToggle">Forgot password?</button>
+        <div class="forgot-box" id="forgotBox" hidden>
+            We will email a link to the centre's Gmail. Open it within 30 minutes to choose a new password.
+            <button type="button" id="forgotButton">Email me a reset link</button>
+            <p id="forgotMessage" role="status" aria-live="polite"></p>
+        </div>
     </main>
     <script>
         const loginForm = document.getElementById("adminLoginForm");
@@ -87,6 +97,28 @@ margin:0 auto 14px;
                 loginError.textContent = "Unable to contact the server. Please try again.";
             } finally {
                 loginButton.disabled = false;
+            }
+        });
+
+        const forgotToggle = document.getElementById("forgotToggle");
+        const forgotBox = document.getElementById("forgotBox");
+        const forgotButton = document.getElementById("forgotButton");
+        const forgotMessage = document.getElementById("forgotMessage");
+        forgotToggle.addEventListener("click", () => { forgotBox.hidden = !forgotBox.hidden; });
+        forgotButton.addEventListener("click", async () => {
+            forgotButton.disabled = true;
+            forgotMessage.style.color = "#334";
+            forgotMessage.textContent = "Sending...";
+            try {
+                const response = await fetch("/admin/password/forgot", { method: "POST", credentials: "same-origin" });
+                const result = await response.json().catch(() => ({}));
+                forgotMessage.style.color = response.ok ? "#065f46" : "#a11";
+                forgotMessage.textContent = result.message || (response.ok ? "Check the centre's email." : "Unable to send the reset link.");
+            } catch (error) {
+                forgotMessage.style.color = "#a11";
+                forgotMessage.textContent = "Unable to contact the server. Please try again.";
+            } finally {
+                forgotButton.disabled = false;
             }
         });
     </script>

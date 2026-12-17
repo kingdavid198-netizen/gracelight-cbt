@@ -8,13 +8,16 @@ const {
     SESSION_TTL_SECONDS
 } = require("../admin-auth");
 
-async function startTestServer({ env, now, logger, loginAttemptLimit } = {}) {
+async function startTestServer({ env, now, logger, loginAttemptLimit, store, sendResetEmail } = {}) {
     const app = express();
     app.set("trust proxy", 1);
     app.use(express.json());
 
-    const auth = createAdminAuth({ env, now, logger, loginAttemptLimit });
+    const auth = createAdminAuth({ env, now, logger, loginAttemptLimit, store, sendResetEmail });
     app.post("/admin/login", auth.login);
+    app.post("/admin/password", auth.requireAdmin, auth.changePassword);
+    app.post("/admin/password/forgot", auth.forgotPassword);
+    app.post("/admin/password/reset", auth.resetPassword);
     app.post("/admin/logout", auth.logout);
     app.get("/admin/session", auth.requireAdmin, auth.session);
     app.get("/get-pin", auth.requireAdmin, (req, res) => res.json({ pins: [] }));
@@ -198,4 +201,130 @@ test("protected mutations require a same-origin request", async t => {
         body: JSON.stringify({})
     });
     assert.equal(crossOriginPatch.status, 403);
+});
+
+// In-memory stand-in for the MongoDB store in admin-credentials.js.
+function memoryStore() {
+    const state = { passwordHash: null, passwordVersion: 0, resetTokenHash: null, resetTokenExpiresAt: null, resetRequestedAt: null };
+    return {
+        state,
+        async load() { return { passwordHash: state.passwordHash, passwordVersion: state.passwordVersion }; },
+        async setPassword(hash) {
+            state.passwordHash = hash;
+            state.passwordVersion += 1;
+            state.resetTokenHash = null;
+            return state.passwordVersion;
+        },
+        async saveResetToken(tokenHash, expiresAt, nowMs) {
+            if (state.resetRequestedAt && nowMs - state.resetRequestedAt < 120000) return false;
+            Object.assign(state, { resetTokenHash: tokenHash, resetTokenExpiresAt: expiresAt.getTime(), resetRequestedAt: nowMs });
+            return true;
+        },
+        async resetWithToken(tokenHash, hash, nowMs) {
+            if (!state.resetTokenHash || state.resetTokenHash !== tokenHash || state.resetTokenExpiresAt <= nowMs) return null;
+            state.passwordHash = hash;
+            state.passwordVersion += 1;
+            state.resetTokenHash = null;
+            return state.passwordVersion;
+        }
+    };
+}
+
+const quietLogger = { info() {}, error() {}, warn() {} };
+
+test("changing the password works, ends old sessions, and needs the current password", async t => {
+    const env = {
+        ADMIN_PASSWORD_HASH: await hashPassword("original-password"),
+        SESSION_SECRET: "test-session-secret-with-sufficient-length"
+    };
+    const store = memoryStore();
+    const context = await startTestServer({ env, store, logger: quietLogger });
+    t.after(context.close);
+
+    const otherDevice = sessionCookie(await postJson(context.baseUrl, "/admin/login", { password: "original-password" }));
+    const thisDevice = sessionCookie(await postJson(context.baseUrl, "/admin/login", { password: "original-password" }));
+
+    let response = await postJson(context.baseUrl, "/admin/password", { currentPassword: "wrong", newPassword: "brand-new-password" }, { Cookie: thisDevice });
+    assert.equal(response.status, 400);
+    response = await postJson(context.baseUrl, "/admin/password", { currentPassword: "original-password", newPassword: "short" }, { Cookie: thisDevice });
+    assert.equal(response.status, 400);
+
+    response = await postJson(context.baseUrl, "/admin/password", { currentPassword: "original-password", newPassword: "brand-new-password" }, { Cookie: thisDevice });
+    assert.equal(response.status, 200);
+    const renewed = sessionCookie(response);
+
+    // This device got a fresh session; the other device is signed out.
+    assert.equal((await fetch(`${context.baseUrl}/protected`, { headers: { Cookie: renewed } })).status, 200);
+    assert.equal((await fetch(`${context.baseUrl}/protected`, { headers: { Cookie: otherDevice } })).status, 401);
+
+    assert.equal((await postJson(context.baseUrl, "/admin/login", { password: "original-password" })).status, 401);
+    assert.equal((await postJson(context.baseUrl, "/admin/login", { password: "brand-new-password" })).status, 200);
+});
+
+test("forgot password emails a one-time link to the recovery address only", async t => {
+    const now = { value: 1_800_000_000_000 };
+    const env = {
+        ADMIN_PASSWORD_HASH: await hashPassword("original-password"),
+        SESSION_SECRET: "test-session-secret-with-sufficient-length",
+        ADMIN_RECOVERY_EMAIL: "centre@example.com",
+        PUBLIC_BASE_URL: "https://cbt.example.com/"
+    };
+    const sent = [];
+    const store = memoryStore();
+    const context = await startTestServer({
+        env,
+        now: () => now.value,
+        store,
+        logger: quietLogger,
+        sendResetEmail: async email => { sent.push(email); }
+    });
+    t.after(context.close);
+
+    let response = await postJson(context.baseUrl, "/admin/password/forgot", { email: "attacker@example.com" });
+    assert.equal(response.status, 200);
+    assert.equal(sent.length, 1);
+    assert.equal(sent[0].to, "centre@example.com");
+    assert.match(sent[0].link, /^https:\/\/cbt\.example\.com\/admin-reset\.html#token=[A-Za-z0-9_-]{40,}$/);
+    const token = sent[0].link.split("#token=")[1];
+
+    // A second request moments later does not send another email.
+    response = await postJson(context.baseUrl, "/admin/password/forgot", {});
+    assert.equal(response.status, 200);
+    assert.equal(sent.length, 1);
+
+    response = await postJson(context.baseUrl, "/admin/password/reset", { token: "x".repeat(43), newPassword: "reset-password-123" });
+    assert.equal(response.status, 400);
+
+    response = await postJson(context.baseUrl, "/admin/password/reset", { token, newPassword: "reset-password-123" });
+    assert.equal(response.status, 200);
+    assert.equal((await postJson(context.baseUrl, "/admin/login", { password: "reset-password-123" })).status, 200);
+    assert.equal((await postJson(context.baseUrl, "/admin/login", { password: "original-password" })).status, 401);
+
+    // The link works only once.
+    response = await postJson(context.baseUrl, "/admin/password/reset", { token, newPassword: "another-password-1" });
+    assert.equal(response.status, 400);
+});
+
+test("reset links expire after 30 minutes", async t => {
+    const now = { value: 1_800_000_000_000 };
+    const sent = [];
+    const context = await startTestServer({
+        env: {
+            ADMIN_PASSWORD_HASH: await hashPassword("original-password"),
+            SESSION_SECRET: "test-session-secret-with-sufficient-length",
+            ADMIN_RECOVERY_EMAIL: "centre@example.com",
+            PUBLIC_BASE_URL: "https://cbt.example.com"
+        },
+        now: () => now.value,
+        store: memoryStore(),
+        logger: quietLogger,
+        sendResetEmail: async email => { sent.push(email); }
+    });
+    t.after(context.close);
+
+    await postJson(context.baseUrl, "/admin/password/forgot", {});
+    const token = sent[0].link.split("#token=")[1];
+    now.value += 31 * 60 * 1000;
+    const response = await postJson(context.baseUrl, "/admin/password/reset", { token, newPassword: "too-late-password" });
+    assert.equal(response.status, 400);
 });

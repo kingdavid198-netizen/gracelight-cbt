@@ -8,6 +8,8 @@ const mongoose = require("mongoose");
 const { connect, requireTestDatabase } = require("./db-connect");
 const crypto = require("crypto");
 const { createAdminAuth } = require("./admin-auth");
+const { createMongoAdminStore } = require("./admin-credentials");
+const { sendAdminResetEmail } = require("./gmail-mailer");
 const { createUsePinHandler } = require("./pin-auth");
 const Student = require("./Student");
 const { registerStudentAdminRoutes } = require("./student-admin");
@@ -140,10 +142,13 @@ app.post("/candidate-photo", rateLimitCandidatePhoto, express.json({ limit: "140
 /* TODO: Protect candidate photo upload in the security phase. */
 app.use(express.json({ limit: "1mb" }));
 
-const adminAuth = createAdminAuth();
+const adminAuth = createAdminAuth({ store: createMongoAdminStore(), sendResetEmail: sendAdminResetEmail });
 app.post("/admin/login", adminAuth.login);
 app.post("/admin/logout", adminAuth.logout);
 app.get("/admin/session", adminAuth.requireAdmin, adminAuth.session);
+app.post("/admin/password", adminAuth.requireAdmin, adminAuth.changePassword);
+app.post("/admin/password/forgot", adminAuth.forgotPassword);
+app.post("/admin/password/reset", adminAuth.resetPassword);
 registerStudentAdminRoutes(app, { Student, adminAuth });
 registerSiteImageRoutes(app, { adminAuth, cloudinary, publicDir: path.join(__dirname, "public") });
 const studentAuth = createStudentAuth({ Student });
@@ -1196,6 +1201,134 @@ function startAttemptExpirySweep() {
 }
 
 if (!requiresTestDatabase) startAttemptExpirySweep();
+
+// ---- Exam day (Today) ------------------------------------------------------------
+// One request with everything happening today; the admin page polls it every 30 seconds.
+function startOfLagosDay(date) {
+    const lagosOffsetMs = 60 * 60 * 1000; // West Africa Time, UTC+1, no daylight saving
+    const shifted = new Date(date.getTime() + lagosOffsetMs);
+    shifted.setUTCHours(0, 0, 0, 0);
+    return new Date(shifted.getTime() - lagosOffsetMs);
+}
+
+app.get("/admin/exam-day", adminAuth.requireAdmin, async (req, res) => {
+    try {
+        const now = new Date();
+        const dayStart = startOfLagosDay(now);
+        const [activeAttempts, startedToday, results, unusedPins, usedPins] = await Promise.all([
+            ExamAttempt.find({ status: "active" })
+                .select("attemptId candidateName studentKey subject topic startedAt endsAt answers questionIds updatedAt")
+                .lean(),
+            ExamAttempt.find({ startedAt: { $gte: dayStart } }).select("subject topic status").lean(),
+            Result.find({ createdAt: { $gte: dayStart } })
+                .sort({ createdAt: -1 })
+                .limit(40)
+                .select("candidateName studentKey subject topic score totalQuestions percentage remark createdAt")
+                .lean(),
+            Pin.countDocuments({ used: { $ne: true } }),
+            Pin.countDocuments({ used: true })
+        ]);
+
+        const attemptIds = activeAttempts.map(attempt => attempt.attemptId);
+        const resultIds = results.map(result => result._id);
+        const [flagRows, endings] = await Promise.all([
+            attemptIds.length
+                ? IntegrityEvent.aggregate([
+                    { $match: { attemptId: { $in: attemptIds } } },
+                    { $group: { _id: "$attemptId", count: { $sum: 1 }, hiddenSeconds: { $sum: "$hiddenSeconds" } } }
+                ])
+                : [],
+            resultIds.length
+                ? ExamAttempt.find({ resultId: { $in: resultIds } }).select("resultId status").lean()
+                : []
+        ]);
+        const flagsByAttempt = new Map(flagRows.map(row => [row._id, row]));
+        const endingByResult = new Map(endings.map(row => [String(row.resultId), row.status]));
+
+        const writing = activeAttempts
+            .map(attempt => {
+                const flags = flagsByAttempt.get(attempt.attemptId);
+                return {
+                    attemptId: attempt.attemptId,
+                    candidateName: attempt.candidateName,
+                    studentKey: attempt.studentKey,
+                    subject: attempt.subject,
+                    topic: attempt.topic,
+                    startedAt: attempt.startedAt,
+                    endsAt: attempt.endsAt,
+                    remainingSeconds: Math.max(0, Math.round((new Date(attempt.endsAt).getTime() - now.getTime()) / 1000)),
+                    answered: Object.keys(attempt.answers || {}).length,
+                    total: (attempt.questionIds || []).length,
+                    lastActivity: attempt.updatedAt || attempt.startedAt,
+                    flags: flags ? flags.count : 0,
+                    hiddenSeconds: flags ? Math.round(flags.hiddenSeconds) : 0
+                };
+            })
+            .sort((a, b) => new Date(a.lastActivity) - new Date(b.lastActivity));
+
+        // Counts for each exam (subject + topic) started today.
+        const groups = new Map();
+        const groupFor = (subject, topic) => {
+            const key = `${subject}\u0000${topic}`;
+            if (!groups.has(key)) groups.set(key, { subject, topic, started: 0, writing: 0, submitted: 0 });
+            return groups.get(key);
+        };
+        for (const attempt of startedToday) {
+            const group = groupFor(attempt.subject, attempt.topic);
+            group.started += 1;
+            if (attempt.status !== "active") group.submitted += 1;
+        }
+        for (const attempt of writing) groupFor(attempt.subject, attempt.topic).writing += 1;
+
+        res.json({
+            success: true,
+            now,
+            pins: { unused: unusedPins, used: usedPins },
+            exams: [...groups.values()].sort((a, b) => b.writing - a.writing || b.started - a.started),
+            writing,
+            submitted: results.map(result => ({
+                resultId: String(result._id),
+                candidateName: result.candidateName,
+                studentKey: result.studentKey,
+                subject: result.subject,
+                topic: result.topic,
+                score: result.score,
+                totalQuestions: result.totalQuestions,
+                percentage: result.percentage,
+                remark: result.remark,
+                submittedAt: result.createdAt,
+                // "expired" means time ran out and the server submitted it automatically.
+                endedBy: endingByResult.get(String(result._id)) === "expired" ? "time" : "candidate"
+            }))
+        });
+    } catch (error) {
+        console.log(error);
+        res.status(500).json({ success: false, message: "Unable to load today's exam activity" });
+    }
+});
+
+// "Submit now": mark the answers this candidate has saved and end their exam.
+app.post("/admin/attempts/:attemptId/submit", adminAuth.requireAdmin, async (req, res) => {
+    try {
+        const attempt = await ExamAttempt.findOne({ attemptId: req.params.attemptId });
+        if (!attempt) return res.status(404).json({ success: false, message: "This exam attempt no longer exists" });
+        if (attempt.status !== "active") {
+            return res.json({ success: true, alreadySubmitted: true, resultId: attempt.resultId ? String(attempt.resultId) : null });
+        }
+        const finalized = await finalizeAttempt(attempt, new Date());
+        console.log(`Admin submitted exam attempt ${attempt.attemptId}`);
+        res.json({
+            success: true,
+            alreadySubmitted: false,
+            resultId: finalized.result ? String(finalized.result._id) : null,
+            score: finalized.result ? finalized.result.score : null,
+            total: finalized.result ? finalized.result.totalQuestions : null
+        });
+    } catch (error) {
+        console.log(error);
+        res.status(500).json({ success: false, message: "Unable to submit this exam" });
+    }
+});
 
 app.get("/exam-config", async (req, res) => {
     try {

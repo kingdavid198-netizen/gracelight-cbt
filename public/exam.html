@@ -1400,6 +1400,13 @@ async function flushAnswerQueue(keepalive = false) {
             });
             if (response.status === 409) {
                 localStorage.removeItem(getAnswerQueueKey(attemptId));
+                const conflict = await response.json().catch(() => null);
+                if (conflict && /no longer active/i.test(conflict.message || "") && !resultSubmissionStarted) {
+                    // The exam was submitted elsewhere (for example the supervisor's "Submit now"): show the result.
+                    setAnswerSaveStatus("Your exam has been submitted.");
+                    setTimeout(() => submitExam(true), 0);
+                    return true;
+                }
                 setAnswerSaveStatus("Deadline passed; saved answers will be submitted.");
                 return true;
             }
