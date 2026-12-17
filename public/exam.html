@@ -1087,7 +1087,7 @@ const selectedSections = (() => {
         return null;
     }
 })();
-// Each subject's place in the question list: { subject, topic, start, count }. Empty for one subject.
+// Each subject's place in the question list: { subject, topic, start, count }. One entry for one subject.
 let examSections = [];
 
 localStorage.removeItem("exitCount");
@@ -1107,9 +1107,10 @@ function setExamDetail(elementId, label, value){
 
 setExamDetail("candidateName", "Candidate", candidateName);
 
-setExamDetail("subjectName", "Subject", selectedSubject);
-
-setExamDetail("topicName", "Topic", selectedTopic);
+// The subject tabs above the questions show each subject and its progress, so the
+// Subject and Topic boxes are left out to save space (one-subject exams get one tab).
+document.getElementById("subjectName").style.display = "none";
+document.getElementById("topicName").style.display = "none";
 
 let questions = [];
 let currentQuestion = 0;
@@ -1524,6 +1525,8 @@ function applyAttemptData(data, offline = false) {
             examSections.push({ subject: section.subject, topic: section.topic, start, count });
             start += count;
         });
+    } else {
+        examSections.push({ subject: data.subject || selectedSubject, topic: data.topic || selectedTopic, start: 0, count: questions.length });
     }
     attemptEndsAtMs = Date.parse(data.endsAt);
     attemptStartedAtMs = Date.parse(data.startedAt) || 0;
@@ -1804,7 +1807,7 @@ function sectionIndexOf(questionIndex){
 }
 
 function subjectTabsHtml(){
-    if (examSections.length < 2) return "";
+    if (examSections.length < 1) return "";
     const activeIndex = sectionIndexOf(currentQuestion);
     return `<div class="subject-tabs" role="tablist">${examSections.map((section, index) => {
         const sectionQuestions = questions.slice(section.start, section.start + section.count);
@@ -1814,7 +1817,7 @@ function subjectTabsHtml(){
 }
 
 function questionHeading(){
-    if (examSections.length < 2) return `Question ${currentQuestion + 1}`;
+    if (examSections.length < 1) return `Question ${currentQuestion + 1}`;
     const section = examSections[sectionIndexOf(currentQuestion)];
     return `${escapeHTML(section.subject)} · Question ${currentQuestion - section.start + 1} of ${section.count}`;
 }
@@ -1919,7 +1922,7 @@ function createPalette(){
     for(let i = 0; i < questions.length; i++){
 
         // Multi-subject exams: a heading before each subject, and numbers restart per subject.
-        const sectionIndex = examSections.length > 1 ? sectionIndexOf(i) : -1;
+        const sectionIndex = examSections.length > 0 ? sectionIndexOf(i) : -1;
         if (sectionIndex >= 0 && examSections[sectionIndex].start === i) {
             const heading = document.createElement("div");
             heading.className = "palette-section";
