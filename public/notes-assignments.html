@@ -164,7 +164,7 @@ const commonSubjects = [
     "Account", "Agricultural Science", "Animal Husbandry", "Arabic", "Biology",
     "Book Keeping", "Business Studies", "Chemistry", "Christian Religious Studies",
     "Civic Education", "Commerce", "Computer Studies", "CRS", "Data Processing",
-    "Economics", "Use of English", "English Language", "Financial Accounting", "Food and Nutrition",
+    "Economics", "English", "Financial Accounting", "Food and Nutrition",
     "Further Mathematics", "Geography", "Government", "History", "Home Economics",
     "Insurance", "Islamic Religious Studies", "Literature", "Literature in English",
     "Marketing", "Mathematics", "Music", "Physical and Health Education", "Physics",
@@ -195,7 +195,7 @@ function renderResourceContent(rawString, targetElement){
 }
 
 function displaySubject(subject){
-    return subject === "English" ? "Use of English" : subject;
+    return ["English Language", "Use of English"].includes(subject) ? "English" : subject;
 }
 
 function selectedResources(resources){

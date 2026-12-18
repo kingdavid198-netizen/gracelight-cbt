@@ -72,9 +72,16 @@ if (typeof integrityBucketCleanup.unref === "function") integrityBucketCleanup.u
 const resourceSubjectAliases = [
     ["Account", "Financial Accounting"],
     ["CRS", "Christian Religious Studies"],
-    ["English", "English Language"],
+    ["English", "English Language", "Use of English"],
     ["Literature", "Literature in English"]
 ];
+
+// Notes and assignments are all filed under plain "English", whichever English name was used.
+const ENGLISH_SUBJECT_NAMES = ["english", "english language", "use of english"];
+function canonicalResourceSubject(subject) {
+    const text = String(subject == null ? "" : subject).trim();
+    return ENGLISH_SUBJECT_NAMES.includes(text.toLowerCase().replace(/\s+/g, " ")) ? "English" : text;
+}
 
 function resourceSubjectFilter(subject) {
     const aliases = resourceSubjectAliases.find(group => group.includes(subject));
@@ -100,6 +107,12 @@ const databaseReady = connect()
         { assignment: 1, studentKey: 1 },
         { name: "assignment_student_lookup" }
     );
+    // One-time tidy-up: move notes and assignments saved as "English Language" or "Use of English" to "English".
+    const oldEnglishNames = ["English Language", "Use of English"];
+    const movedNotes = await Formula.updateMany({ subject: { $in: oldEnglishNames } }, { $set: { subject: "English" } });
+    const movedAssignments = await Assignment.updateMany({ subject: { $in: oldEnglishNames } }, { $set: { subject: "English" } });
+    const movedCount = (movedNotes.modifiedCount || 0) + (movedAssignments.modifiedCount || 0);
+    if (movedCount) console.log(`Moved ${movedCount} English notes/assignments to "English"`);
     return true;
 })
 .catch(error => {
@@ -295,7 +308,7 @@ if (req.file) {
 }
 
 const formula = new Formula({
-  subject: req.body.subject,
+  subject: canonicalResourceSubject(req.body.subject),
     topic: req.body.topic || "",
   title: req.body.title,
   content: req.body.content,
@@ -348,7 +361,7 @@ app.put("/formulas/:id", adminAuth.requireAdmin, upload.single("image"), async (
     try {
 
         const updates = {
-            subject: req.body.subject,
+            subject: canonicalResourceSubject(req.body.subject),
             topic: req.body.topic || "",
             title: req.body.title,
             content: req.body.content
@@ -434,7 +447,7 @@ app.post("/bulk-formulas", adminAuth.requireAdmin, upload.single("file"), async 
 
             await Formula.create({
                 
-subject: row.Subject || row.subject || "", 
+subject: canonicalResourceSubject(row.Subject || row.subject || ""), 
 topic: row.Topic || row.topic || "",
 title: row.Title || row.title || "",
 content: row.Content || row.content || "",
@@ -492,7 +505,7 @@ app.post("/bulk-assignments", adminAuth.requireAdmin, upload.single("file"), asy
         const rows = XLSX.utils.sheet_to_json(sheet, { defval: "" });
 
         for (const row of rows) {
-            const subject = row.Subject || row.subject || "";
+            const subject = canonicalResourceSubject(row.Subject || row.subject || "");
             const topic = row.Topic || row.topic || "";
             const title = row.Title || row.title || "";
             const instructions = row.Instructions || row.instructions || row.Content || row.content || "";
@@ -539,7 +552,7 @@ app.post("/bulk-assignments", adminAuth.requireAdmin, upload.single("file"), asy
 app.post("/assignments", adminAuth.requireAdmin, async (req, res) => {
     try {
         const assignment = await Assignment.create({
-            subject: req.body.subject,
+            subject: canonicalResourceSubject(req.body.subject),
             topic: req.body.topic || "",
             title: req.body.title,
             instructions: req.body.instructions,
@@ -558,7 +571,7 @@ app.put("/assignments/:id", adminAuth.requireAdmin, async (req, res) => {
             return res.status(400).json({ success: false, message: "Invalid assignment id" });
         }
 
-        const subject = typeof req.body.subject === "string" ? req.body.subject.trim() : "";
+        const subject = typeof req.body.subject === "string" ? canonicalResourceSubject(req.body.subject) : "";
         const topic = typeof req.body.topic === "string" ? req.body.topic.trim() : "";
         const title = typeof req.body.title === "string" ? req.body.title.trim() : "";
         const instructions = typeof req.body.instructions === "string" ? req.body.instructions : "";
