@@ -2184,6 +2184,33 @@ function startTimer(){
     };
     updateTimer();
     timer = setInterval(updateTimer, 1000);
+    startHeartbeat();
+}
+
+// Every 20 seconds the page tells the server it is still open, and checks the exam is still
+// running. If the supervisor pressed "Submit now" on Exam day, this shows the result.
+const HEARTBEAT_MS = 20000;
+let heartbeatTimer = null;
+
+async function sendHeartbeat(){
+    if (!attemptId || examFinished || resultSubmissionStarted) return;
+    try {
+        const response = await fetch(`/attempt/${encodeURIComponent(attemptId)}/heartbeat`, { method: "POST", credentials: "same-origin" });
+        if (!response.ok) return;
+        const data = await response.json().catch(() => null);
+        if (data && data.status && data.status !== "active" && !examFinished && !resultSubmissionStarted) {
+            setAnswerSaveStatus("Your exam has been submitted.");
+            submitExam(true);
+        }
+    } catch (error) {
+        // Offline for a moment: the next check-in will try again.
+    }
+}
+
+function startHeartbeat(){
+    if (heartbeatTimer) clearInterval(heartbeatTimer);
+    sendHeartbeat();
+    heartbeatTimer = setInterval(sendHeartbeat, HEARTBEAT_MS);
 }
 
 function postIntegrityEvent(hiddenSeconds) {
@@ -2208,6 +2235,8 @@ document.addEventListener("visibilitychange", function () {
     if (examFinished) {
         return;
     }
+
+    if (!document.hidden) sendHeartbeat();
 
     if (document.hidden) {
         hiddenAt = Date.now();

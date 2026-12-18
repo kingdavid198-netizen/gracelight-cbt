@@ -423,10 +423,10 @@ adminFetch("/admin/session")
 
     <div class="ed-card">
         <h3 id="edWritingTitle">Writing now</h3>
-        <p class="ed-muted">When time runs out, each exam is submitted automatically, even if the candidate's page is closed. Use Submit now only for someone who has to stop early. Rows in yellow have had no answer saved for over 5 minutes.</p>
+        <p class="ed-muted">The exam clock keeps running even if a candidate leaves the app, and each exam is submitted automatically when time runs out. "On the exam page" shows whether their exam is open right now; rows in yellow are candidates who have left it. Use Submit now for someone who has to stop early: their screen shows "submitted" within about 20 seconds.</p>
         <div class="ed-scroll">
             <table class="ed-table">
-                <thead><tr><th>Candidate</th><th>Exam</th><th>Time left</th><th>Answered</th><th>Last activity</th><th></th></tr></thead>
+                <thead><tr><th>Candidate</th><th>Exam</th><th>Time left</th><th>Answered</th><th>On the exam page</th><th></th></tr></thead>
                 <tbody id="edWritingBody"></tbody>
             </table>
         </div>
@@ -1219,6 +1219,19 @@ async function restoreSitePicture(key, button){
 // ---- Exam day (Today) --------------------------------------------------------------
 const EXAM_DAY_REFRESH_MS = 30000;
 const QUIET_MS = 5 * 60 * 1000;
+const AWAY_MS = 60 * 1000; // the exam page checks in every 20 seconds
+
+// Whether the candidate's exam page is open right now, from its 20-second check-ins.
+function edPresence(row){
+    if (!row.lastSeenAt) {
+        // Exam started before the check-in existed: fall back to the last saved answer.
+        return { away: Date.now() - new Date(row.lastActivity).getTime() > QUIET_MS, label: "Not reported", color: "#6b7280" };
+    }
+    const awayMs = Date.now() - new Date(row.lastSeenAt).getTime();
+    if (awayMs < AWAY_MS) return { away: false, label: "● On the page", color: "#047857" };
+    const minutes = Math.max(1, Math.floor(awayMs / 60000));
+    return { away: true, label: `Away for ${minutes < 60 ? minutes + " min" : Math.floor(minutes / 60) + " h " + (minutes % 60) + " min"}`, color: "#b91c1c" };
+}
 let examDayData = null;
 let examDayLoadedAt = 0;
 let examDayPoll = null;
@@ -1293,12 +1306,13 @@ function renderExamDay(){
         ])
     ])) : [edEl("p", { className: "ed-muted", text: "No exams have been started today yet." })]));
 
-    const quietCount = data.writing.filter(row => Date.now() - new Date(row.lastActivity).getTime() > QUIET_MS).length;
-    document.getElementById("edWritingTitle").textContent = `Writing now (${data.writing.length})${quietCount ? ` · ${quietCount} quiet for over 5 min` : ""}`;
+    const awayCount = data.writing.filter(row => edPresence(row).away).length;
+    document.getElementById("edWritingTitle").textContent = `Writing now (${data.writing.length})${awayCount ? ` · ${awayCount} not on the exam page` : ""}`;
     const body = document.getElementById("edWritingBody");
     body.replaceChildren(...(data.writing.length ? data.writing.map(row => {
         const left = row.remainingSeconds - elapsed;
-        const quiet = Date.now() - new Date(row.lastActivity).getTime() > QUIET_MS;
+        const presence = edPresence(row);
+        const quiet = presence.away;
         const percent = row.total ? Math.min(100, (row.answered / row.total) * 100) : 0;
         const submitButton = edEl("button", {
             type: "button",
@@ -1318,7 +1332,10 @@ function renderExamDay(){
                 edEl("div", { text: `${row.answered} of ${row.total}` }),
                 edEl("div", { className: "ed-bar" }, edEl("i", { style: `width:${percent}%` }))
             ]),
-            edEl("td", { text: edAgo(row.lastActivity), style: quiet ? "font-weight:bold;color:#92400e" : "" }),
+            edEl("td", {}, [
+                edEl("div", { text: presence.label, style: `font-weight:bold;color:${presence.color}` }),
+                edEl("div", { className: "ed-muted", text: `Last answer ${edAgo(row.lastActivity)}` })
+            ]),
             edEl("td", {}, submitButton)
         ]);
     }) : [edEl("tr", {}, edEl("td", { colspan: "6", className: "ed-muted", text: "Nobody is writing right now." }))]));
@@ -1508,7 +1525,7 @@ async function loadIntegrityEvents(){
 }
 
 async function deleteResult(id){
-    if(!confirm("Are you sure you want to delete this result?")){
+    if(!confirm("Delete this result? Its finished exam and integrity flags are removed too. This cannot be undone.")){
         return;
     }
 
@@ -1543,7 +1560,7 @@ async function deleteSelectedResults(){
         return;
     }
 
-    if(!confirm(`Delete ${ids.length} selected results? This cannot be undone.`)){
+    if(!confirm(`Delete ${ids.length} selected results? Their finished exams and integrity flags are removed too, so they also disappear from Exam day. This cannot be undone.`)){
         return;
     }
 

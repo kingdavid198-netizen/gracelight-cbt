@@ -73,6 +73,8 @@ const ExamAttemptSchema = new mongoose.Schema({
         type: mongoose.Schema.Types.ObjectId,
         ref: "Result"
     },
+    // Last time the candidate's exam page checked in (every 20 seconds while it is open).
+    lastSeenAt: Date,
     // Multi-subject exam (JAMB style): the subjects in order. questionIds holds each
     // section's questions one after another, questionCount long each. Absent for one subject.
     sections: {

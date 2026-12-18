@@ -1157,6 +1157,27 @@ app.get("/attempt/:attemptId", async (req, res) => {
     }
 });
 
+// The exam page checks in every 20 seconds: this records that it is still open, and tells it
+// whether the exam is still running (so a "Submit now" from Exam day reaches the candidate).
+app.post("/attempt/:attemptId/heartbeat", async (req, res) => {
+    try {
+        const attempt = await ExamAttempt.findOne({ attemptId: req.params.attemptId }).select("status lastSeenAt").lean();
+        if (!attempt) return res.status(404).json({ success: false, message: "Exam attempt was not found" });
+        const now = new Date();
+        if (attempt.status === "active" && (!attempt.lastSeenAt || now - new Date(attempt.lastSeenAt) > 10000)) {
+            await ExamAttempt.updateOne(
+                { attemptId: req.params.attemptId, status: "active" },
+                { $set: { lastSeenAt: now } },
+                { timestamps: false }
+            );
+        }
+        res.json({ success: true, status: attempt.status, serverNow: now });
+    } catch (error) {
+        console.log(error);
+        res.status(500).json({ success: false, message: "Unable to check this exam attempt" });
+    }
+});
+
 app.put("/attempt/:attemptId/answers", rateLimitAttemptAnswers, async (req, res) => {
     try {
         const body = req.body || {};
@@ -1284,7 +1305,7 @@ app.get("/admin/exam-day", adminAuth.requireAdmin, async (req, res) => {
         const dayStart = startOfLagosDay(now);
         const [activeAttempts, startedToday, results, unusedPins, usedPins] = await Promise.all([
             ExamAttempt.find({ status: "active" })
-                .select("attemptId candidateName studentKey subject topic startedAt endsAt answers questionIds updatedAt")
+                .select("attemptId candidateName studentKey subject topic startedAt endsAt answers questionIds updatedAt lastSeenAt")
                 .lean(),
             ExamAttempt.find({ startedAt: { $gte: dayStart } }).select("subject topic status").lean(),
             Result.find({ createdAt: { $gte: dayStart } })
@@ -1329,6 +1350,8 @@ app.get("/admin/exam-day", adminAuth.requireAdmin, async (req, res) => {
                     answered: Object.keys(attempt.answers || {}).length,
                     total: (attempt.questionIds || []).length,
                     lastActivity: attempt.updatedAt || attempt.startedAt,
+                    // When the exam page last checked in; null if it never has (older page version).
+                    lastSeenAt: attempt.lastSeenAt || null,
                     flags: flags ? flags.count : 0,
                     hiddenSeconds: flags ? Math.round(flags.hiddenSeconds) : 0
                 };
@@ -1386,12 +1409,15 @@ app.post("/admin/attempts/:attemptId/submit", adminAuth.requireAdmin, async (req
         }
         const finalized = await finalizeAttempt(attempt, new Date());
         console.log(`Admin submitted exam attempt ${attempt.attemptId}`);
+        // A multi-subject exam has one result per subject: report the combined score.
+        const parts = await Result.find({ attemptId: attempt.attemptId }).select("score totalQuestions").lean();
+        const scored = parts.length ? parts : (finalized.result ? [finalized.result] : []);
         res.json({
             success: true,
             alreadySubmitted: false,
             resultId: finalized.result ? String(finalized.result._id) : null,
-            score: finalized.result ? finalized.result.score : null,
-            total: finalized.result ? finalized.result.totalQuestions : null
+            score: scored.reduce((sum, part) => sum + (Number(part.score) || 0), 0),
+            total: scored.reduce((sum, part) => sum + (Number(part.totalQuestions) || 0), 0)
         });
     } catch (error) {
         console.log(error);
@@ -1987,11 +2013,34 @@ app.get("/results", adminAuth.requireAdmin, async (req, res) => {
 
 
 
+// Deleting results also removes the finished exam attempt behind them (and its integrity
+// flags) once none of its results are left, so test sittings disappear from Exam day too.
+// Attempts still in progress are never touched.
+async function removeAttemptsForDeletedResults(deletedResults) {
+    const attemptIds = new Set(deletedResults.map(result => result.attemptId).filter(Boolean));
+    const resultIds = deletedResults.map(result => result._id);
+    if (resultIds.length) {
+        const linked = await ExamAttempt.find({ resultId: { $in: resultIds } }).select("attemptId").lean();
+        linked.forEach(attempt => attemptIds.add(attempt.attemptId));
+    }
+    let removed = 0;
+    for (const attemptId of attemptIds) {
+        if (await Result.exists({ attemptId })) continue; // another subject of the same sitting remains
+        const deleted = await ExamAttempt.deleteOne({ attemptId, status: { $ne: "active" } });
+        if (deleted.deletedCount) {
+            removed += 1;
+            await IntegrityEvent.deleteMany({ attemptId });
+        }
+    }
+    return removed;
+}
+
 app.delete("/delete-result/:id", adminAuth.requireAdmin, async (req, res) => {
 
     try {
 
-        await Result.findByIdAndDelete(req.params.id);
+        const deleted = await Result.findByIdAndDelete(req.params.id).select("attemptId").lean();
+        if (deleted) await removeAttemptsForDeletedResults([deleted]);
 
         res.json({
             success: true
@@ -2022,7 +2071,9 @@ app.delete("/delete-results", adminAuth.requireAdmin, async (req, res) => {
             });
         }
 
+        const toDelete = await Result.find({ _id: { $in: ids } }).select("attemptId").lean();
         const result = await Result.deleteMany({ _id: { $in: ids } });
+        await removeAttemptsForDeletedResults(toDelete);
 
         res.json({
             success: true,
