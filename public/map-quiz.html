@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Map Quiz – GraceLight Games</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<script src="game-sound.js"></script>
+<script src="map-quiz-data.js"></script>
+<style>
+*{box-sizing:border-box}
+:root{--green:#16a34a;--red:#dc2626;--ink:#0f172a;--muted:#64748b;--line:#dbe4f0;--sea:#0b2a4a;--land:#3d6b8c;--amber:#f59e0b}
+body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;color:#fff;min-height:100vh;
+  background:radial-gradient(circle at 50% -10%,#1d5a63 0%,#0b2a3a 55%,#05151f 100%)}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1150px;margin:0 auto;padding:14px 12px 30px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700}
+.brand .logo{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:linear-gradient(135deg,#6ee7b7,#0f766e)}
+.brand small{display:block;font-weight:500;color:#b9d6d3;font-size:12px}
+.home{white-space:nowrap;background:transparent;color:#ccfbf1;text-decoration:none;font-size:14px;border:1px solid #2f7a73;padding:8px 12px;border-radius:999px}
+.card{background:#fff;color:var(--ink);border-radius:18px;padding:20px;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+h1{font-size:26px;margin:0 0 6px}
+h2{font-size:17px;margin:18px 0 10px;color:#334155}
+.choices{display:grid;gap:10px}
+.choices.maps{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.choices.modes{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.choices.lengths{grid-template-columns:repeat(3,1fr)}
+.choice{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:14px 10px;border-radius:14px;
+  border:2px solid var(--line);background:#f8fafc;color:var(--ink);font-weight:700;text-align:center;min-height:64px}
+.choice small{font-weight:500;color:var(--muted);font-size:12.5px}
+.choice .big{font-size:30px}
+.choice.on{border-color:#0d9488;background:#f0fdfa;box-shadow:0 0 0 3px rgba(13,148,136,.15)}
+.btn-go{width:100%;margin-top:18px;padding:14px;border:0;border-radius:999px;font-weight:800;font-size:17px;color:#042f2e;
+  background:linear-gradient(135deg,#6ee7b7,#14b8a6);box-shadow:0 8px 20px rgba(20,184,166,.35)}
+.best{font-size:13.5px;color:var(--muted);text-align:center;margin-top:10px;min-height:18px}
+
+/* play */
+.play{display:grid;grid-template-columns:310px 1fr;gap:14px;align-items:start}
+.side{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:18px;padding:16px;position:sticky;top:10px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.counter{padding:7px 14px;border-radius:999px;font-weight:800;color:#3b2300;background:linear-gradient(135deg,#fde68a,#f59e0b)}
+.score{font-size:14px;color:#ccfbf1}
+.timer{margin-left:auto;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px;
+  background:conic-gradient(#fbbf24 var(--pct,100%),rgba(255,255,255,.15) 0);position:relative}
+.timer::before{content:"";position:absolute;inset:5px;border-radius:50%;background:#0b2a3a}
+.timer span{position:relative}
+.timer.low{background:conic-gradient(var(--red) var(--pct,100%),rgba(255,255,255,.15) 0)}
+.qlabel{margin-top:14px;font-size:12px;text-transform:uppercase;letter-spacing:1px;color:#99c7c2}
+.qtext{font-size:19px;line-height:1.4;margin-top:4px;font-weight:600}
+.qtext b{color:#fde68a}
+.flag{display:block;width:150px;max-width:70%;margin:12px 0 2px;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.35);background:#fff}
+.found{margin-top:10px;font-size:14px;color:#ccfbf1}
+.feedback{margin-top:12px;padding:10px 12px;border-radius:12px;font-size:15px;font-weight:600;display:none}
+.feedback.good{display:block;background:rgba(22,163,74,.2);color:#bbf7d0}
+.feedback.bad{display:block;background:rgba(220,38,38,.2);color:#fecaca}
+.feedback.info{display:block;background:rgba(255,255,255,.1);color:#e2f3f1}
+.side .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.small-btn{padding:8px 14px;border-radius:999px;border:1px solid #2f7a73;background:transparent;color:#ccfbf1;font-weight:600;font-size:14px}
+.small-btn.gold{background:linear-gradient(135deg,#fde68a,#f59e0b);color:#3b2300;border:0}
+.study-card{margin-top:12px;padding:12px 14px;border-radius:12px;background:#fff;color:var(--ink);line-height:1.55;font-size:15px}
+.study-card h3{margin:0 0 4px;font-size:18px}
+.study-card img{width:90px;border-radius:4px;margin:6px 0;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.study-card .note{color:var(--muted);font-size:13.5px}
+.hint{font-size:12.5px;color:#99c7c2;margin-top:12px}
+
+.mapbox{position:relative;background:var(--sea);border:1px solid rgba(255,255,255,.12);border-radius:18px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.mapbox svg{display:block;width:100%;height:auto;max-height:calc(100vh - 120px)}
+.region{fill:var(--land);stroke:#d7f0ee;stroke-width:.9;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .15s}
+.region:hover{fill:#4f86ab}
+.region.done{fill:#2f7d4f}
+.region.good{fill:#22c55e}
+.region.bad{fill:#ef4444}
+.region.show{fill:#22c55e;animation:blink .45s ease 4}
+.region.miss{fill:var(--amber)}
+.region.picked{fill:#14b8a6}
+@keyframes blink{50%{fill:#bbf7d0}}
+.bg{fill:#5b6b7d;stroke:#8394a8;stroke-width:.6;vector-effect:non-scaling-stroke;pointer-events:none}
+.neutral{fill:#46556a;stroke:#9fb1c5;stroke-width:.6;vector-effect:non-scaling-stroke;pointer-events:none}
+.hit{fill:transparent;stroke:rgba(255,255,255,.35);stroke-dasharray:3 3;stroke-width:1;vector-effect:non-scaling-stroke;cursor:pointer}
+.lbl{font-weight:700;fill:#0f172a;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+.zoom{display:flex;gap:8px;justify-content:flex-end;margin-bottom:8px}
+.zoom button{padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(5,21,31,.6);color:#fff;font-size:14px;font-weight:600}
+
+/* end */
+.result{text-align:center}
+.result .big{font-size:52px;font-weight:900;color:#6ee7b7;margin:4px 0}
+.missed{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
+.missed li{background:#fff;color:var(--ink);border-radius:12px;padding:10px 14px;border-left:5px solid var(--red);font-size:15px}
+.missed li small{display:block;color:var(--muted)}
+.end-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.end-actions .btn-go{width:auto;flex:1;margin:0}
+.hidden{display:none !important}
+
+@media (max-width:860px){
+  .play{grid-template-columns:1fr}
+  .side{position:static;padding:12px 14px}
+  .qtext{font-size:17px}
+  .flag{width:110px}
+  .mapbox svg{max-height:none}
+  .hint{display:none}
+  .zoom{justify-content:stretch;gap:6px}
+  .zoom button{flex:1;padding:7px 4px;font-size:13px}
+}
+@media (max-width:560px){
+  h1{font-size:22px}
+  .home .word,.brand small{display:none}
+  .brand{font-size:15px}
+  .choices.maps{grid-template-columns:1fr 1fr}
+  .choice .big{font-size:26px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><div class="logo">🗺️</div><div>Map Quiz<small>Find places on the map</small></div></div>
+    <div style="display:flex;gap:8px">
+      <button class="home" id="soundBtn" type="button" aria-label="Turn sound off">🔊 Sound on</button>
+      <a class="home" href="games.html">← <span class="word">Games</span></a>
+    </div>
+  </div>
+
+  <!-- Setup -->
+  <section id="setup" class="card">
+    <h1>🗺️ Map Quiz</h1>
+    <p style="color:#475569;margin:0">Learn Nigeria's states and the countries of every continent by finding them on the map.</p>
+    <h2>1. Choose a map</h2>
+    <div class="choices maps" id="mapChoices"></div>
+    <h2>2. Choose a mode</h2>
+    <div class="choices modes" id="modeChoices"></div>
+    <div id="lengthBox">
+      <h2>3. How many questions?</h2>
+      <div class="choices lengths" id="lengthChoices">
+        <button class="choice on" data-len="10">10</button>
+        <button class="choice" data-len="20">20</button>
+        <button class="choice" data-len="all">All</button>
+      </div>
+    </div>
+    <button class="btn-go" id="startBtn">▶ Start</button>
+    <div class="best" id="bestText"></div>
+  </section>
+
+  <!-- Play -->
+  <section id="play" class="play hidden">
+    <div class="side">
+      <div class="row">
+        <span class="counter" id="counter">1 / 10</span>
+        <span class="score" id="scoreText"></span>
+        <div class="timer" id="timer"><span id="timerText">15</span></div>
+      </div>
+      <div class="qlabel" id="qLabel">Question</div>
+      <div class="qtext" id="qText"></div>
+      <img class="flag hidden" id="flagImg" alt="Flag to identify">
+      <div class="found hidden" id="foundText"></div>
+      <div class="feedback" id="feedback"></div>
+      <div class="study-card hidden" id="studyCard"></div>
+      <div class="actions">
+        <button class="small-btn gold hidden" id="doneBtn">I've found them all</button>
+        <button class="small-btn hidden" id="nextBtn">Next →</button>
+        <button class="small-btn" id="quitBtn">✕ Stop</button>
+      </div>
+      <div class="hint">Zoom with the buttons above the map, two fingers or the mouse wheel. Drag to move the map.</div>
+    </div>
+    <div>
+      <div class="zoom">
+        <button id="zoomIn" aria-label="Zoom in">＋ Zoom in</button>
+        <button id="zoomOut" aria-label="Zoom out">－ Zoom out</button>
+        <button id="zoomReset" aria-label="Show the whole map">⤢ Whole map</button>
+      </div>
+      <div class="mapbox" id="mapbox">
+        <svg id="map" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- End -->
+  <section id="end" class="hidden">
+    <div class="card result">
+      <div style="font-size:40px" id="endIcon">🗺️</div>
+      <h1 id="endTitle">Well done!</h1>
+      <div class="big" id="endScore"></div>
+      <div id="endText" style="color:#475569"></div>
+      <div id="endBest" style="color:#0f766e;font-weight:700;margin-top:6px"></div>
+    </div>
+    <h2 style="color:#ccfbf1;margin-top:22px" id="missedTitle">Places to revise</h2>
+    <ul class="missed" id="missed"></ul>
+    <div class="end-actions">
+      <button class="btn-go" id="againBtn">↻ Play again</button>
+      <button class="home" id="changeBtn" style="font-size:15px">Change map or mode</button>
+    </div>
+  </section>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const SVGNS = "http://www.w3.org/2000/svg";
+const QUESTION_SECONDS = 15;
+const GROUP_SECONDS = 60;
+const MODES = {
+  study:   { label: "Study", icon: "📖", desc: "Tap to learn, no score" },
+  name:    { label: "Find the place", icon: "📍", desc: "Tap the named place" },
+  capital: { label: "Capitals", icon: "🏛️", desc: "Find it from its capital" },
+  flag:    { label: "Flags", icon: "🚩", desc: "Find it from its flag" },
+  group:   { label: "Groups", icon: "🧩", desc: "Find every member" },
+  facts:   { label: "Facts", icon: "💡", desc: "Find it from a clue" }
+};
+
+let mapKey = "nigeria", mode = "name", length = "10";
+const mapCache = {};
+let data = null, info = null, questions = [], index = 0, score = 0, possible = 0, missed = [];
+let current = null, answered = false, timerId = null, deadline = 0, groupFound = new Set(), groupMistakes = 0;
+
+function escapeHTML(v){ return String(v ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+function shuffle(list){ const a = list.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function show(id){ ["setup","play","end"].forEach(s => $(s).classList.toggle("hidden", s !== id)); window.scrollTo(0,0); }
+function placeName(id){ const r = data.regions.find(x => x.id === id); const p = info.places[id] || {}; return p.display || (r ? r.name : id); }
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+// ---------- setup ----------
+function paintModes(){
+  const allowed = ["study", "name", "capital", ...(MAP_QUIZ[mapKey].flags ? ["flag"] : []), "group", "facts"];
+  if (!allowed.includes(mode)) mode = "name";
+  $("modeChoices").innerHTML = allowed.map(m =>
+    `<button class="choice ${m === mode ? "on" : ""}" data-mode="${m}"><span>${MODES[m].icon} ${MODES[m].label}</span><small>${MODES[m].desc}</small></button>`).join("");
+  $("modeChoices").querySelectorAll(".choice").forEach(b => b.onclick = () => { mode = b.dataset.mode; paintModes(); });
+  $("lengthBox").classList.toggle("hidden", mode === "study" || mode === "group");
+  const best = bestScore();
+  $("bestText").textContent = best ? `Your best for ${MAP_QUIZ[mapKey].title} · ${MODES[mode].label}: ${best}%` : "";
+}
+function paintMaps(){
+  $("mapChoices").innerHTML = Object.entries(MAP_QUIZ).map(([key, m]) => {
+    const count = Object.keys(m.places).length;
+    const sub = key === "nigeria" ? "36 states and the FCT" : `${count} countries`;
+    return `<button class="choice ${key === mapKey ? "on" : ""}" data-map="${key}"><span class="big">${m.icon}</span>${escapeHTML(m.title)}<small>${sub}</small></button>`;
+  }).join("");
+  $("mapChoices").querySelectorAll(".choice").forEach(b => b.onclick = () => {
+    mapKey = b.dataset.map;
+    $("mapChoices").querySelectorAll(".choice").forEach(x => x.classList.toggle("on", x === b));
+    paintModes();
+  });
+}
+$("lengthChoices").querySelectorAll(".choice").forEach(b => b.onclick = () => {
+  length = b.dataset.len;
+  $("lengthChoices").querySelectorAll(".choice").forEach(x => x.classList.toggle("on", x === b));
+});
+function bestKey(){ return `mapQuizBest:${mapKey}:${mode}`; }
+function bestScore(){ try { return Number(localStorage.getItem(bestKey())) || 0; } catch { return 0; } }
+
+async function loadMap(key){
+  if (!mapCache[key]){
+    const res = await fetch(MAP_QUIZ[key].file, { cache:"force-cache" });
+    if (!res.ok) throw new Error("Unable to load the map. Check your connection and try again.");
+    mapCache[key] = await res.json();
+  }
+  return mapCache[key];
+}
+
+$("startBtn").onclick = async () => {
+  $("startBtn").disabled = true;
+  try {
+    data = await loadMap(mapKey);
+    info = MAP_QUIZ[mapKey];
+    Sound.play("start");
+    startGame();
+  } catch (e) { $("bestText").textContent = e.message; }
+  finally { $("startBtn").disabled = false; }
+};
+
+// ---------- map drawing, zoom and pan ----------
+let view = null, full = null;
+function drawMap(){
+  const svg = $("map");
+  svg.innerHTML = "";
+  full = { x: 0, y: 0, w: data.width, h: data.height };
+  svg.setAttribute("viewBox", `0 0 ${data.width} ${data.height}`);
+  view = { ...full };
+  const add = (tag, attrs, parent = svg) => { const el = document.createElementNS(SVGNS, tag); for (const k in attrs) el.setAttribute(k, attrs[k]); parent.appendChild(el); return el; };
+  for (const b of data.background || []) add("path", { d: b.d, class: "bg" });
+  for (const n of data.neutral || []) add("path", { d: n.d, class: "neutral" });
+  for (const r of data.regions) add("path", { d: r.d, class: "region", "data-id": r.id });
+  for (const r of data.regions) if (r.tap) add("circle", { cx: r.label[0], cy: r.label[1], r: r.tap, class: "hit", "data-id": r.id });
+  add("g", { id: "labels" });
+}
+function setView(v){
+  const minW = full.w / 8;
+  v.w = Math.min(full.w, Math.max(minW, v.w));
+  v.h = v.w * full.h / full.w;
+  v.x = Math.min(full.w - v.w, Math.max(0, v.x));
+  v.y = Math.min(full.h - v.h, Math.max(0, v.y));
+  view = v;
+  $("map").setAttribute("viewBox", `${v.x} ${v.y} ${v.w} ${v.h}`);
+  document.querySelectorAll("#labels text").forEach(t => t.setAttribute("font-size", labelSize()));
+}
+function zoomAt(factor, cx, cy){
+  const w = view.w / factor;
+  const h = w * full.h / full.w;
+  setView({ x: cx - (cx - view.x) * (w / view.w), y: cy - (cy - view.y) * (h / view.h), w, h });
+}
+function svgPoint(clientX, clientY){
+  const rect = $("map").getBoundingClientRect();
+  return { x: view.x + (clientX - rect.left) / rect.width * view.w, y: view.y + (clientY - rect.top) / rect.height * view.h };
+}
+$("zoomIn").onclick = () => zoomAt(1.6, view.x + view.w / 2, view.y + view.h / 2);
+$("zoomOut").onclick = () => zoomAt(1 / 1.6, view.x + view.w / 2, view.y + view.h / 2);
+$("zoomReset").onclick = () => setView({ ...full });
+$("mapbox").addEventListener("wheel", e => { e.preventDefault(); const p = svgPoint(e.clientX, e.clientY); zoomAt(e.deltaY < 0 ? 1.25 : 0.8, p.x, p.y); }, { passive:false });
+
+// One finger drags, two fingers pinch; a short touch without moving counts as a tap.
+const pointers = new Map();
+let gesture = null;
+$("mapbox").addEventListener("pointerdown", e => {
+  $("mapbox").setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pointers.size === 1) gesture = { type: "maybe-tap", startX: e.clientX, startY: e.clientY, view: { ...view }, target: e.target };
+  else if (pointers.size === 2){
+    const [a, b] = [...pointers.values()];
+    gesture = { type: "pinch", dist: Math.hypot(a.x - b.x, a.y - b.y), view: { ...view }, mid: svgPoint((a.x + b.x) / 2, (a.y + b.y) / 2) };
+  }
+});
+$("mapbox").addEventListener("pointermove", e => {
+  if (!pointers.has(e.pointerId) || !gesture) return;
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  const rect = $("map").getBoundingClientRect();
+  if (gesture.type === "pinch" && pointers.size === 2){
+    const [a, b] = [...pointers.values()];
+    const factor = Math.hypot(a.x - b.x, a.y - b.y) / (gesture.dist || 1);
+    const w = gesture.view.w / factor, h = w * full.h / full.w;
+    const m = gesture.mid;
+    setView({ x: m.x - (m.x - gesture.view.x) * (w / gesture.view.w), y: m.y - (m.y - gesture.view.y) * (h / gesture.view.h), w, h });
+  } else if (gesture.type === "maybe-tap" || gesture.type === "drag"){
+    const dx = e.clientX - gesture.startX, dy = e.clientY - gesture.startY;
+    if (gesture.type === "maybe-tap" && Math.hypot(dx, dy) > 8) gesture.type = "drag";
+    if (gesture.type === "drag"){
+      setView({ x: gesture.view.x - dx / rect.width * gesture.view.w, y: gesture.view.y - dy / rect.height * gesture.view.h, w: gesture.view.w, h: gesture.view.h });
+    }
+  }
+});
+function endPointer(e){
+  if (!pointers.has(e.pointerId)) return;
+  pointers.delete(e.pointerId);
+  if (gesture && gesture.type === "maybe-tap" && pointers.size === 0){
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const id = el && el.getAttribute && el.getAttribute("data-id");
+    if (id) onTap(id);
+  }
+  if (pointers.size === 0) gesture = null;
+  else if (gesture && gesture.type === "pinch") gesture = null;
+}
+$("mapbox").addEventListener("pointerup", endPointer);
+$("mapbox").addEventListener("pointercancel", e => { pointers.delete(e.pointerId); gesture = null; });
+
+function regionEls(id){ return [...document.querySelectorAll(`.region[data-id="${id}"]`)]; }
+function mark(id, cls){ regionEls(id).forEach(el => { el.classList.remove("good","bad","show","miss","picked"); if (cls) el.classList.add(cls); }); }
+function clearMarks(keepDone){ document.querySelectorAll(".region").forEach(el => { el.classList.remove("good","bad","show","miss","picked"); if (!keepDone) el.classList.remove("done"); }); clearLabels(); }
+function labelSize(){ return Math.max(9, Math.round(view.w / (mapKey === "nigeria" ? 42 : 48))); }
+function addLabel(id){
+  const r = data.regions.find(x => x.id === id); if (!r) return;
+  const t = document.createElementNS(SVGNS, "text");
+  t.setAttribute("x", r.label[0]); t.setAttribute("y", r.label[1]); t.setAttribute("class", "lbl"); t.setAttribute("font-size", labelSize());
+  t.textContent = placeName(id).replace(" (Abuja)", "");
+  $("labels").appendChild(t);
+}
+function clearLabels(){ const g = $("labels"); if (g) g.innerHTML = ""; }
+
+// ---------- questions ----------
+function buildQuestions(){
+  const ids = data.regions.map(r => r.id);
+  const count = length === "all" ? Infinity : Number(length);
+  if (mode === "study") return [];
+  if (mode === "group") return shuffle(info.groups).map(g => ({ type: "group", group: g }));
+  if (mode === "facts") return shuffle(info.facts).slice(0, count).map(f => ({ type: "single", id: f.id, html: escapeHTML(f.text) }));
+  const pool = mode === "capital" ? ids.filter(id => !info.places[id].noCapitalQuestion) : ids;
+  return shuffle(pool).slice(0, count).map(id => {
+    const place = info.places[id];
+    if (mode === "capital") return { type: "single", id, html: `Tap the ${info.noun} whose capital is <b>${escapeHTML(place.capital.toUpperCase())}</b>` };
+    if (mode === "flag") return { type: "single", id, html: `Tap the ${info.noun} with this flag`, flag: `/images/flags/${id}.svg` };
+    return { type: "single", id, html: `Tap <b>${escapeHTML(placeName(id).toUpperCase())}</b>` };
+  });
+}
+
+function startGame(){
+  show("play");
+  drawMap();
+  questions = buildQuestions();
+  index = 0; score = 0; possible = 0; missed = [];
+  $("studyCard").classList.add("hidden");
+  if (mode === "study") return startStudy();
+  $("timer").classList.remove("hidden");
+  $("counter").classList.remove("hidden");
+  nextQuestion();
+}
+
+function startStudy(){
+  stopTimer();
+  $("timer").classList.add("hidden");
+  $("counter").classList.add("hidden");
+  $("scoreText").textContent = "";
+  $("qLabel").textContent = "Study mode";
+  $("qText").innerHTML = `Tap any ${info.noun} on the map to learn about it.`;
+  ["flagImg","foundText","doneBtn","nextBtn"].forEach(id => $(id).classList.add("hidden"));
+  $("feedback").className = "feedback";
+}
+
+function studyTap(id){
+  clearMarks(false);
+  mark(id, "picked"); addLabel(id);
+  const p = info.places[id];
+  const group = mapKey === "nigeria" ? `<div>Geopolitical zone: <b>${escapeHTML(p.zone)}</b></div>` : "";
+  const flag = info.flags ? `<img src="/images/flags/${id}.svg" alt="Flag of ${escapeHTML(placeName(id))}">` : "";
+  const facts = info.facts.filter(f => f.id === id).map(f => `<div class="note">💡 ${escapeHTML(f.text)}</div>`).join("");
+  const card = $("studyCard");
+  card.innerHTML = `<h3>${escapeHTML(placeName(id))}</h3>${flag}<div>Capital: <b>${escapeHTML(p.capital)}</b></div>${group}
+    ${p.note ? `<div class="note">${escapeHTML(p.note)}</div>` : ""}${facts}`;
+  card.classList.remove("hidden");
+  Sound.play("quickRight");
+}
+
+function nextQuestion(){
+  if (index >= questions.length) return endGame();
+  current = questions[index];
+  answered = false;
+  clearMarks(false);
+  $("feedback").className = "feedback";
+  $("nextBtn").classList.add("hidden");
+  $("counter").textContent = `${index + 1} / ${questions.length}`;
+  $("scoreText").textContent = `Score: ${score}`;
+  $("qLabel").textContent = "Question";
+  if (current.type === "group"){
+    groupFound = new Set(); groupMistakes = 0;
+    const total = current.group.ids.length;
+    $("qText").innerHTML = `Tap all <b>${total}</b> of ${escapeHTML(current.group.name)}`;
+    $("foundText").textContent = `Found 0 of ${total}`;
+    $("foundText").classList.remove("hidden");
+    $("doneBtn").classList.remove("hidden");
+    $("flagImg").classList.add("hidden");
+    startTimer(GROUP_SECONDS);
+  } else {
+    $("qText").innerHTML = current.html;
+    $("foundText").classList.add("hidden");
+    $("doneBtn").classList.add("hidden");
+    if (current.flag){ $("flagImg").src = current.flag; $("flagImg").classList.remove("hidden"); } else $("flagImg").classList.add("hidden");
+    startTimer(QUESTION_SECONDS);
+  }
+  if (index > 0) Sound.play("question");
+}
+
+function startTimer(seconds){
+  stopTimer();
+  deadline = Date.now() + seconds * 1000;
+  let last = null;
+  const tick = () => {
+    const secs = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+    $("timerText").textContent = secs;
+    $("timer").style.setProperty("--pct", Math.round(secs / seconds * 100) + "%");
+    $("timer").classList.toggle("low", secs <= 5);
+    if (secs <= 5 && secs > 0 && secs !== last && !answered) Sound.play("tick");
+    last = secs;
+    if (secs <= 0){ stopTimer(); timeUp(); }
+  };
+  tick(); timerId = setInterval(tick, 250);
+}
+function stopTimer(){ clearInterval(timerId); timerId = null; }
+
+function onTap(id){
+  if (mode === "study") return studyTap(id);
+  if (!current || answered) return;
+  if (current.type === "group") return groupTap(id);
+  answered = true; stopTimer();
+  possible++;
+  if (id === current.id){
+    score++;
+    mark(id, "good"); addLabel(id);
+    feedback("good", `✅ Correct! ${placeName(id)}${extra(id)}`);
+    Sound.play("quickRight");
+    setTimeout(advance, 1100);
+  } else {
+    mark(id, "bad"); mark(current.id, "show"); addLabel(id); addLabel(current.id);
+    feedback("bad", `❌ That's ${placeName(id)}. The answer is ${placeName(current.id)}${extra(current.id)}.`);
+    missed.push({ question: current.html, answer: current.id, chosen: id });
+    Sound.play("quickWrong");
+    $("nextBtn").classList.remove("hidden");
+  }
+}
+function extra(id){
+  if (mode === "flag" || mode === "name" || mode === "facts") return info.places[id] ? ` (capital: ${info.places[id].capital})` : "";
+  return "";
+}
+function feedback(kind, text){ const f = $("feedback"); f.className = "feedback " + kind; f.textContent = text; }
+function advance(){ index++; nextQuestion(); }
+$("nextBtn").onclick = advance;
+
+function timeUp(){
+  if (!current || answered) return;
+  if (current.type === "group") return finishGroup(true);
+  answered = true; possible++;
+  mark(current.id, "show"); addLabel(current.id);
+  feedback("bad", `⏰ Time up! The answer is ${placeName(current.id)}${extra(current.id)}.`);
+  missed.push({ question: current.html, answer: current.id, chosen: "" });
+  Sound.play("timeUp");
+  $("nextBtn").classList.remove("hidden");
+}
+
+function groupTap(id){
+  const ids = current.group.ids;
+  if (groupFound.has(id)) return;
+  if (ids.includes(id)){
+    groupFound.add(id);
+    regionEls(id).forEach(el => el.classList.add("done"));
+    addLabel(id);
+    $("foundText").textContent = `Found ${groupFound.size} of ${ids.length}` + (groupMistakes ? ` · ${groupMistakes} wrong` : "");
+    Sound.play("quickRight");
+    if (groupFound.size === ids.length) finishGroup(false);
+  } else {
+    groupMistakes++;
+    mark(id, "bad");
+    setTimeout(() => mark(id, null), 600);
+    $("foundText").textContent = `Found ${groupFound.size} of ${ids.length} · ${groupMistakes} wrong`;
+    feedback("bad", `✗ ${placeName(id)} is not one of them.`);
+    Sound.play("quickWrong");
+  }
+}
+$("doneBtn").onclick = () => finishGroup(false);
+
+function finishGroup(timedOut){
+  if (answered) return;
+  answered = true; stopTimer();
+  const ids = current.group.ids;
+  const left = ids.filter(id => !groupFound.has(id));
+  const points = Math.max(0, groupFound.size - groupMistakes);
+  score += points; possible += ids.length;
+  left.forEach(id => { mark(id, "miss"); addLabel(id); });
+  $("doneBtn").classList.add("hidden");
+  if (!left.length && !groupMistakes){ feedback("good", `✅ Perfect! You found all ${ids.length}.`); Sound.play("correct"); }
+  else {
+    const parts = [];
+    if (left.length) parts.push(`Missed (in orange): ${left.map(placeName).join(", ")}`);
+    if (groupMistakes) parts.push(`${groupMistakes} wrong tap${groupMistakes > 1 ? "s" : ""} cost ${groupMistakes} point${groupMistakes > 1 ? "s" : ""}`);
+    feedback(left.length ? "bad" : "info", (timedOut ? "⏰ Time up! " : "") + parts.join(". ") + ".");
+    if (left.length) missed.push({ question: `All ${ids.length} of ${escapeHTML(current.group.name)}`, answer: null, missing: left });
+    Sound.play(timedOut ? "timeUp" : left.length ? "wrong" : "correct");
+  }
+  $("scoreText").textContent = `Score: ${score}`;
+  $("nextBtn").classList.remove("hidden");
+}
+
+$("quitBtn").onclick = () => { stopTimer(); if (mode === "study" || possible === 0) { show("setup"); paintModes(); } else endGame(); };
+
+function endGame(){
+  stopTimer();
+  show("end");
+  const pct = possible ? Math.round(score / possible * 100) : 0;
+  $("endScore").textContent = `${score} / ${possible}`;
+  $("endText").textContent = `${info.title} · ${MODES[mode].label} · ${pct}%`;
+  const best = bestScore();
+  if (pct > best){ try { localStorage.setItem(bestKey(), pct); } catch {} $("endBest").textContent = best ? `🎉 New personal best! (was ${best}%)` : ""; }
+  else $("endBest").textContent = `Your best: ${best}%`;
+  $("endIcon").textContent = pct >= 80 ? "🏆" : pct >= 50 ? "👍" : "📘";
+  $("endTitle").textContent = pct >= 80 ? "Excellent!" : pct >= 50 ? "Good effort!" : "Keep practising!";
+  Sound.play(pct >= 80 ? "win" : pct >= 50 ? "safe" : "walk");
+  $("missedTitle").classList.toggle("hidden", !missed.length);
+  $("missed").innerHTML = missed.map(m => {
+    if (m.missing) return `<li>${m.question}<small>You missed: ${escapeHTML(m.missing.map(placeName).join(", "))}</small></li>`;
+    const p = info.places[m.answer] || {};
+    return `<li>${m.question}<small>Answer: <b>${escapeHTML(placeName(m.answer))}</b> (capital: ${escapeHTML(p.capital)})${m.chosen ? ` · you tapped ${escapeHTML(placeName(m.chosen))}` : " · time ran out"}</small></li>`;
+  }).join("");
+}
+
+$("againBtn").onclick = () => { Sound.play("start"); startGame(); };
+$("changeBtn").onclick = () => { show("setup"); paintModes(); };
+paintMaps();
+paintModes();
+</script>
+</body>
+</html>
