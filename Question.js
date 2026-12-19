@@ -17,6 +17,11 @@ const QuestionSchema = new mongoose.Schema({
     explanation: {
         type: String,
         default: ""
+    },
+    // "Easy", "Medium" or "Hard" from the upload file; empty when the file had no Difficulty column.
+    difficulty: {
+        type: String,
+        default: ""
     }
 });
 

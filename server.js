@@ -33,12 +33,14 @@ const Pin = require("./Pin");
 const { loadExamPass, decideAttemptStart } = require("./exam-pass");
 const { createStudentIdentity } = require("./student-identity");
 const { clientIp } = require("./client-ip");
-const { validateQuestionRows } = require("./question-import");
+const { validateQuestionRows, splitNewAndExisting } = require("./question-import");
 const Formula = require("./Formula");
 const Assignment = require("./Assignment");
 const Submission = require("./Submission");
 const ExamConfig = require("./ExamConfig");
 const IntegrityEvent = require("./IntegrityEvent");
+const GameSession = require("./GameSession");
+const { registerMillionaireRoutes } = require("./millionaire-routes");
 const cloudinary = require("./cloudinary");
 
 const app = express();
@@ -169,6 +171,7 @@ registerSiteImageRoutes(app, { adminAuth, cloudinary, publicDir: path.join(__dir
 const studentAuth = createStudentAuth({ Student });
 registerStudentAuthRoutes(app, studentAuth);
 const studentIdentity = createStudentIdentity({ Student, studentAuth, normalizeStudentKey });
+registerMillionaireRoutes(app, { Question, GameSession, studentIdentity, databaseReady });
 
 app.get("/.well-known/assetlinks.json", (req, res) => {
     const packageName = process.env.ANDROID_PACKAGE_NAME?.trim();
@@ -1775,8 +1778,16 @@ app.post("/bulk-upload", adminAuth.requireAdmin, excelUpload.single("file"), asy
             });
         }
 
-        await Question.insertMany(questions, { ordered: true });
-        res.json({ success: true, count: questions.length });
+        // Questions already in the bank are not added again; only their difficulty and explanation are updated.
+        const subjects = [...new Set(questions.map(question => question.subject))];
+        const existing = await Question.find(
+            { subject: { $in: subjects } },
+            { subject: 1, question: 1, optionA: 1, optionB: 1, optionC: 1, optionD: 1 }
+        ).lean();
+        const { fresh, updates, unchanged } = splitNewAndExisting(questions, existing);
+        if (fresh.length) await Question.insertMany(fresh, { ordered: true });
+        if (updates.length) await Question.bulkWrite(updates, { ordered: false });
+        res.json({ success: true, count: fresh.length, updated: updates.length, unchanged });
     } catch (error) {
         console.log(error);
         res.status(500).json({

@@ -2194,9 +2194,12 @@ async function bulkUpload() {
 
         if (data.success) {
 
+            const extras = [];
+            if (data.updated) extras.push(`${data.updated} already in the bank had their difficulty or explanation updated`);
+            if (data.unchanged) extras.push(`${data.unchanged} already in the bank were left as they are`);
             alert(
-                data.count +
-                " questions uploaded successfully"
+                `${data.count} new questions uploaded` +
+                (extras.length ? `.\n${extras.join(".\n")}.` : " successfully")
             );
 
             loadQuestions();

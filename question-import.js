@@ -22,7 +22,9 @@ const COLUMN_ALIASES = {
     correctoption: "answer",
     image: "image",
     imageurl: "image",
-    explanation: "explanation"
+    explanation: "explanation",
+    difficulty: "difficulty",
+    level: "difficulty"
 };
 
 // The subject list in this app is fixed, so common alternative names are mapped onto it.
@@ -62,6 +64,15 @@ function canonicalSubject(subject) {
 }
 const MAX_ROWS = 2000;
 const MAX_REPORTED_ERRORS = 20;
+
+// Difficulty is optional; anything other than easy, medium or hard (or E, M, H) is left blank.
+function normalizeDifficulty(value) {
+    const text = cellText(value).toLowerCase();
+    if (text === "easy" || text === "e") return "Easy";
+    if (text === "medium" || text === "m") return "Medium";
+    if (text === "hard" || text === "h" || text === "difficult") return "Hard";
+    return "";
+}
 
 function cellText(value) {
     if (value === null || value === undefined) return "";
@@ -118,7 +129,8 @@ function validateQuestionRows(rows) {
             optionD: values.optionD,
             answer,
             image,
-            explanation: cleanExplanation(row.explanation)
+            explanation: cleanExplanation(row.explanation),
+            difficulty: normalizeDifficulty(row.difficulty)
         });
     });
 
@@ -129,4 +141,45 @@ function validateQuestionRows(rows) {
     return { questions: errors.length ? [] : questions, errors };
 }
 
-module.exports = { validateQuestionRows, canonicalSubject, REQUIRED_COLUMNS, MAX_ROWS };
+// The same question (same subject, wording and options) is never stored twice. When a file is
+// uploaded again, questions already in the bank only get their difficulty and explanation filled in.
+function questionKey(question) {
+    const clean = value => String(value == null ? "" : value).trim().toLowerCase().replace(/\s+/g, " ");
+    const options = [question.optionA, question.optionB, question.optionC, question.optionD].map(clean).sort();
+    return [clean(question.subject), clean(question.question), ...options].join("\u0000");
+}
+
+/**
+ * questions: validated rows from the file. existing: questions already saved ({ _id, subject, question, options }).
+ * Returns { fresh, updates, unchanged }: fresh rows to insert, bulkWrite updates, and a count of rows with nothing new.
+ */
+function splitNewAndExisting(questions, existing) {
+    const existingIds = new Map();
+    for (const question of existing || []) existingIds.set(questionKey(question), question._id);
+    const fresh = [];
+    const updates = [];
+    const seen = new Set();
+    let unchanged = 0;
+    for (const question of questions) {
+        const key = questionKey(question);
+        const existingId = existingIds.get(key);
+        if (existingId) {
+            const changes = {};
+            if (question.difficulty) changes.difficulty = question.difficulty;
+            if (question.explanation) changes.explanation = question.explanation;
+            if (Object.keys(changes).length) {
+                updates.push({ updateOne: { filter: { _id: existingId }, update: { $set: changes } } });
+            } else {
+                unchanged++;
+            }
+        } else if (seen.has(key)) {
+            unchanged++;
+        } else {
+            seen.add(key);
+            fresh.push(question);
+        }
+    }
+    return { fresh, updates, unchanged };
+}
+
+module.exports = { validateQuestionRows, canonicalSubject, normalizeDifficulty, splitNewAndExisting, REQUIRED_COLUMNS, MAX_ROWS };
