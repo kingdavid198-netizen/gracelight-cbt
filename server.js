@@ -41,6 +41,7 @@ const ExamConfig = require("./ExamConfig");
 const IntegrityEvent = require("./IntegrityEvent");
 const GameSession = require("./GameSession");
 const { registerMillionaireRoutes } = require("./millionaire-routes");
+const { registerBeatTheClockRoutes } = require("./beat-the-clock-routes");
 const cloudinary = require("./cloudinary");
 
 const app = express();
@@ -172,6 +173,7 @@ const studentAuth = createStudentAuth({ Student });
 registerStudentAuthRoutes(app, studentAuth);
 const studentIdentity = createStudentIdentity({ Student, studentAuth, normalizeStudentKey });
 registerMillionaireRoutes(app, { Question, GameSession, studentIdentity, databaseReady });
+registerBeatTheClockRoutes(app, { Question, GameSession, studentIdentity, databaseReady });
 
 app.get("/.well-known/assetlinks.json", (req, res) => {
     const packageName = process.env.ANDROID_PACKAGE_NAME?.trim();

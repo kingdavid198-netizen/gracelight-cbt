@@ -91,7 +91,7 @@ function registerMillionaireRoutes(app, { Question, GameSession, studentIdentity
             return null;
         }
         const session = await GameSession.findById(req.params.id);
-        if (!session) {
+        if (!session || (session.game && session.game !== "millionaire")) {
             res.status(404).json({ success: false, message: "Game not found." });
             return null;
         }

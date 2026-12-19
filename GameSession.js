@@ -16,14 +16,18 @@ const GameSessionSchema = new mongoose.Schema({
     signedIn: { type: Boolean, default: false },
     subject: { type: String, required: true },
     questions: [{ type: mongoose.Schema.Types.ObjectId, ref: "Question" }],
-    step: { type: Number, default: 1 },               // the question being played now (1-15)
-    status: { type: String, default: "playing" },     // playing, won, lost, walked
+    step: { type: Number, default: 1 },               // the question being played now (counts from 1)
+    status: { type: String, default: "playing" },     // playing, won, lost, walked (Millionaire); playing, finished (Beat the Clock)
     winnings: { type: Number, default: 0 },
     lifelinesUsed: { type: [String], default: [] },
     hiddenOptions: { type: [String], default: [] },   // from 50:50, for the current question
     questionStartedAt: { type: Date, default: Date.now },
     allowedSeconds: { type: Number, default: 30 },
     answers: { type: [GameAnswerSchema], default: [] },
+    // Beat the Clock
+    score: { type: Number, default: 0 },
+    streak: { type: Number, default: 0 },
+    bestStreak: { type: Number, default: 0 },
     finishedAt: Date,
     createdAt: { type: Date, default: Date.now }
 });
