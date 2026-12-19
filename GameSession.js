@@ -28,11 +28,17 @@ const GameSessionSchema = new mongoose.Schema({
     score: { type: Number, default: 0 },
     streak: { type: Number, default: 0 },
     bestStreak: { type: Number, default: 0 },
+    // Challenge a Friend
+    challengeCode: { type: String, default: "" },
+    isCreator: { type: Boolean, default: false },
+    totalMs: { type: Number, default: 0 },          // time taken over all answers, to break ties
+    waitingForNext: { type: Boolean, default: false },
     finishedAt: Date,
     createdAt: { type: Date, default: Date.now }
 });
 
 GameSessionSchema.index({ game: 1, status: 1, finishedAt: -1 });
+GameSessionSchema.index({ challengeCode: 1, status: 1 });
 // Old games are removed automatically after 60 days.
 GameSessionSchema.index({ createdAt: 1 }, { expireAfterSeconds: 60 * 24 * 60 * 60 });
 

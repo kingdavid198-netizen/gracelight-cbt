@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Challenge a Friend – GraceLight Games</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/marked/15.0.7/marked.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.4.17/purify.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/contrib/mhchem.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/contrib/auto-render.min.js"></script>
+<script src="render.js"></script>
+<script src="game-sound.js"></script>
+<style>
+*{box-sizing:border-box}
+:root{--violet:#8b5cf6;--violet2:#c4b5fd;--green:#16a34a;--red:#dc2626;--ink:#0f172a;--muted:#64748b;--line:#dbe4f0}
+body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;color:#fff;min-height:100vh;
+  background:radial-gradient(circle at 50% -10%,#3b2a7a 0%,#1a1446 50%,#0b0a24 100%)}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:900px;margin:0 auto;padding:16px 14px 40px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700}
+.brand .logo{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:linear-gradient(135deg,#c4b5fd,#7c3aed)}
+.brand small{display:block;font-weight:500;color:#c8c0ea;font-size:12px}
+.home{white-space:nowrap;background:transparent;color:#ddd6fe;text-decoration:none;font-size:14px;border:1px solid #5b4aa8;padding:8px 12px;border-radius:999px}
+.card{background:#fff;color:var(--ink);border-radius:18px;padding:20px;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+.panel{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:18px}
+h1{font-size:26px;margin:0 0 6px}
+h2{font-size:20px;margin:0 0 10px}
+.sub{color:#475569;margin:0 0 6px;font-size:14.5px}
+label{display:block;font-weight:600;margin:12px 0 6px;font-size:14px;color:#334155}
+input,select{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:16px;background:#f8fafc}
+#joinCode,#checkCode{text-transform:uppercase;letter-spacing:4px;font-weight:800;font-size:20px;text-align:center}
+.btn-v{width:100%;margin-top:16px;padding:14px;border:0;border-radius:999px;font-weight:800;font-size:17px;color:#fff;
+  background:linear-gradient(135deg,#a78bfa,#7c3aed);box-shadow:0 8px 20px rgba(124,58,237,.35)}
+.btn-v:disabled{opacity:.6;cursor:wait}
+.btn-line{padding:11px 16px;border-radius:999px;border:1px solid #6d5bc2;background:transparent;color:#ede9fe;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.error{color:#b91c1c;font-size:14px;margin-top:10px;min-height:18px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.info{margin-top:12px;padding:12px 14px;border-radius:12px;background:#f5f3ff;color:#4c1d95;font-size:14.5px;line-height:1.5}
+.info:empty{display:none}
+.check{margin-top:18px}
+.check form{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.check input{flex:1;min-width:160px}
+.check .btn-line{height:50px}
+.howto{color:#d4ccf5;font-size:14px;line-height:1.7;margin:8px 0 0;padding-left:18px}
+
+/* game */
+.hud{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.pill{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);padding:7px 12px;border-radius:999px;font-size:13.5px;color:#e4defb}
+.pill b{color:#fff}
+.target{background:linear-gradient(135deg,#fde68a,#f59e0b);color:#3b2300;border:0;font-weight:700}
+.timer{margin-left:auto;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:19px;
+  background:conic-gradient(var(--violet2) var(--pct,100%),rgba(255,255,255,.12) 0);position:relative}
+.timer::before{content:"";position:absolute;inset:5px;border-radius:50%;background:#1a1446}
+.timer span{position:relative}
+.timer.low{background:conic-gradient(var(--red) var(--pct,100%),rgba(255,255,255,.12) 0)}
+.question{background:linear-gradient(180deg,#2e236b,#211a52);border:2px solid #6d5bc2;border-radius:20px;padding:18px 20px;font-size:19px;line-height:1.5;min-height:90px}
+.question img{max-width:100%;max-height:240px;display:block;margin:12px auto 0;border-radius:10px;background:#fff}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;padding:14px 16px;border-radius:16px;border:2px solid #6d5bc2;
+  background:linear-gradient(180deg,#2a2063,#1f184c);color:#fff;font-size:16px;min-height:58px}
+.opt:hover:not(:disabled){border-color:var(--violet2)}
+.opt .letter{color:var(--violet2);font-weight:800}
+.opt:disabled{cursor:default}
+.opt.locked{background:linear-gradient(180deg,#a78bfa,#7c3aed)}
+.opt.correct{background:linear-gradient(180deg,#22c55e,#15803d);border-color:#bbf7d0}
+.opt.wrong{background:linear-gradient(180deg,#ef4444,#b91c1c);border-color:#fecaca}
+.opt.correct .letter,.opt.wrong .letter,.opt.locked .letter{color:#fff}
+.feedback{margin-top:16px;border-radius:16px;padding:16px 18px;background:#fff;color:var(--ink);display:none}
+.feedback.show{display:block}
+.feedback h3{margin:0 0 8px;font-size:18px}
+.feedback.good h3{color:var(--green)}
+.feedback.bad h3{color:var(--red)}
+.feedback .exp{color:#334155;line-height:1.55}
+
+/* end */
+.score-head{text-align:center}
+.big{font-size:52px;font-weight:900;color:var(--violet2);margin:4px 0}
+.vs{display:flex;align-items:center;justify-content:center;gap:18px;margin:10px 0}
+.vs .side{text-align:center;min-width:110px}
+.vs .side .n{font-size:46px;font-weight:900}
+.vs .side .who{color:#d4ccf5;font-size:14px}
+.vs .mid{font-size:20px;font-weight:900;color:#a5a0c7}
+.verdict{font-size:20px;font-weight:800;margin-top:4px}
+.codebox{margin:14px auto 6px;display:inline-block;padding:12px 22px;border-radius:16px;background:#fff;color:#4c1d95;font-size:38px;font-weight:900;letter-spacing:8px}
+.share{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.wa{background:#25d366;border-color:#25d366;color:#05371b}
+.players{list-style:none;margin:0;padding:0}
+.players li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+.players li.me{color:#fde68a;font-weight:700}
+.players li small{color:#a5a0c7}
+.review{display:grid;gap:12px;margin-top:12px}
+.rev{background:#fff;color:var(--ink);border-radius:16px;padding:14px 16px;border-left:6px solid var(--green)}
+.rev.miss{border-left-color:var(--red)}
+.rev .meta{font-size:12.5px;color:var(--muted);margin-bottom:4px}
+.rev .q{font-weight:600;margin-bottom:8px}
+.rev .ans{font-size:14.5px;margin:3px 0}
+.rev .ans.ok{color:var(--green)}
+.rev .ans.no{color:var(--red)}
+.rev .ans.them{color:#6d28d9}
+.rev .exp{font-size:14px;color:#334155;margin-top:6px;background:#f1f5f9;border-radius:10px;padding:8px 10px}
+.end-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.end-actions .btn-v{width:auto;flex:1;margin:0}
+.hidden{display:none !important}
+
+@media (max-width:720px){ .two{grid-template-columns:1fr} }
+@media (max-width:560px){
+  h1{font-size:22px}
+  .home .word,.brand small{display:none}
+  .brand{font-size:15px}
+  .options{grid-template-columns:1fr}
+  .question{font-size:17px;padding:16px}
+  .opt{font-size:15px;min-height:50px;padding:12px 14px}
+  .codebox{font-size:30px;letter-spacing:6px}
+  .vs .side .n{font-size:38px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><div class="logo">🤝</div><div>Challenge a Friend<small>Same 10 questions. Who scores higher?</small></div></div>
+    <div style="display:flex;gap:8px">
+      <button class="home" id="soundBtn" type="button" aria-label="Turn sound off">🔊 Sound on</button>
+      <a class="home" href="games.html">← <span class="word">Games</span></a>
+    </div>
+  </div>
+
+  <!-- Start -->
+  <section id="start">
+    <div class="two">
+      <div class="card" id="createCard">
+        <h1>🎯 Create a challenge</h1>
+        <p class="sub">Answer 10 questions, then send the code to your friends.</p>
+        <label for="createName">Your name</label>
+        <input id="createName" class="nameField" autocomplete="name" placeholder="Enter your name">
+        <label for="subject">Subject</label>
+        <select id="subject"><option value="">Loading subjects…</option></select>
+        <button class="btn-v" id="createBtn">▶ Start my challenge</button>
+        <div class="error" id="createError"></div>
+      </div>
+      <div class="card" id="joinCard">
+        <h1>⚔️ Accept a challenge</h1>
+        <p class="sub">Got a code from a friend? Play the same questions and try to beat them.</p>
+        <label for="joinName">Your name</label>
+        <input id="joinName" class="nameField" autocomplete="name" placeholder="Enter your name">
+        <label for="joinCode">Challenge code</label>
+        <input id="joinCode" maxlength="7" autocomplete="off" placeholder="K7P3QX">
+        <div class="info" id="joinInfo"></div>
+        <button class="btn-v" id="joinBtn">⚔️ Accept challenge</button>
+        <div class="error" id="joinError"></div>
+      </div>
+    </div>
+    <div class="panel check">
+      <h2>📋 See who has played a challenge</h2>
+      <form id="checkForm">
+        <input id="checkCode" maxlength="7" autocomplete="off" placeholder="Code">
+        <button class="btn-line" type="submit">See results</button>
+      </form>
+      <div class="error" id="checkError" style="color:#fecaca"></div>
+      <ul class="players" id="checkList"></ul>
+      <ul class="howto">
+        <li>Each question has <b>20 seconds</b>. The timer stops while you read the explanation.</li>
+        <li>1 point for each correct answer. If scores are tied, the faster player wins.</li>
+        <li>A code works for 7 days, and each person can play a challenge once.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Game -->
+  <section id="game" class="hidden">
+    <div class="hud">
+      <span class="pill" id="hudSubject"></span>
+      <span class="pill" id="hudNum"></span>
+      <span class="pill" id="hudScore"></span>
+      <span class="pill target hidden" id="hudTarget"></span>
+      <div class="timer" id="timer"><span id="timerText">20</span></div>
+    </div>
+    <div class="question"><div id="qText"></div><img id="qImage" class="hidden" alt="Question diagram"></div>
+    <div class="options">
+      <button class="opt" data-opt="A"><span class="letter">A</span><span class="text"></span></button>
+      <button class="opt" data-opt="B"><span class="letter">B</span><span class="text"></span></button>
+      <button class="opt" data-opt="C"><span class="letter">C</span><span class="text"></span></button>
+      <button class="opt" data-opt="D"><span class="letter">D</span><span class="text"></span></button>
+    </div>
+    <div class="feedback" id="feedback">
+      <h3 id="fbTitle"></h3>
+      <div class="exp" id="fbText"></div>
+      <button class="btn-v" id="nextBtn">Next question →</button>
+    </div>
+    <div class="error" id="gameError" style="color:#fecaca"></div>
+  </section>
+
+  <!-- End -->
+  <section id="end" class="hidden">
+    <div class="panel score-head" id="endHead"></div>
+    <div class="panel" style="margin-top:16px">
+      <h2>🏆 Everyone who played this challenge</h2>
+      <ul class="players" id="endPlayers"></ul>
+    </div>
+    <h2 style="margin-top:22px">Review the questions</h2>
+    <div class="review" id="review"></div>
+    <div class="end-actions">
+      <button class="btn-v" id="againBtn">🎯 New challenge</button>
+      <a class="btn-line" href="games.html">All games</a>
+    </div>
+  </section>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let state = null, current = null, busy = false, timerId = null, deadline = 0, target = null, finalData = null;
+
+function render(text, el, inline){
+  if (window.renderRichContent) renderRichContent(text || "", el, inline ? { inline:true } : {});
+  else el.textContent = text || "";
+}
+function escapeHTML(v){ return String(v ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+function show(id){ ["start","game","end"].forEach(s => $(s).classList.toggle("hidden", s !== id)); window.scrollTo(0,0); }
+const cleanCode = v => String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+
+async function api(url, body){
+  const res = await fetch(url, body === undefined ? { cache:"no-store", credentials:"same-origin" } : {
+    method:"POST", headers:{ "Content-Type":"application/json" }, credentials:"same-origin", body:JSON.stringify(body)
+  });
+  const data = await res.json().catch(() => ({ success:false, message:"Something went wrong. Please try again." }));
+  if (!res.ok || !data.success) throw new Error(data.message || "Something went wrong. Please try again.");
+  return data;
+}
+
+async function loadStart(){
+  try {
+    const data = await api("/game/challenge/subjects");
+    const sel = $("subject");
+    sel.innerHTML = data.subjects.length
+      ? '<option value="">Choose a subject</option>' + data.subjects.map(s => `<option value="${escapeHTML(s.subject)}">${escapeHTML(s.subject)}</option>`).join("")
+      : '<option value="">No subject has enough questions yet</option>';
+  } catch (e) { $("createError").textContent = e.message; }
+  let name = localStorage.getItem("candidateName") || "", locked = false;
+  try {
+    const res = await fetch("/student/session", { cache:"no-store", credentials:"same-origin" });
+    const s = res.ok ? await res.json() : null;
+    if (s && s.success && s.student){ name = s.student.fullName; locked = true; }
+  } catch {}
+  document.querySelectorAll(".nameField").forEach(f => { f.value = name; f.readOnly = locked; });
+
+  const linkCode = cleanCode(new URLSearchParams(location.search).get("code"));
+  if (linkCode){
+    $("joinCode").value = linkCode;
+    lookUpCode(linkCode);
+    $("joinCard").scrollIntoView({ behavior:"smooth", block:"start" });
+  }
+}
+
+let lookupTimer = null;
+$("joinCode").addEventListener("input", () => {
+  const code = cleanCode($("joinCode").value);
+  $("joinCode").value = code;
+  clearTimeout(lookupTimer);
+  $("joinInfo").textContent = "";
+  if (code.length === 6) lookupTimer = setTimeout(() => lookUpCode(code), 250);
+});
+
+async function lookUpCode(code){
+  try {
+    const d = await api(`/game/challenge/code/${code}`);
+    let text = `<b>${escapeHTML(d.creatorName)}</b> challenges you in <b>${escapeHTML(d.subject)}</b>`;
+    if (d.expired) text += ". This challenge has expired.";
+    else if (!d.ready) text += `, but hasn't finished yet. Try again soon.`;
+    else text += `. Score to beat: <b>${d.creatorScore}/10</b>.` + (d.players.length > 1 ? ` ${d.players.length - 1} friend(s) have played.` : "");
+    $("joinInfo").innerHTML = text;
+  } catch (e) { $("joinInfo").textContent = e.message; }
+}
+
+function saveName(name){ if (!$("createName").readOnly) localStorage.setItem("candidateName", name); }
+
+$("createBtn").onclick = async () => {
+  const playerName = $("createName").value.trim(), subject = $("subject").value;
+  $("createError").textContent = "";
+  if (!playerName) return $("createError").textContent = "Enter your name.";
+  if (!subject) return $("createError").textContent = "Choose a subject.";
+  $("createBtn").disabled = true;
+  try {
+    const data = await api("/game/challenge/create", { playerName, subject });
+    saveName(playerName); target = null;
+    Sound.play("start");
+    begin(data.state, data.question);
+  } catch (e) { $("createError").textContent = e.message; }
+  finally { $("createBtn").disabled = false; }
+};
+
+$("joinBtn").onclick = async () => {
+  const playerName = $("joinName").value.trim(), code = cleanCode($("joinCode").value);
+  $("joinError").textContent = "";
+  if (!playerName) return $("joinError").textContent = "Enter your name.";
+  if (code.length !== 6) return $("joinError").textContent = "Enter the 6-letter code your friend sent you.";
+  $("joinBtn").disabled = true;
+  try {
+    const info = await api(`/game/challenge/code/${code}`);
+    const data = await api("/game/challenge/join", { playerName, code });
+    saveName(playerName);
+    target = { name: info.creatorName, score: info.creatorScore };
+    Sound.play("start");
+    begin(data.state, data.question);
+  } catch (e) { $("joinError").textContent = e.message; }
+  finally { $("joinBtn").disabled = false; }
+};
+
+$("checkForm").onsubmit = async event => {
+  event.preventDefault();
+  const code = cleanCode($("checkCode").value);
+  $("checkError").textContent = ""; $("checkList").innerHTML = "";
+  if (code.length !== 6) return $("checkError").textContent = "Enter a 6-letter code.";
+  try {
+    const d = await api(`/game/challenge/code/${code}`);
+    $("checkList").innerHTML = `<li><span>${escapeHTML(d.subject)} challenge by <b>${escapeHTML(d.creatorName)}</b></span><small>${d.expired ? "expired" : "open"}</small></li>` +
+      (d.players.length ? playerRows(d.players) : '<li><small>Nobody has finished it yet.</small></li>');
+  } catch (e) { $("checkError").textContent = e.message; }
+};
+
+function playerRows(players, myName){
+  return players.map((p, i) => `<li class="${p.playerName === myName ? "me" : ""}">
+    <span>${["🥇","🥈","🥉"][i] || (i + 1) + "."} ${escapeHTML(p.playerName)}${p.isCreator ? " <small>(set the challenge)</small>" : ""}</span>
+    <span><b>${p.score}/10</b> <small>${p.seconds}s</small></span></li>`).join("");
+}
+
+function begin(s, q){
+  state = s;
+  sessionStorage.setItem("challengeGame", s.sessionId);
+  show("game");
+  $("hudSubject").innerHTML = `<b>${escapeHTML(s.subject)}</b>`;
+  $("hudTarget").classList.toggle("hidden", !target);
+  if (target) $("hudTarget").textContent = `Beat ${target.name}: ${target.score}/10`;
+  showQuestion(q);
+}
+
+function showQuestion(q){
+  current = q; busy = false;
+  $("feedback").classList.remove("show");
+  $("gameError").textContent = "";
+  $("hudNum").innerHTML = `Question <b>${q.number}</b> of ${q.total}`;
+  $("hudScore").innerHTML = `Score <b>${state.score}</b>`;
+  render(q.question, $("qText"));
+  if (q.image){ $("qImage").src = q.image; $("qImage").classList.remove("hidden"); } else $("qImage").classList.add("hidden");
+  document.querySelectorAll(".opt").forEach(btn => {
+    btn.className = "opt"; btn.disabled = false;
+    render(q.options[btn.dataset.opt], btn.querySelector(".text"), true);
+  });
+  if (q.number > 1) Sound.play("question");
+  startTimer(q.secondsLeft);
+}
+
+function startTimer(left){
+  clearInterval(timerId);
+  deadline = Date.now() + left * 1000;
+  let last = null;
+  const tick = () => {
+    const secs = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+    $("timerText").textContent = secs;
+    $("timer").style.setProperty("--pct", Math.round(secs / 20 * 100) + "%");
+    $("timer").classList.toggle("low", secs <= 5);
+    if (secs <= 5 && secs > 0 && secs !== last && !busy) Sound.play("tick");
+    last = secs;
+    if (secs <= 0){ clearInterval(timerId); if (!busy) answer(""); }
+  };
+  tick(); timerId = setInterval(tick, 250);
+}
+
+document.querySelectorAll(".opt").forEach(btn => btn.onclick = () => { if (!busy) answer(btn.dataset.opt); });
+
+async function answer(option){
+  busy = true; clearInterval(timerId);
+  document.querySelectorAll(".opt").forEach(b => b.disabled = true);
+  const picked = option && document.querySelector(`.opt[data-opt="${option}"]`);
+  if (picked){ picked.classList.add("locked"); Sound.play("lock"); }
+  try {
+    const [data] = await Promise.all([
+      api(`/game/challenge/${state.sessionId}/answer`, { option, number: current.number }),
+      new Promise(r => setTimeout(r, picked ? 700 : 200))
+    ]);
+    if (picked) picked.classList.remove("locked");
+    state = data.state;
+    const right = document.querySelector(`.opt[data-opt="${data.answer}"]`);
+    if (right) right.classList.add("correct");
+    if (!data.correct && picked) picked.classList.add("wrong");
+    Sound.play(data.correct ? "correct" : data.timedOut ? "timeUp" : "wrong");
+    $("hudScore").innerHTML = `Score <b>${state.score}</b>`;
+    const fb = $("feedback");
+    fb.className = "feedback show " + (data.correct ? "good" : "bad");
+    $("fbTitle").textContent = data.correct ? "✅ Correct!" : data.timedOut ? `⏰ Time up! The answer is ${data.answer}.` : `❌ Wrong. The answer is ${data.answer}.`;
+    render(data.explanation || "No explanation was given for this question.", $("fbText"));
+    finalData = data.results ? data : null;
+    $("nextBtn").textContent = data.results ? "See the results →" : "Next question →";
+    fb.scrollIntoView({ behavior:"smooth", block:"nearest" });
+  } catch (e) {
+    if (picked) picked.classList.remove("locked");
+    $("gameError").textContent = e.message;
+    resume();
+  }
+}
+
+$("nextBtn").onclick = async () => {
+  if (finalData) return showEnd(finalData.state, finalData.results);
+  $("nextBtn").disabled = true;
+  try {
+    const data = await api(`/game/challenge/${state.sessionId}/next`, {});
+    state = data.state;
+    showQuestion(data.question);
+  } catch (e) { $("gameError").textContent = e.message; }
+  finally { $("nextBtn").disabled = false; }
+};
+
+async function resume(){
+  try {
+    const data = await api(`/game/challenge/${state.sessionId}/next`, {});
+    state = data.state; showQuestion(data.question);
+  } catch {
+    try { const r = await api(`/game/challenge/${state.sessionId}/results`); showEnd(r.state, r.results); } catch { busy = false; }
+  }
+}
+
+function shareLink(code){ return `${location.origin}/challenge.html?code=${code}`; }
+
+function showEnd(s, r){
+  clearInterval(timerId);
+  sessionStorage.removeItem("challengeGame");
+  show("end");
+  const head = $("endHead");
+  if (s.isCreator){
+    const message = `I scored ${s.score}/10 in ${r.subject} on GraceLight Games. Can you beat me? Use code ${r.code} or open: ${shareLink(r.code)}`;
+    head.innerHTML = `<div style="font-size:38px">🎯</div><h1>You scored</h1><div class="big">${s.score}/10</div>
+      <p style="color:#d4ccf5;margin:6px 0 0">Send this code to your friends. They have 7 days to beat you.</p>
+      <div class="codebox">${escapeHTML(r.code)}</div>
+      <div class="share">
+        <a class="btn-line wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(message)}">Share on WhatsApp</a>
+        <button class="btn-line" id="copyBtn">Copy link</button>
+      </div>`;
+    $("copyBtn").onclick = async () => {
+      try { await navigator.clipboard.writeText(message); $("copyBtn").textContent = "Copied ✓"; }
+      catch { prompt("Copy this message:", message); }
+    };
+    Sound.play(s.score >= 8 ? "win" : "safe");
+  } else {
+    const mine = s.score, theirs = r.creatorScore;
+    const me = r.players.find(p => p.playerName === s.playerName);
+    const them = r.players.find(p => p.isCreator);
+    let verdict, icon;
+    if (mine > theirs || (mine === theirs && me && them && me.seconds < them.seconds)){ verdict = mine === theirs ? "🏆 You win on speed!" : "🏆 You win!"; icon = "win"; }
+    else if (mine === theirs && me && them && me.seconds === them.seconds){ verdict = "🤝 It's a draw!"; icon = "safe"; }
+    else { verdict = `${escapeHTML(r.creatorName)} wins this time. Check the review and try another!`; icon = "walk"; }
+    head.innerHTML = `<div class="vs">
+        <div class="side"><div class="n" style="color:#fde68a">${mine}</div><div class="who">You</div></div>
+        <div class="mid">VS</div>
+        <div class="side"><div class="n">${theirs}</div><div class="who">${escapeHTML(r.creatorName)}</div></div>
+      </div><div class="verdict">${verdict}</div>
+      <p style="color:#d4ccf5;margin:8px 0 0">${r.subject} · code ${escapeHTML(r.code)}</p>`;
+    Sound.play(icon);
+  }
+  $("endPlayers").innerHTML = playerRows(r.players, s.playerName);
+
+  const box = $("review"); box.innerHTML = "";
+  r.review.forEach(item => {
+    const div = document.createElement("div");
+    div.className = "rev" + (item.correct ? "" : " miss");
+    const status = item.correct ? "You got it right" : item.chosen ? "You got it wrong" : "Time ran out";
+    const them = !s.isCreator && item.creatorChosen !== null
+      ? `<div class="ans them">${escapeHTML(r.creatorName)} chose: ${item.creatorChosen || "no answer"} ${item.creatorCorrect ? "✓" : "✗"}</div>` : "";
+    div.innerHTML = `<div class="meta">Question ${item.number} · ${status}</div><div class="q"></div>
+      ${item.chosen && !item.correct ? `<div class="ans no">Your answer: ${escapeHTML(item.chosen)}. <span data-c></span></div>` : ""}
+      <div class="ans ok">Correct answer: ${escapeHTML(item.answer)}. <span data-a></span></div>${them}
+      ${item.explanation ? '<div class="exp"></div>' : ""}`;
+    render(item.question, div.querySelector(".q"));
+    if (item.chosen && !item.correct) render(item.options[item.chosen], div.querySelector("[data-c]"), true);
+    render(item.options[item.answer], div.querySelector("[data-a]"), true);
+    if (item.explanation) render(item.explanation, div.querySelector(".exp"));
+    box.appendChild(div);
+  });
+}
+
+$("againBtn").onclick = () => { history.replaceState(null, "", "challenge.html"); show("start"); };
+
+window.addEventListener("load", async () => {
+  await loadStart();
+  const saved = sessionStorage.getItem("challengeGame");
+  if (!saved) return;
+  try {
+    const data = await api(`/game/challenge/${saved}/next`, {});
+    if (data.state.status === "playing"){
+      target = null;
+      if (!data.state.isCreator){
+        try { const info = await api(`/game/challenge/code/${data.state.code}`); target = { name: info.creatorName, score: info.creatorScore }; } catch {}
+      }
+      begin(data.state, data.question);
+      return;
+    }
+  } catch {}
+  try { const r = await api(`/game/challenge/${saved}/results`); showEnd(r.state, r.results); }
+  catch { sessionStorage.removeItem("challengeGame"); }
+});
+</script>
+</body>
+</html>
