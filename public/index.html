@@ -243,6 +243,29 @@ border:2px solid #054b88;
 .btn{
 box-shadow:0 6px 16px rgba(5,75,136,0.18);
 }
+/* Two buttons per row, so the page stays short as more features are added. */
+.home-actions{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:12px;
+margin-bottom:18px;
+}
+.home-actions .btn{
+margin:0;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+gap:4px;
+min-height:92px;
+padding:12px 8px;
+font-size:17px;
+line-height:1.2;
+}
+.home-actions .icon{
+font-size:28px;
+line-height:1;
+}
 .btn:hover{
 box-shadow:0 10px 22px rgba(5,75,136,0.28);
 }
@@ -265,24 +288,26 @@ color:#054b88;
 
 <div class="portal-label">Computer Based Test Portal</div>
 
+<div class="home-actions">
 <button class="btn exam" onclick="location.href='login.html'">
-🚀 Start Exam
+<span class="icon">🚀</span><span>Start Exam</span>
 </button>
 
 <button class="btn practice"
 onclick="location.href='notes-assignments.html'">
-📚 Notes & Assignments
+<span class="icon">📚</span><span>Notes &amp; Assignments</span>
 </button>
 
 <button class="btn game"
-onclick="location.href='millionaire.html'">
-🏆 Millionaire Game
+onclick="location.href='games.html'">
+<span class="icon">🎮</span><span>Play Games</span>
 </button>
 
 <button class="btn result"
 onclick="location.href='student-result-login.html'">
-📊 Check Result
+<span class="icon">📊</span><span>Check Result</span>
 </button>
+</div>
 
 <div class="footer">
 © <span class="current-year">2026</span> GraceLight Learning Centre, Oda<br>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GraceLight Games</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;color:#fff;min-height:100vh;
+  background:radial-gradient(circle at 50% -10%,#1a4d94 0%,#06224a 55%,#031530 100%)}
+.wrap{max-width:900px;margin:0 auto;padding:18px 14px 40px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}
+.home{color:#cfe0ff;text-decoration:none;font-size:14px;border:1px solid #2f5a9c;padding:8px 12px;border-radius:999px;white-space:nowrap}
+h1{margin:0;font-size:26px}
+.lead{color:#cbd8ee;margin:4px 0 0;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.game{display:flex;flex-direction:column;gap:8px;border-radius:18px;padding:18px;text-decoration:none;color:inherit;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);transition:transform .15s,border-color .15s}
+a.game:hover{transform:translateY(-2px);border-color:#f5cf6b}
+.game .icon{font-size:34px;line-height:1}
+.game h2{margin:0;font-size:19px}
+.game p{margin:0;color:#c3d2ea;font-size:14px;line-height:1.5;flex:1}
+.game .go{align-self:flex-start;margin-top:6px;padding:9px 16px;border-radius:999px;font-weight:800;font-size:14px;
+  color:#06224a;background:linear-gradient(135deg,#f5cf6b,#dca437)}
+.game.soon{opacity:.55}
+.game.soon .go{background:rgba(255,255,255,.15);color:#dbe7fb}
+.featured{border-color:#dca437;background:linear-gradient(160deg,rgba(220,164,55,.18),rgba(255,255,255,.05))}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>🎮 Play Games</h1>
+      <p class="lead">Learn while you play, using questions from your subjects.</p>
+    </div>
+    <a class="home" href="/">← Home</a>
+  </div>
+
+  <div class="grid">
+    <a class="game featured" href="millionaire.html">
+      <div class="icon">🏆</div>
+      <h2>Who Wants to Be a Millionaire?</h2>
+      <p>Climb 15 questions, from easy to hard, to win ₦5,000,000 in game money. Use your lifelines wisely!</p>
+      <span class="go">▶ Play</span>
+    </a>
+    <div class="game soon" aria-disabled="true">
+      <div class="icon">⏱️</div>
+      <h2>Beat the Clock</h2>
+      <p>Answer as many questions as you can in 60 seconds. Build a streak to double your points.</p>
+      <span class="go">Coming soon</span>
+    </div>
+    <div class="game soon" aria-disabled="true">
+      <div class="icon">❤️</div>
+      <h2>Three Lives</h2>
+      <p>Questions get harder as you go. Three wrong answers and it's over. How far can you get?</p>
+      <span class="go">Coming soon</span>
+    </div>
+    <div class="game soon" aria-disabled="true">
+      <div class="icon">📅</div>
+      <h2>Daily Challenge</h2>
+      <p>Five new questions every day, the same for everyone. Keep your streak going!</p>
+      <span class="go">Coming soon</span>
+    </div>
+    <div class="game soon" aria-disabled="true">
+      <div class="icon">🤝</div>
+      <h2>Challenge a Friend</h2>
+      <p>Play 10 questions, then send a code so a classmate can try the same ones and beat your score.</p>
+      <span class="go">Coming soon</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>
