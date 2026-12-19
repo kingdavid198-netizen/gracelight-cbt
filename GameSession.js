@@ -33,12 +33,17 @@ const GameSessionSchema = new mongoose.Schema({
     isCreator: { type: Boolean, default: false },
     totalMs: { type: Number, default: 0 },          // time taken over all answers, to break ties
     waitingForNext: { type: Boolean, default: false },
+    // Three Lives
+    lives: { type: Number, default: 3 },
+    // Daily Challenge: the day in Nigeria, "YYYY-MM-DD"
+    dailyDate: { type: String, default: "" },
     finishedAt: Date,
     createdAt: { type: Date, default: Date.now }
 });
 
 GameSessionSchema.index({ game: 1, status: 1, finishedAt: -1 });
 GameSessionSchema.index({ challengeCode: 1, status: 1 });
+GameSessionSchema.index({ game: 1, dailyDate: 1, subject: 1, playerKey: 1 });
 // Old games are removed automatically after 60 days.
 GameSessionSchema.index({ createdAt: 1 }, { expireAfterSeconds: 60 * 24 * 60 * 60 });
 

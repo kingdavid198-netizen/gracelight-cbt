@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Three Lives – GraceLight Games</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/marked/15.0.7/marked.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.4.17/purify.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/contrib/mhchem.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/contrib/auto-render.min.js"></script>
+<script src="render.js"></script>
+<script src="game-sound.js"></script>
+<style>
+*{box-sizing:border-box}
+:root{--rose:#f43f5e;--rose2:#fda4af;--green:#16a34a;--red:#dc2626;--ink:#0f172a;--muted:#64748b;--line:#dbe4f0}
+body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;color:#fff;min-height:100vh;
+  background:radial-gradient(circle at 50% -10%,#6b1f3a 0%,#2a0f24 50%,#12071a 100%)}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:900px;margin:0 auto;padding:16px 14px 40px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700}
+.brand .logo{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:linear-gradient(135deg,#fda4af,#e11d48)}
+.brand small{display:block;font-weight:500;color:#f0c6d0;font-size:12px}
+.home{white-space:nowrap;background:transparent;color:#ffe4e6;text-decoration:none;font-size:14px;border:1px solid #8f3554;padding:8px 12px;border-radius:999px}
+.card{background:#fff;color:var(--ink);border-radius:18px;padding:20px;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+.panel{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:18px}
+h1{font-size:26px;margin:0 0 6px}
+h2{font-size:20px;margin:0 0 10px}
+label{display:block;font-weight:600;margin:12px 0 6px;font-size:14px;color:#334155}
+input,select{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:16px;background:#f8fafc}
+.btn-r{width:100%;margin-top:16px;padding:14px;border:0;border-radius:999px;font-weight:800;font-size:17px;color:#fff;
+  background:linear-gradient(135deg,#fb7185,#e11d48);box-shadow:0 8px 20px rgba(225,29,72,.35)}
+.btn-r:disabled{opacity:.6;cursor:wait}
+.btn-line{padding:11px 16px;border-radius:999px;border:1px solid #9f4865;background:transparent;color:#ffe4e6;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.error{color:#b91c1c;font-size:14px;margin-top:10px;min-height:18px}
+.setup-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}
+.rules{margin:0;padding-left:18px;color:#334155;line-height:1.7;font-size:14.5px}
+.leaders{list-style:none;margin:0;padding:0}
+.leaders li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:15px}
+.leaders li b{color:var(--rose2)}
+.leaders .empty{color:#d9b3bf}
+
+.hud{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.pill{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);padding:7px 12px;border-radius:999px;font-size:13.5px;color:#fde2e8}
+.pill b{color:#fff}
+.hearts{font-size:24px;letter-spacing:2px}
+.hearts span{display:inline-block;transition:transform .3s,opacity .3s}
+.hearts span.lost{filter:grayscale(1);opacity:.35}
+.hearts span.break{animation:breakHeart .7s ease}
+.hearts span.gain{animation:gainHeart .8s ease}
+@keyframes breakHeart{30%{transform:scale(1.4) rotate(-12deg)}60%{transform:scale(.8) rotate(10deg)}}
+@keyframes gainHeart{0%{transform:scale(.2)}60%{transform:scale(1.5)}100%{transform:scale(1)}}
+.timer{margin-left:auto;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:19px;
+  background:conic-gradient(var(--rose2) var(--pct,100%),rgba(255,255,255,.12) 0);position:relative}
+.timer::before{content:"";position:absolute;inset:5px;border-radius:50%;background:#2a0f24}
+.timer span{position:relative}
+.timer.low{background:conic-gradient(var(--red) var(--pct,100%),rgba(255,255,255,.12) 0)}
+.question{background:linear-gradient(180deg,#4a1a3a,#33122a);border:2px solid #9f4865;border-radius:20px;padding:18px 20px;font-size:19px;line-height:1.5;min-height:90px}
+.question img{max-width:100%;max-height:240px;display:block;margin:12px auto 0;border-radius:10px;background:#fff}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;padding:14px 16px;border-radius:16px;border:2px solid #9f4865;
+  background:linear-gradient(180deg,#3f1733,#2e1027);color:#fff;font-size:16px;min-height:58px}
+.opt:hover:not(:disabled){border-color:var(--rose2)}
+.opt .letter{color:var(--rose2);font-weight:800}
+.opt:disabled{cursor:default}
+.opt.locked{background:linear-gradient(180deg,#fb7185,#e11d48)}
+.opt.correct{background:linear-gradient(180deg,#22c55e,#15803d);border-color:#bbf7d0}
+.opt.wrong{background:linear-gradient(180deg,#ef4444,#b91c1c);border-color:#fecaca}
+.opt.correct .letter,.opt.wrong .letter,.opt.locked .letter{color:#fff}
+.feedback{margin-top:16px;border-radius:16px;padding:16px 18px;background:#fff;color:var(--ink);display:none}
+.feedback.show{display:block}
+.feedback h3{margin:0 0 8px;font-size:18px}
+.feedback.good h3{color:var(--green)}
+.feedback.bad h3{color:var(--red)}
+.feedback .bonus{margin:0 0 8px;font-weight:700;color:#be123c}
+.feedback .exp{color:#334155;line-height:1.55}
+
+.result{text-align:center}
+.result .big{font-size:56px;font-weight:900;color:var(--rose2);margin:4px 0}
+.review{display:grid;gap:12px;margin-top:12px}
+.rev{background:#fff;color:var(--ink);border-radius:16px;padding:14px 16px;border-left:6px solid var(--red)}
+.rev .meta{font-size:12.5px;color:var(--muted);margin-bottom:4px}
+.rev .q{font-weight:600;margin-bottom:8px}
+.rev .ans{font-size:14.5px;margin:3px 0}
+.rev .ans.ok{color:var(--green)}
+.rev .ans.no{color:var(--red)}
+.rev .exp{font-size:14px;color:#334155;margin-top:6px;background:#f1f5f9;border-radius:10px;padding:8px 10px}
+.end-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.end-actions .btn-r{width:auto;flex:1;margin:0}
+.hidden{display:none !important}
+@media (max-width:760px){ .setup-grid{grid-template-columns:1fr} }
+@media (max-width:560px){
+  h1{font-size:22px}
+  .home .word,.brand small{display:none}
+  .brand{font-size:15px}
+  .options{grid-template-columns:1fr}
+  .question{font-size:17px;padding:16px}
+  .opt{font-size:15px;min-height:50px;padding:12px 14px}
+  .hearts{font-size:19px;letter-spacing:0}
+  .hud{gap:6px}
+  .pill{padding:6px 9px;font-size:12.5px}
+  .timer{width:48px;height:48px;font-size:16px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><div class="logo">❤️</div><div>Three Lives<small>How far can you go?</small></div></div>
+    <div style="display:flex;gap:8px">
+      <button class="home" id="soundBtn" type="button" aria-label="Turn sound off">🔊 Sound on</button>
+      <a class="home" href="games.html">← <span class="word">Games</span></a>
+    </div>
+  </div>
+
+  <section id="setup" class="setup-grid">
+    <div class="card">
+      <h1>❤️❤️❤️ Three Lives</h1>
+      <p style="color:#475569;margin:0 0 6px">Answer as many questions as you can before you lose all three lives.</p>
+      <label for="playerName">Your name</label>
+      <input id="playerName" autocomplete="name" placeholder="Enter your name">
+      <label for="subject">Subject</label>
+      <select id="subject"><option value="">Loading subjects…</option></select>
+      <button id="startBtn" class="btn-r">▶ Start</button>
+      <div id="setupError" class="error"></div>
+      <h2 style="margin-top:20px">How to play</h2>
+      <ul class="rules">
+        <li>You start with <b>3 lives</b>. A wrong answer, or running out of time, loses one.</li>
+        <li>Each question has <b>20 seconds</b>. The timer stops while you read the explanation.</li>
+        <li>Questions start easy and get harder the further you go.</li>
+        <li><b>Bonus:</b> every 10 correct answers earns back a lost life (up to 3).</li>
+        <li>Your score is the number of questions you answer correctly.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h2>🏆 This week's best runs</h2>
+      <ul id="leaders" class="leaders"><li class="empty">Loading…</li></ul>
+    </div>
+  </section>
+
+  <section id="game" class="hidden">
+    <div class="hud">
+      <span class="hearts" id="hearts"><span>❤️</span><span>❤️</span><span>❤️</span></span>
+      <span class="pill" id="hudScore"></span>
+      <span class="pill" id="hudLevel"></span>
+      <div class="timer" id="timer"><span id="timerText">20</span></div>
+    </div>
+    <div class="question"><div id="qText"></div><img id="qImage" class="hidden" alt="Question diagram"></div>
+    <div class="options">
+      <button class="opt" data-opt="A"><span class="letter">A</span><span class="text"></span></button>
+      <button class="opt" data-opt="B"><span class="letter">B</span><span class="text"></span></button>
+      <button class="opt" data-opt="C"><span class="letter">C</span><span class="text"></span></button>
+      <button class="opt" data-opt="D"><span class="letter">D</span><span class="text"></span></button>
+    </div>
+    <div class="feedback" id="feedback">
+      <h3 id="fbTitle"></h3>
+      <p class="bonus hidden" id="fbBonus">💖 10 more correct answers: you've earned back a life!</p>
+      <div class="exp" id="fbText"></div>
+      <button class="btn-r" id="nextBtn">Next question →</button>
+    </div>
+    <div class="error" id="gameError" style="color:#fecaca"></div>
+  </section>
+
+  <section id="end" class="hidden">
+    <div class="panel result">
+      <div style="font-size:40px" id="endIcon">💔</div>
+      <h1 id="endTitle">Out of lives!</h1>
+      <div class="big" id="endScore">0</div>
+      <div style="color:#f0c6d0" id="endText">correct answers</div>
+    </div>
+    <h2 style="margin-top:22px" id="missedTitle">Questions to revise</h2>
+    <div class="review" id="review"></div>
+    <div class="end-actions">
+      <button class="btn-r" id="againBtn">↻ Play again</button>
+      <a class="btn-line" href="games.html">All games</a>
+    </div>
+  </section>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let state = null, current = null, busy = false, timerId = null, deadline = 0, ended = null;
+
+function render(text, el, inline){
+  if (window.renderRichContent) renderRichContent(text || "", el, inline ? { inline:true } : {});
+  else el.textContent = text || "";
+}
+function escapeHTML(v){ return String(v ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+function show(id){ ["setup","game","end"].forEach(s => $(s).classList.toggle("hidden", s !== id)); window.scrollTo(0,0); }
+
+async function api(url, body){
+  const res = await fetch(url, body === undefined ? { cache:"no-store", credentials:"same-origin" } : {
+    method:"POST", headers:{ "Content-Type":"application/json" }, credentials:"same-origin", body:JSON.stringify(body)
+  });
+  const data = await res.json().catch(() => ({ success:false, message:"Something went wrong. Please try again." }));
+  if (!res.ok || !data.success) throw new Error(data.message || "Something went wrong. Please try again.");
+  return data;
+}
+
+async function loadSetup(){
+  try {
+    const data = await api("/game/lives/subjects");
+    const sel = $("subject");
+    sel.innerHTML = data.subjects.length
+      ? '<option value="">Choose a subject</option>' + data.subjects.map(s => `<option value="${escapeHTML(s.subject)}">${escapeHTML(s.subject)}</option>`).join("")
+      : '<option value="">No subject has enough questions yet</option>';
+    const last = localStorage.getItem("livesSubject");
+    if (last && data.subjects.some(s => s.subject === last)) sel.value = last;
+  } catch (e) { $("setupError").textContent = e.message; }
+  loadLeaders();
+  try {
+    const res = await fetch("/student/session", { cache:"no-store", credentials:"same-origin" });
+    const s = res.ok ? await res.json() : null;
+    if (s && s.success && s.student){ $("playerName").value = s.student.fullName; $("playerName").readOnly = true; return; }
+  } catch {}
+  $("playerName").value = localStorage.getItem("candidateName") || "";
+}
+
+async function loadLeaders(){
+  try {
+    const data = await api("/game/lives-leaderboard");
+    $("leaders").innerHTML = data.leaders.length ? data.leaders.map((l, i) =>
+      `<li><span>${["🥇","🥈","🥉"][i] || (i + 1) + "."} ${escapeHTML(l.playerName)} <small style="color:#d9a3b3">${escapeHTML(l.subject)}</small></span><b>${l.score} correct</b></li>`).join("")
+      : '<li class="empty">No runs yet this week. Be the first!</li>';
+  } catch { $("leaders").innerHTML = '<li class="empty">Leaderboard unavailable.</li>'; }
+}
+
+$("startBtn").onclick = async () => {
+  const playerName = $("playerName").value.trim(), subject = $("subject").value;
+  $("setupError").textContent = "";
+  if (!playerName) return $("setupError").textContent = "Enter your name.";
+  if (!subject) return $("setupError").textContent = "Choose a subject.";
+  $("startBtn").disabled = true;
+  try {
+    const data = await api("/game/lives/start", { playerName, subject });
+    if (!$("playerName").readOnly) localStorage.setItem("candidateName", playerName);
+    localStorage.setItem("livesSubject", subject);
+    sessionStorage.setItem("livesGame", data.state.sessionId);
+    Sound.play("start");
+    begin(data.state, data.question);
+  } catch (e) { $("setupError").textContent = e.message; }
+  finally { $("startBtn").disabled = false; }
+};
+
+function paintHearts(lives, effect){
+  const spans = $("hearts").querySelectorAll("span");
+  spans.forEach((span, i) => {
+    span.classList.remove("break", "gain");
+    span.textContent = i < lives ? "❤️" : "🖤";
+    span.classList.toggle("lost", i >= lives);
+  });
+  if (effect === "break" && spans[lives]) { void spans[lives].offsetWidth; spans[lives].classList.add("break"); }
+  if (effect === "gain" && spans[lives - 1]) { void spans[lives - 1].offsetWidth; spans[lives - 1].classList.add("gain"); }
+}
+
+function begin(s, q){
+  state = s; ended = null; show("game");
+  paintHearts(s.lives);
+  showQuestion(q);
+}
+
+function showQuestion(q){
+  current = q; busy = false;
+  $("feedback").classList.remove("show");
+  $("gameError").textContent = "";
+  $("hudScore").innerHTML = `Score <b>${state.score}</b>`;
+  $("hudLevel").textContent = `Question ${q.number}` + (q.level ? ` · ${q.level}` : "");
+  render(q.question, $("qText"));
+  if (q.image){ $("qImage").src = q.image; $("qImage").classList.remove("hidden"); } else $("qImage").classList.add("hidden");
+  document.querySelectorAll(".opt").forEach(btn => {
+    btn.className = "opt"; btn.disabled = false;
+    render(q.options[btn.dataset.opt], btn.querySelector(".text"), true);
+  });
+  if (q.number > 1) Sound.play("question");
+  startTimer(q.secondsLeft);
+}
+
+function startTimer(left){
+  clearInterval(timerId);
+  deadline = Date.now() + left * 1000;
+  let last = null;
+  const tick = () => {
+    const secs = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+    $("timerText").textContent = secs;
+    $("timer").style.setProperty("--pct", Math.round(secs / 20 * 100) + "%");
+    $("timer").classList.toggle("low", secs <= 5);
+    if (secs <= 5 && secs > 0 && secs !== last && !busy) Sound.play("tick");
+    last = secs;
+    if (secs <= 0){ clearInterval(timerId); if (!busy) answer(""); }
+  };
+  tick(); timerId = setInterval(tick, 250);
+}
+
+document.querySelectorAll(".opt").forEach(btn => btn.onclick = () => { if (!busy) answer(btn.dataset.opt); });
+
+async function answer(option){
+  busy = true; clearInterval(timerId);
+  document.querySelectorAll(".opt").forEach(b => b.disabled = true);
+  const picked = option && document.querySelector(`.opt[data-opt="${option}"]`);
+  if (picked){ picked.classList.add("locked"); Sound.play("lock"); }
+  try {
+    const [data] = await Promise.all([
+      api(`/game/lives/${state.sessionId}/answer`, { option, number: current.number }),
+      new Promise(r => setTimeout(r, picked ? 700 : 200))
+    ]);
+    if (picked) picked.classList.remove("locked");
+    state = data.state;
+    const right = document.querySelector(`.opt[data-opt="${data.answer}"]`);
+    if (right) right.classList.add("correct");
+    if (!data.correct && picked) picked.classList.add("wrong");
+    paintHearts(state.lives, data.correct ? (data.bonusLife ? "gain" : null) : "break");
+    if (data.correct) Sound.play(data.bonusLife ? "safe" : "correct");
+    else Sound.play(data.timedOut ? "timeUp" : "wrong");
+    $("hudScore").innerHTML = `Score <b>${state.score}</b>`;
+    const fb = $("feedback");
+    fb.className = "feedback show " + (data.correct ? "good" : "bad");
+    const livesLeft = state.lives === 1 ? "1 life left" : `${state.lives} lives left`;
+    $("fbTitle").textContent = data.correct ? "✅ Correct!"
+      : (data.timedOut ? `⏰ Time up! The answer is ${data.answer}.` : `❌ Wrong. The answer is ${data.answer}.`) + (state.lives ? ` ${livesLeft}.` : "");
+    $("fbBonus").classList.toggle("hidden", !data.bonusLife);
+    render(data.explanation || "No explanation was given for this question.", $("fbText"));
+    ended = data.missed ? data : null;
+    $("nextBtn").textContent = ended ? "See your score →" : "Next question →";
+    fb.scrollIntoView({ behavior:"smooth", block:"nearest" });
+  } catch (e) {
+    if (picked) picked.classList.remove("locked");
+    $("gameError").textContent = e.message;
+    resume();
+  }
+}
+
+$("nextBtn").onclick = async () => {
+  if (ended) return showEnd(ended.state, ended.missed, ended.allDone);
+  $("nextBtn").disabled = true;
+  try {
+    const data = await api(`/game/lives/${state.sessionId}/next`, {});
+    state = data.state;
+    if (data.question) showQuestion(data.question); else showEnd(data.state, data.missed, false);
+  } catch (e) { $("gameError").textContent = e.message; }
+  finally { $("nextBtn").disabled = false; }
+};
+
+async function resume(){
+  try {
+    const data = await api(`/game/lives/${state.sessionId}/next`, {});
+    state = data.state;
+    if (data.question) showQuestion(data.question); else showEnd(data.state, data.missed, false);
+  } catch { busy = false; }
+}
+
+function showEnd(s, missed, allDone){
+  clearInterval(timerId);
+  sessionStorage.removeItem("livesGame");
+  show("end");
+  $("endScore").textContent = s.score;
+  $("endIcon").textContent = allDone ? "🏆" : "💔";
+  $("endTitle").textContent = allDone ? "You answered every question!" : "Out of lives!";
+  $("endText").textContent = `correct answers in ${s.subject}`;
+  Sound.play(allDone ? "win" : s.score >= 10 ? "safe" : "walk");
+  $("missedTitle").classList.toggle("hidden", !(missed || []).length);
+  const box = $("review"); box.innerHTML = "";
+  (missed || []).forEach(item => {
+    const div = document.createElement("div");
+    div.className = "rev";
+    div.innerHTML = `<div class="meta">Question ${item.number} · ${item.chosen ? "Wrong" : "Time ran out"}</div><div class="q"></div>
+      ${item.chosen ? `<div class="ans no">Your answer: ${escapeHTML(item.chosen)}. <span data-c></span></div>` : ""}
+      <div class="ans ok">Correct answer: ${escapeHTML(item.answer)}. <span data-a></span></div>
+      ${item.explanation ? '<div class="exp"></div>' : ""}`;
+    render(item.question, div.querySelector(".q"));
+    if (item.chosen) render(item.options[item.chosen], div.querySelector("[data-c]"), true);
+    render(item.options[item.answer], div.querySelector("[data-a]"), true);
+    if (item.explanation) render(item.explanation, div.querySelector(".exp"));
+    box.appendChild(div);
+  });
+  loadLeaders();
+}
+
+$("againBtn").onclick = () => { show("setup"); loadLeaders(); };
+
+window.addEventListener("load", async () => {
+  await loadSetup();
+  const saved = sessionStorage.getItem("livesGame");
+  if (!saved) return;
+  try {
+    const data = await api(`/game/lives/${saved}/next`, {});
+    if (data.question){ begin(data.state, data.question); return; }
+  } catch {}
+  sessionStorage.removeItem("livesGame");
+});
+</script>
+</body>
+</html>

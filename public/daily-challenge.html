@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Challenge – GraceLight Games</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/marked/15.0.7/marked.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.4.17/purify.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/contrib/mhchem.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/contrib/auto-render.min.js"></script>
+<script src="render.js"></script>
+<script src="game-sound.js"></script>
+<style>
+*{box-sizing:border-box}
+:root{--amber:#f59e0b;--amber2:#fcd34d;--green:#16a34a;--red:#dc2626;--ink:#0f172a;--muted:#64748b;--line:#dbe4f0}
+body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;color:#fff;min-height:100vh;
+  background:radial-gradient(circle at 50% -10%,#7a4a10 0%,#2d1a08 50%,#140b03 100%)}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:900px;margin:0 auto;padding:16px 14px 40px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700}
+.brand .logo{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:linear-gradient(135deg,#fde68a,#d97706)}
+.brand small{display:block;font-weight:500;color:#f3d9b0;font-size:12px}
+.home{white-space:nowrap;background:transparent;color:#fef3c7;text-decoration:none;font-size:14px;border:1px solid #8a5a1c;padding:8px 12px;border-radius:999px}
+.card{background:#fff;color:var(--ink);border-radius:18px;padding:20px;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+.panel{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:18px}
+h1{font-size:26px;margin:0 0 6px}
+h2{font-size:20px;margin:0 0 10px}
+label{display:block;font-weight:600;margin:12px 0 6px;font-size:14px;color:#334155}
+input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:16px;background:#f8fafc}
+.btn-a{width:100%;margin-top:16px;padding:14px;border:0;border-radius:999px;font-weight:800;font-size:17px;color:#3b2300;
+  background:linear-gradient(135deg,#fde68a,#f59e0b);box-shadow:0 8px 20px rgba(245,158,11,.35)}
+.btn-line{padding:11px 16px;border-radius:999px;border:1px solid #9a6a28;background:transparent;color:#fef3c7;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.error{color:#b91c1c;font-size:14px;margin-top:10px;min-height:18px}
+.setup-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}
+.date{color:#92400e;font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:1px}
+.streak{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:8px 14px;border-radius:999px;background:#fff7ed;color:#9a3412;font-weight:800}
+.streak.zero{background:#f1f5f9;color:#475569;font-weight:600}
+.subjects{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:8px}
+.subj{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:#f8fafc;color:var(--ink);font-weight:700;text-align:left}
+.subj small{font-weight:600;color:#b45309}
+.subj.done{background:#f0fdf4;border-color:#86efac}
+.subj.done small{color:var(--green)}
+.subj:hover{border-color:var(--amber)}
+.rules{margin:16px 0 0;padding-left:18px;color:#334155;line-height:1.7;font-size:14.5px}
+.leaders{list-style:none;margin:0;padding:0}
+.leaders li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:15px}
+.leaders li b{color:var(--amber2)}
+.leaders li small{color:#d6b98a}
+.leaders li.me{color:#fde68a;font-weight:700}
+.leaders .empty{color:#d6b98a}
+.lb-select{margin-bottom:10px;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:#fff;font:inherit;width:100%}
+
+.hud{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.pill{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);padding:7px 12px;border-radius:999px;font-size:13.5px;color:#fde9c7}
+.pill b{color:#fff}
+.dots{display:flex;gap:6px}
+.dots span{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.2)}
+.dots span.now{background:var(--amber2)}
+.dots span.ok{background:#22c55e}
+.dots span.no{background:#ef4444}
+.timer{margin-left:auto;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:19px;
+  background:conic-gradient(var(--amber2) var(--pct,100%),rgba(255,255,255,.12) 0);position:relative}
+.timer::before{content:"";position:absolute;inset:5px;border-radius:50%;background:#2d1a08}
+.timer span{position:relative}
+.timer.low{background:conic-gradient(var(--red) var(--pct,100%),rgba(255,255,255,.12) 0)}
+.question{background:linear-gradient(180deg,#4d3112,#36220b);border:2px solid #9a6a28;border-radius:20px;padding:18px 20px;font-size:19px;line-height:1.5;min-height:90px}
+.question img{max-width:100%;max-height:240px;display:block;margin:12px auto 0;border-radius:10px;background:#fff}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;padding:14px 16px;border-radius:16px;border:2px solid #9a6a28;
+  background:linear-gradient(180deg,#45290d,#33200a);color:#fff;font-size:16px;min-height:58px}
+.opt:hover:not(:disabled){border-color:var(--amber2)}
+.opt .letter{color:var(--amber2);font-weight:800}
+.opt:disabled{cursor:default}
+.opt.locked{background:linear-gradient(180deg,#fcd34d,#d97706);color:#2d1a08}
+.opt.correct{background:linear-gradient(180deg,#22c55e,#15803d);border-color:#bbf7d0}
+.opt.wrong{background:linear-gradient(180deg,#ef4444,#b91c1c);border-color:#fecaca}
+.opt.correct .letter,.opt.wrong .letter,.opt.locked .letter{color:inherit}
+.feedback{margin-top:16px;border-radius:16px;padding:16px 18px;background:#fff;color:var(--ink);display:none}
+.feedback.show{display:block}
+.feedback h3{margin:0 0 8px;font-size:18px}
+.feedback.good h3{color:var(--green)}
+.feedback.bad h3{color:var(--red)}
+.feedback .exp{color:#334155;line-height:1.55}
+
+.result{text-align:center}
+.result .big{font-size:56px;font-weight:900;color:var(--amber2);margin:4px 0}
+.badges{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.badge{padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.12);font-weight:700}
+.badge.fire{background:linear-gradient(135deg,#fde68a,#f59e0b);color:#3b2300}
+.review{display:grid;gap:12px;margin-top:12px}
+.rev{background:#fff;color:var(--ink);border-radius:16px;padding:14px 16px;border-left:6px solid var(--green)}
+.rev.miss{border-left-color:var(--red)}
+.rev .meta{font-size:12.5px;color:var(--muted);margin-bottom:4px}
+.rev .q{font-weight:600;margin-bottom:8px}
+.rev .ans{font-size:14.5px;margin:3px 0}
+.rev .ans.ok{color:var(--green)}
+.rev .ans.no{color:var(--red)}
+.rev .exp{font-size:14px;color:#334155;margin-top:6px;background:#f1f5f9;border-radius:10px;padding:8px 10px}
+.end-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.end-actions .btn-a{width:auto;flex:1;margin:0}
+.hidden{display:none !important}
+@media (max-width:760px){ .setup-grid{grid-template-columns:1fr} }
+@media (max-width:560px){
+  h1{font-size:22px}
+  .home .word,.brand small{display:none}
+  .brand{font-size:15px}
+  .options{grid-template-columns:1fr}
+  .question{font-size:17px;padding:16px}
+  .opt{font-size:15px;min-height:50px;padding:12px 14px}
+  .subjects{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><div class="logo">📅</div><div>Daily Challenge<small>Five new questions every day</small></div></div>
+    <div style="display:flex;gap:8px">
+      <button class="home" id="soundBtn" type="button" aria-label="Turn sound off">🔊 Sound on</button>
+      <a class="home" href="games.html">← <span class="word">Games</span></a>
+    </div>
+  </div>
+
+  <section id="setup" class="setup-grid">
+    <div class="card">
+      <div class="date" id="dateText"></div>
+      <h1>📅 Today's challenge</h1>
+      <p style="color:#475569;margin:0">Five questions per subject, the same for everyone. One try per subject each day.</p>
+      <label for="playerName">Your name</label>
+      <input id="playerName" autocomplete="name" placeholder="Enter your name">
+      <div class="streak zero" id="streak">Enter your name to see your streak</div>
+      <h2 style="margin-top:18px;font-size:17px;color:#334155">Choose a subject</h2>
+      <div class="subjects" id="subjects"><div style="color:#64748b">Loading…</div></div>
+      <div id="setupError" class="error"></div>
+      <ul class="rules">
+        <li>Each question has <b>20 seconds</b>. The timer stops while you read the explanation.</li>
+        <li>Score up to <b>5</b>. If scores are tied, the faster player ranks higher.</li>
+        <li>Play every day to build your <b>🔥 streak</b>. New questions arrive at midnight.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h2>🏆 Today's leaderboard</h2>
+      <select class="lb-select" id="lbSubject" aria-label="Leaderboard subject"></select>
+      <ul id="leaders" class="leaders"><li class="empty">Choose a subject.</li></ul>
+    </div>
+  </section>
+
+  <section id="game" class="hidden">
+    <div class="hud">
+      <span class="pill" id="hudSubject"></span>
+      <div class="dots" id="dots"></div>
+      <div class="timer" id="timer"><span id="timerText">20</span></div>
+    </div>
+    <div class="question"><div id="qText"></div><img id="qImage" class="hidden" alt="Question diagram"></div>
+    <div class="options">
+      <button class="opt" data-opt="A"><span class="letter">A</span><span class="text"></span></button>
+      <button class="opt" data-opt="B"><span class="letter">B</span><span class="text"></span></button>
+      <button class="opt" data-opt="C"><span class="letter">C</span><span class="text"></span></button>
+      <button class="opt" data-opt="D"><span class="letter">D</span><span class="text"></span></button>
+    </div>
+    <div class="feedback" id="feedback">
+      <h3 id="fbTitle"></h3>
+      <div class="exp" id="fbText"></div>
+      <button class="btn-a" id="nextBtn">Next question →</button>
+    </div>
+    <div class="error" id="gameError" style="color:#fecaca"></div>
+  </section>
+
+  <section id="end" class="hidden">
+    <div class="panel result" id="endHead"></div>
+    <div class="panel" style="margin-top:16px">
+      <h2 id="endLbTitle">🏆 Today's leaderboard</h2>
+      <ul class="leaders" id="endLeaders"></ul>
+    </div>
+    <h2 style="margin-top:22px">Today's questions</h2>
+    <div class="review" id="review"></div>
+    <div class="end-actions">
+      <button class="btn-a" id="anotherBtn">📚 Play another subject</button>
+      <a class="btn-line" href="games.html">All games</a>
+    </div>
+  </section>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let state = null, current = null, busy = false, timerId = null, deadline = 0, finalData = null, subjects = [], played = {};
+
+function render(text, el, inline){
+  if (window.renderRichContent) renderRichContent(text || "", el, inline ? { inline:true } : {});
+  else el.textContent = text || "";
+}
+function escapeHTML(v){ return String(v ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+function show(id){ ["setup","game","end"].forEach(s => $(s).classList.toggle("hidden", s !== id)); window.scrollTo(0,0); }
+
+async function api(url, body){
+  const res = await fetch(url, body === undefined ? { cache:"no-store", credentials:"same-origin" } : {
+    method:"POST", headers:{ "Content-Type":"application/json" }, credentials:"same-origin", body:JSON.stringify(body)
+  });
+  const data = await res.json().catch(() => ({ success:false, message:"Something went wrong. Please try again." }));
+  if (!res.ok || !data.success) throw new Error(data.message || "Something went wrong. Please try again.");
+  return data;
+}
+
+function prettyDate(date){
+  const d = new Date(`${date}T12:00:00Z`);
+  return d.toLocaleDateString("en-GB", { weekday:"long", day:"numeric", month:"long", year:"numeric", timeZone:"UTC" });
+}
+
+async function loadSetup(){
+  try {
+    const data = await api("/game/daily/subjects");
+    subjects = data.subjects;
+    $("dateText").textContent = prettyDate(data.date);
+    $("lbSubject").innerHTML = subjects.map(s => `<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join("");
+    const last = localStorage.getItem("dailySubject");
+    if (last && subjects.includes(last)) $("lbSubject").value = last;
+    loadLeaders();
+  } catch (e) { $("setupError").textContent = e.message; }
+  try {
+    const res = await fetch("/student/session", { cache:"no-store", credentials:"same-origin" });
+    const s = res.ok ? await res.json() : null;
+    if (s && s.success && s.student){ $("playerName").value = s.student.fullName; $("playerName").readOnly = true; }
+    else $("playerName").value = localStorage.getItem("candidateName") || "";
+  } catch { $("playerName").value = localStorage.getItem("candidateName") || ""; }
+  await loadStatus();
+}
+
+async function loadStatus(){
+  const name = $("playerName").value.trim();
+  played = {};
+  if (name){
+    try {
+      const data = await api(`/game/daily/status?playerName=${encodeURIComponent(name)}`);
+      played = data.played || {};
+      const el = $("streak");
+      el.classList.toggle("zero", !data.streak);
+      el.textContent = data.streak ? `🔥 ${data.streak}-day streak` : "No streak yet. Play today to start one!";
+    } catch {}
+  } else {
+    $("streak").className = "streak zero";
+    $("streak").textContent = "Enter your name to see your streak";
+  }
+  paintSubjects();
+}
+let statusTimer = null;
+$("playerName").addEventListener("input", () => { clearTimeout(statusTimer); statusTimer = setTimeout(loadStatus, 500); });
+
+function paintSubjects(){
+  const box = $("subjects");
+  if (!subjects.length){ box.innerHTML = '<div style="color:#64748b">No subject has enough questions yet.</div>'; return; }
+  box.innerHTML = subjects.map(s => {
+    const done = played[s] !== undefined;
+    return `<button class="subj ${done ? "done" : ""}" data-subject="${escapeHTML(s)}">${escapeHTML(s)}<small>${done ? `✓ Played: ${played[s]}/5` : "▶ Play today's 5"}</small></button>`;
+  }).join("");
+  box.querySelectorAll(".subj").forEach(b => b.onclick = () => start(b.dataset.subject));
+}
+
+async function loadLeaders(){
+  const subject = $("lbSubject").value;
+  if (!subject) return;
+  try {
+    const data = await api(`/game/daily-leaderboard?subject=${encodeURIComponent(subject)}`);
+    $("leaders").innerHTML = leaderRows(data.leaders) || '<li class="empty">Nobody has played this subject today. Be the first!</li>';
+  } catch { $("leaders").innerHTML = '<li class="empty">Leaderboard unavailable.</li>'; }
+}
+$("lbSubject").onchange = loadLeaders;
+function leaderRows(leaders, me){
+  return leaders.map((l, i) => `<li class="${l.playerName === me ? "me" : ""}"><span>${["🥇","🥈","🥉"][i] || (i + 1) + "."} ${escapeHTML(l.playerName)}</span><span><b>${l.score}/5</b> <small>${l.seconds}s</small></span></li>`).join("");
+}
+
+async function start(subject){
+  const playerName = $("playerName").value.trim();
+  $("setupError").textContent = "";
+  if (!playerName){ $("setupError").textContent = "Enter your name first."; $("playerName").focus(); return; }
+  try {
+    const data = await api("/game/daily/start", { playerName, subject });
+    if (!$("playerName").readOnly) localStorage.setItem("candidateName", playerName);
+    localStorage.setItem("dailySubject", subject);
+    if (data.alreadyPlayed) return showEnd(data.state, data.results, true);
+    sessionStorage.setItem("dailyGame", data.state.sessionId);
+    Sound.play("start");
+    begin(data.state, data.question);
+  } catch (e) { $("setupError").textContent = e.message; }
+}
+
+let dotResults = [];
+function begin(s, q){
+  state = s; finalData = null; show("game");
+  dotResults = Array(s.total).fill("");
+  $("hudSubject").innerHTML = `<b>${escapeHTML(s.subject)}</b>`;
+  showQuestion(q);
+}
+function paintDots(now){
+  $("dots").innerHTML = dotResults.map((r, i) => `<span class="${r || (i + 1 === now ? "now" : "")}"></span>`).join("");
+}
+
+function showQuestion(q){
+  current = q; busy = false;
+  $("feedback").classList.remove("show");
+  $("gameError").textContent = "";
+  paintDots(q.number);
+  render(q.question, $("qText"));
+  if (q.image){ $("qImage").src = q.image; $("qImage").classList.remove("hidden"); } else $("qImage").classList.add("hidden");
+  document.querySelectorAll(".opt").forEach(btn => {
+    btn.className = "opt"; btn.disabled = false;
+    render(q.options[btn.dataset.opt], btn.querySelector(".text"), true);
+  });
+  if (q.number > 1) Sound.play("question");
+  startTimer(q.secondsLeft);
+}
+
+function startTimer(left){
+  clearInterval(timerId);
+  deadline = Date.now() + left * 1000;
+  let last = null;
+  const tick = () => {
+    const secs = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+    $("timerText").textContent = secs;
+    $("timer").style.setProperty("--pct", Math.round(secs / 20 * 100) + "%");
+    $("timer").classList.toggle("low", secs <= 5);
+    if (secs <= 5 && secs > 0 && secs !== last && !busy) Sound.play("tick");
+    last = secs;
+    if (secs <= 0){ clearInterval(timerId); if (!busy) answer(""); }
+  };
+  tick(); timerId = setInterval(tick, 250);
+}
+
+document.querySelectorAll(".opt").forEach(btn => btn.onclick = () => { if (!busy) answer(btn.dataset.opt); });
+
+async function answer(option){
+  busy = true; clearInterval(timerId);
+  document.querySelectorAll(".opt").forEach(b => b.disabled = true);
+  const picked = option && document.querySelector(`.opt[data-opt="${option}"]`);
+  if (picked){ picked.classList.add("locked"); Sound.play("lock"); }
+  try {
+    const [data] = await Promise.all([
+      api(`/game/daily/${state.sessionId}/answer`, { option, number: current.number }),
+      new Promise(r => setTimeout(r, picked ? 700 : 200))
+    ]);
+    if (picked) picked.classList.remove("locked");
+    state = data.state;
+    const right = document.querySelector(`.opt[data-opt="${data.answer}"]`);
+    if (right) right.classList.add("correct");
+    if (!data.correct && picked) picked.classList.add("wrong");
+    dotResults[current.number - 1] = data.correct ? "ok" : "no";
+    paintDots(0);
+    Sound.play(data.correct ? "correct" : data.timedOut ? "timeUp" : "wrong");
+    const fb = $("feedback");
+    fb.className = "feedback show " + (data.correct ? "good" : "bad");
+    $("fbTitle").textContent = data.correct ? "✅ Correct!" : data.timedOut ? `⏰ Time up! The answer is ${data.answer}.` : `❌ Wrong. The answer is ${data.answer}.`;
+    render(data.explanation || "No explanation was given for this question.", $("fbText"));
+    finalData = data.results ? data : null;
+    $("nextBtn").textContent = data.results ? "See today's results →" : "Next question →";
+    fb.scrollIntoView({ behavior:"smooth", block:"nearest" });
+  } catch (e) {
+    if (picked) picked.classList.remove("locked");
+    $("gameError").textContent = e.message;
+    resume();
+  }
+}
+
+$("nextBtn").onclick = async () => {
+  if (finalData) return showEnd(finalData.state, finalData.results, false);
+  $("nextBtn").disabled = true;
+  try {
+    const data = await api(`/game/daily/${state.sessionId}/next`, {});
+    state = data.state;
+    if (data.question) showQuestion(data.question); else showEnd(data.state, data.results, false);
+  } catch (e) { $("gameError").textContent = e.message; }
+  finally { $("nextBtn").disabled = false; }
+};
+
+async function resume(){
+  try {
+    const data = await api(`/game/daily/${state.sessionId}/next`, {});
+    state = data.state;
+    if (data.question) showQuestion(data.question); else showEnd(data.state, data.results, false);
+  } catch { busy = false; }
+}
+
+function showEnd(s, r, already){
+  clearInterval(timerId);
+  sessionStorage.removeItem("dailyGame");
+  show("end");
+  const icon = s.score === 5 ? "🏆" : s.score >= 3 ? "👍" : "📘";
+  $("endHead").innerHTML = `<div style="font-size:40px">${icon}</div>
+    <h1>${already ? "You've already played today" : s.score === 5 ? "Perfect score!" : "Today's challenge complete"}</h1>
+    <div class="big">${s.score}/5</div>
+    <div style="color:#f3d9b0">${escapeHTML(s.subject)} · ${s.seconds}s</div>
+    <div class="badges">
+      ${r.rank ? `<span class="badge">#${r.rank} of ${r.players} today</span>` : ""}
+      ${r.streak ? `<span class="badge fire">🔥 ${r.streak}-day streak</span>` : ""}
+    </div>
+    <p style="color:#f3d9b0;margin:12px 0 0">Come back tomorrow for five new questions.</p>`;
+  if (!already) Sound.play(s.score === 5 ? "win" : s.score >= 3 ? "safe" : "walk");
+  $("endLbTitle").textContent = `🏆 Today's leaderboard: ${s.subject}`;
+  $("endLeaders").innerHTML = leaderRows(r.leaders, s.playerName);
+  const box = $("review"); box.innerHTML = "";
+  r.review.forEach(item => {
+    const div = document.createElement("div");
+    div.className = "rev" + (item.correct ? "" : " miss");
+    const status = item.correct ? "Correct" : item.chosen ? "Wrong" : "Time ran out";
+    div.innerHTML = `<div class="meta">Question ${item.number} · ${status}</div><div class="q"></div>
+      ${item.chosen && !item.correct ? `<div class="ans no">Your answer: ${escapeHTML(item.chosen)}. <span data-c></span></div>` : ""}
+      <div class="ans ok">Correct answer: ${escapeHTML(item.answer)}. <span data-a></span></div>
+      ${item.explanation ? '<div class="exp"></div>' : ""}`;
+    render(item.question, div.querySelector(".q"));
+    if (item.chosen && !item.correct) render(item.options[item.chosen], div.querySelector("[data-c]"), true);
+    render(item.options[item.answer], div.querySelector("[data-a]"), true);
+    if (item.explanation) render(item.explanation, div.querySelector(".exp"));
+    box.appendChild(div);
+  });
+}
+
+$("anotherBtn").onclick = async () => { show("setup"); await loadStatus(); loadLeaders(); };
+
+window.addEventListener("load", async () => {
+  await loadSetup();
+  const saved = sessionStorage.getItem("dailyGame");
+  if (!saved) return;
+  try {
+    const data = await api(`/game/daily/${saved}/next`, {});
+    if (data.question){ begin(data.state, data.question); return; }
+  } catch {}
+  sessionStorage.removeItem("dailyGame");
+});
+</script>
+</body>
+</html>

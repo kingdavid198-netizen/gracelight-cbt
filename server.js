@@ -44,6 +44,9 @@ const { registerMillionaireRoutes } = require("./millionaire-routes");
 const { registerBeatTheClockRoutes } = require("./beat-the-clock-routes");
 const Challenge = require("./Challenge");
 const { registerFriendChallengeRoutes } = require("./friend-challenge-routes");
+const { registerThreeLivesRoutes } = require("./three-lives-routes");
+const DailySet = require("./DailySet");
+const { registerDailyChallengeRoutes } = require("./daily-challenge-routes");
 const cloudinary = require("./cloudinary");
 
 const app = express();
@@ -177,6 +180,8 @@ const studentIdentity = createStudentIdentity({ Student, studentAuth, normalizeS
 registerMillionaireRoutes(app, { Question, GameSession, studentIdentity, databaseReady });
 registerBeatTheClockRoutes(app, { Question, GameSession, studentIdentity, databaseReady });
 registerFriendChallengeRoutes(app, { Question, GameSession, Challenge, studentIdentity, databaseReady });
+registerThreeLivesRoutes(app, { Question, GameSession, studentIdentity, databaseReady });
+registerDailyChallengeRoutes(app, { Question, GameSession, DailySet, studentIdentity, databaseReady });
 
 app.get("/.well-known/assetlinks.json", (req, res) => {
     const packageName = process.env.ANDROID_PACKAGE_NAME?.trim();
