@@ -1,31 +1,67 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img"><defs>
 <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4c1d95"/><stop offset=".5" stop-color="#2e1065"/><stop offset="1" stop-color="#831843"/></linearGradient>
-<linearGradient id="bolt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fef08a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs>
+<linearGradient id="bolt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fef08a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
+<radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fde68a" stop-opacity=".55"/><stop offset="1" stop-color="#fde68a" stop-opacity="0"/></radialGradient>
+</defs>
 <rect width="320" height="200" fill="url(#bg)"/>
 <g opacity=".18" fill="#fff"><circle cx="40" cy="30" r="3"/><circle cx="280" cy="24" r="3"/><circle cx="300" cy="80" r="2"/><circle cx="18" cy="96" r="2"/></g>
-<g transform="translate(78 0) scale(1 1)">
- <path d="M-58 200 C-58 150 -40 132 0 132 C40 132 58 150 58 200 Z" fill="#1d4ed8"/>
- <path d="M-14 132 L0 152 L14 132 Z" fill="#fff"/><path d="M-4 140 L4 140 L6 176 L0 184 L-6 176 Z" fill="#f59e0b"/>
- <rect x="-10" y="112" width="20" height="24" rx="6" fill="#8d5524"/>
- <ellipse cx="2" cy="84" rx="34" ry="38" fill="#8d5524"/>
- <path d="M-34 80 C-36 48 -8 38 10 42 C32 44 40 62 36 76 C28 64 14 60 -2 62 C-16 64 -26 70 -34 80 Z" fill="#1a1a1a"/>
- <ellipse cx="-30" cy="88" rx="6" ry="9" fill="#8d5524"/>
- <path d="M14 76 Q22 71 30 76" stroke="#1f2937" stroke-width="3.5" fill="none" stroke-linecap="round"/>
- <ellipse cx="22" cy="86" rx="3.6" ry="4.4" fill="#1f2937"/><circle cx="23.2" cy="84.6" r="1.2" fill="#fff"/>
- <path d="M36 90 Q40 98 34 101" stroke="#7a4a2a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
- <path d="M16 108 Q24 112 32 107" stroke="#7a2e1f" stroke-width="3" fill="none" stroke-linecap="round"/>
+<circle cx="160" cy="96" r="56" fill="url(#glow)"/>
+<g transform="translate(84 82) scale(1 1)">
+  <!-- body in side view, chest towards the other student -->
+  <path d="M-38 130 C-42 74 -26 50 4 47 C30 45 46 62 50 90 L54 130 Z" fill="#1d4ed8"/>
+  <path d="M-38 130 C-42 74 -26 50 4 47 C-12 60 -18 90 -16 130 Z" fill="#1e3a8a" opacity=".55"/>
+  <!-- arm bent forward, fist ready -->
+  <path d="M-6 66 C-14 84 -8 104 10 108 L34 104 C40 103 42 96 36 92 L16 92 C10 86 10 76 8 68 Z" fill="#1e3a8a"/>
+  <circle cx="40" cy="98" r="9" fill="#8d5524"/>
+  <!-- neck -->
+  <path d="M-2 26 L18 24 L22 50 L2 52 Z" fill="#6f4120"/>
+  <!-- collar and tie at the front of the chest -->
+  <path d="M-2 47 L22 43 L34 52 L24 60 L14 52 Z" fill="#fff"/>
+  <path d="M24 56 L31 55 L36 84 L31 91 L26 83 Z" fill="#f59e0b"/>
+
+  <!-- head in profile: forehead, nose, lips, chin -->
+  <path d="M-30 -8 C-32 -40 -8 -52 12 -48 C30 -45 38 -30 37 -14 L39 -6 C42 -1 47 4 48 8 C47 12 42 13 40 14
+           C41 17 41 20 39 22 C40 25 39 28 36 30 C34 35 29 38 21 40 C9 42 -1 37 -8 29 C-22 26 -30 12 -30 -8 Z" fill="#8d5524"/>
+  <path d="M-33 -4 C-37 -40 -10 -55 13 -51 C31 -48 39 -35 38 -22 C28 -29 12 -31 -1 -27 C-9 -17 -17 -9 -33 -4 Z" fill="#1a1a1a"/>
+  <!-- ear -->
+  <ellipse cx="-6" cy="2" rx="6" ry="9" fill="#6f4120"/>
+  <path d="M-8 -3 C-4 -1 -4 5 -8 7" stroke="#8d5524" stroke-width="2" fill="none"/>
+  <!-- determined eyebrow and eye, looking straight ahead -->
+  <path d="M17 -15 L33 -12" stroke="#1f1308" stroke-width="4" stroke-linecap="round"/>
+  <path d="M22 -6 Q28 -10 33 -6 Q28 -3 22 -6 Z" fill="#fff"/>
+  <circle cx="29.5" cy="-6" r="2.6" fill="#1f1308"/>
+  <!-- firm mouth -->
+  <path d="M33 24 L40 23" stroke="#5a2414" stroke-width="2.5" stroke-linecap="round"/>
+  
 </g>
-<g transform="translate(242 0) scale(-1 1)">
- <path d="M-58 200 C-58 150 -40 132 0 132 C40 132 58 150 58 200 Z" fill="#be185d"/>
- <path d="M-14 132 L0 152 L14 132 Z" fill="#fff"/><path d="M-4 140 L4 140 L6 176 L0 184 L-6 176 Z" fill="#22d3ee"/>
- <rect x="-10" y="112" width="20" height="24" rx="6" fill="#6b3e1f"/>
- <ellipse cx="2" cy="84" rx="34" ry="38" fill="#6b3e1f"/>
- <path d="M-34 80 C-36 48 -8 38 10 42 C32 44 40 62 36 76 C28 64 14 60 -2 62 C-16 64 -26 70 -34 80 Z" fill="#111"/>
- <ellipse cx="-30" cy="88" rx="6" ry="9" fill="#6b3e1f"/>
- <path d="M14 76 Q22 71 30 76" stroke="#1f2937" stroke-width="3.5" fill="none" stroke-linecap="round"/>
- <ellipse cx="22" cy="86" rx="3.6" ry="4.4" fill="#1f2937"/><circle cx="23.2" cy="84.6" r="1.2" fill="#fff"/>
- <path d="M36 90 Q40 98 34 101" stroke="#7a4a2a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
- <path d="M16 108 Q24 112 32 107" stroke="#7a2e1f" stroke-width="3" fill="none" stroke-linecap="round"/>
+<g transform="translate(236 82) scale(-1 1)">
+  <!-- body in side view, chest towards the other student -->
+  <path d="M-38 130 C-42 74 -26 50 4 47 C30 45 46 62 50 90 L54 130 Z" fill="#be185d"/>
+  <path d="M-38 130 C-42 74 -26 50 4 47 C-12 60 -18 90 -16 130 Z" fill="#831843" opacity=".55"/>
+  <!-- arm bent forward, fist ready -->
+  <path d="M-6 66 C-14 84 -8 104 10 108 L34 104 C40 103 42 96 36 92 L16 92 C10 86 10 76 8 68 Z" fill="#831843"/>
+  <circle cx="40" cy="98" r="9" fill="#6b3e1f"/>
+  <!-- neck -->
+  <path d="M-2 26 L18 24 L22 50 L2 52 Z" fill="#53301a"/>
+  <!-- collar and tie at the front of the chest -->
+  <path d="M-2 47 L22 43 L34 52 L24 60 L14 52 Z" fill="#fff"/>
+  <path d="M24 56 L31 55 L36 84 L31 91 L26 83 Z" fill="#22d3ee"/>
+
+  <!-- head in profile: forehead, nose, lips, chin -->
+  <path d="M-30 -8 C-32 -40 -8 -52 12 -48 C30 -45 38 -30 37 -14 L39 -6 C42 -1 47 4 48 8 C47 12 42 13 40 14
+           C41 17 41 20 39 22 C40 25 39 28 36 30 C34 35 29 38 21 40 C9 42 -1 37 -8 29 C-22 26 -30 12 -30 -8 Z" fill="#6b3e1f"/>
+  <circle cx="-40" cy="-30" r="20" fill="#111"/><path d="M-34 0 C-40 -38 -12 -56 12 -52 C30 -49 39 -36 38 -22 C28 -30 12 -33 0 -29 C-8 -20 -16 -8 -34 0 Z" fill="#111"/>
+  <!-- ear -->
+  <ellipse cx="-6" cy="2" rx="6" ry="9" fill="#53301a"/>
+  <path d="M-8 -3 C-4 -1 -4 5 -8 7" stroke="#6b3e1f" stroke-width="2" fill="none"/>
+  <!-- determined eyebrow and eye, looking straight ahead -->
+  <path d="M17 -15 L33 -12" stroke="#1f1308" stroke-width="4" stroke-linecap="round"/>
+  <path d="M22 -6 Q28 -10 33 -6 Q28 -3 22 -6 Z" fill="#fff"/>
+  <circle cx="29.5" cy="-6" r="2.6" fill="#1f1308"/>
+  <!-- firm mouth -->
+  <path d="M33 24 L40 23" stroke="#5a2414" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="-2" cy="12" r="3.5" fill="#f5c542"/>
 </g>
-<path d="M168 40 L142 104 L162 104 L148 160 L186 86 L164 86 L180 40 Z" fill="url(#bolt)" stroke="#92400e" stroke-width="2"/>
-<text x="160" y="190" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="30" fill="#fff" stroke="#2e1065" stroke-width="5" paint-order="stroke">VS</text></svg>
+<path d="M168 36 L144 98 L162 98 L150 152 L184 82 L164 82 L178 36 Z" fill="url(#bolt)" stroke="#92400e" stroke-width="2"/>
+<text x="160" y="188" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="30" fill="#fff" stroke="#2e1065" stroke-width="5" paint-order="stroke">VS</text>
+</svg>
