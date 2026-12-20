@@ -12,6 +12,7 @@
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/contrib/mhchem.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/contrib/auto-render.min.js"></script>
 <script src="render.js"></script>
+<script src="game-settings-client.js"></script>
 <script src="game-sound.js"></script>
 <style>
 *{box-sizing:border-box}
@@ -120,7 +121,7 @@ input,select{width:100%;padding:12px 14px;border:1px solid var(--line);border-ra
 <body>
 <div class="wrap">
   <div class="top">
-    <div class="brand"><div class="logo">⏱️</div><div>Beat the Clock<small>60 seconds. How many can you get?</small></div></div>
+    <div class="brand"><div class="logo">⏱️</div><div>Beat the Clock<small><span data-game-seconds>60</span> seconds. How many can you get?</small></div></div>
     <div style="display:flex;gap:8px">
       <button class="home" id="soundBtn" type="button" aria-label="Turn sound off">🔊 Sound on</button>
       <a class="home" href="games.html">← <span class="word">Games</span></a>
@@ -141,7 +142,7 @@ input,select{width:100%;padding:12px 14px;border:1px solid var(--line);border-ra
       <div id="setupError" class="error"></div>
       <h2 style="margin-top:20px">How to play</h2>
       <ul class="rules">
-        <li>You have <b>60 seconds</b> in total. Answer quickly!</li>
+        <li>You have <b><span data-game-seconds>60</span> seconds</b> in total. Answer quickly!</li>
         <li>Each correct answer earns <b>10 points</b>.</li>
         <li><b>Streak bonus:</b> after 3 correct in a row, answers are worth <b>×2</b>. After 6 in a row <b>×3</b>, and after 9 <b>×4</b>.</li>
         <li>A wrong answer or a skip resets your streak, but doesn't cost points.</li>
@@ -162,7 +163,7 @@ input,select{width:100%;padding:12px 14px;border:1px solid var(--line);border-ra
   <section id="game" class="hidden">
     <div class="bar" id="bar"><div id="barFill"></div></div>
     <div class="hud">
-      <div class="time" id="time">60</div>
+      <div class="time" id="time" data-game-seconds>60</div>
       <div class="stat"><small>Score</small><b id="score">0</b></div>
       <div class="stat"><small>Streak</small><b id="streak">0</b></div>
       <div class="multi" id="multi">×1</div>
@@ -207,7 +208,7 @@ input,select{width:100%;padding:12px 14px;border:1px solid var(--line);border-ra
 
 <script>
 const $ = id => document.getElementById(id);
-const ROUND_MS = 60000;
+let ROUND_MS = 60000; // set from the round's own length when it starts
 let state = null, current = null, busy = false, endAt = 0, timerId = null, reviewItems = [], finished = false;
 
 function render(text, el, inline){
@@ -289,6 +290,7 @@ $("startBtn").onclick = async () => {
 function startRound(s, q){
   state = s; finished = false; show("game");
   endAt = Date.now() + s.timeLeftMs;
+  ROUND_MS = (s.roundSeconds || 60) * 1000;
   paintStats();
   showQuestion(q);
   clearInterval(timerId);

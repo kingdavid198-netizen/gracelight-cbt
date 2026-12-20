@@ -12,6 +12,7 @@
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/contrib/mhchem.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/contrib/auto-render.min.js"></script>
 <script src="render.js"></script>
+<script src="game-settings-client.js"></script>
 <script src="game-sound.js"></script>
 <style>
 *{box-sizing:border-box}
@@ -139,7 +140,7 @@ input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12
       <div class="subjects" id="subjects"><div style="color:#64748b">Loading…</div></div>
       <div id="setupError" class="error"></div>
       <ul class="rules">
-        <li>Each question has <b>20 seconds</b>. The timer stops while you read the explanation.</li>
+        <li>Each question has <b><span data-game-seconds>20</span> seconds</b>. The timer stops while you read the explanation.</li>
         <li>Score up to <b>5</b>. If scores are tied, the faster player ranks higher.</li>
         <li>Play every day to build your <b>🔥 streak</b>. New questions arrive at midnight.</li>
       </ul>
@@ -155,7 +156,7 @@ input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12
     <div class="hud">
       <span class="pill" id="hudSubject"></span>
       <div class="dots" id="dots"></div>
-      <div class="timer" id="timer"><span id="timerText">20</span></div>
+      <div class="timer" id="timer"><span id="timerText" data-game-seconds>20</span></div>
     </div>
     <div class="question"><div id="qText"></div><img id="qImage" class="hidden" alt="Question diagram"></div>
     <div class="options">
@@ -312,17 +313,18 @@ function showQuestion(q){
     render(q.options[btn.dataset.opt], btn.querySelector(".text"), true);
   });
   if (q.number > 1) Sound.play("question");
-  startTimer(q.secondsLeft);
+  startTimer(q.secondsLeft, q.allowedSeconds);
 }
 
-function startTimer(left){
+function startTimer(left, total){
+  total = Math.max(total || 20, left);
   clearInterval(timerId);
   deadline = Date.now() + left * 1000;
   let last = null;
   const tick = () => {
     const secs = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
     $("timerText").textContent = secs;
-    $("timer").style.setProperty("--pct", Math.round(secs / 20 * 100) + "%");
+    $("timer").style.setProperty("--pct", Math.round(secs / total * 100) + "%");
     $("timer").classList.toggle("low", secs <= 5);
     if (secs <= 5 && secs > 0 && secs !== last && !busy) Sound.play("tick");
     last = secs;

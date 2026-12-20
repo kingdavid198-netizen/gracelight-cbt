@@ -29,8 +29,9 @@ function orderQuestions(questions, random = Math.random) {
     return groups.flat().slice(0, MAX_QUESTIONS);
 }
 
-function answeredInTime(startedAtMs, nowMs) {
-    return nowMs - startedAtMs <= (QUESTION_SECONDS + ANSWER_GRACE_SECONDS) * 1000;
+// `seconds` is the time per question the game started with (admin setting, usually 20).
+function answeredInTime(startedAtMs, nowMs, seconds = QUESTION_SECONDS) {
+    return nowMs - startedAtMs <= (seconds + ANSWER_GRACE_SECONDS) * 1000;
 }
 
 /**

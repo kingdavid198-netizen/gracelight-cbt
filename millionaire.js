@@ -21,14 +21,15 @@ function levelForStep(step) {
 }
 
 // Prize already won after `correctCount` correct answers (0 before the first question).
-function prizeFor(correctCount) {
-    return correctCount > 0 ? LADDER[Math.min(correctCount, TOTAL_STEPS) - 1] : 0;
+// `ladder` is the admin's prize ladder (game-settings.js); the usual one if not given.
+function prizeFor(correctCount, ladder = LADDER) {
+    return correctCount > 0 ? ladder[Math.min(correctCount, TOTAL_STEPS) - 1] : 0;
 }
 
 // What a player takes home after missing the question at `step`: the last safe amount passed.
-function prizeAfterWrong(step) {
+function prizeAfterWrong(step, ladder = LADDER) {
     const passed = SAFE_STEPS.filter(safe => safe < step);
-    return passed.length ? prizeFor(passed[passed.length - 1]) : 0;
+    return passed.length ? prizeFor(passed[passed.length - 1], ladder) : 0;
 }
 
 function shuffle(items, random = Math.random) {

@@ -17,6 +17,8 @@ h1{margin:0;font-size:28px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .game{display:flex;flex-direction:column;border-radius:20px;overflow:hidden;text-decoration:none;color:inherit;
   background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);transition:transform .15s,border-color .15s,box-shadow .15s}
+.game.off{opacity:.55;filter:grayscale(.8);pointer-events:none}
+.game.off .go{background:#64748b;color:#fff}
 .game:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 12px 28px rgba(0,0,0,.35)}
 .game img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:#0b1e3a}
 .game .body{display:flex;flex-direction:column;gap:6px;padding:14px 16px 16px;flex:1}
@@ -53,15 +55,15 @@ h1{margin:0;font-size:28px}
   </div>
 
   <div class="grid">
-    <a class="game millionaire" href="millionaire.html">
+    <a class="game millionaire" href="millionaire.html" data-game="millionaire">
       <img src="/images/games/millionaire.svg" alt="">
       <div class="body">
         <h2>GraceLight Millionaire</h2>
-        <p>Climb 15 questions, from easy to hard, to win ₦5,000,000 in game money. Use your lifelines wisely!</p>
+        <p>Climb 15 questions, from easy to hard, to win <span id="topPrize">₦5,000,000</span><span id="moneyNote"> in game money</span>. Use your lifelines wisely!</p>
         <span class="go">▶ Play</span>
       </div>
     </a>
-    <a class="game clock" href="beat-the-clock.html">
+    <a class="game clock" href="beat-the-clock.html" data-game="clock">
       <img src="/images/games/beat-the-clock.svg" alt="">
       <div class="body">
         <h2>Beat the Clock</h2>
@@ -69,7 +71,7 @@ h1{margin:0;font-size:28px}
         <span class="go">▶ Play</span>
       </div>
     </a>
-    <a class="game friend" href="challenge.html">
+    <a class="game friend" href="challenge.html" data-game="challenge">
       <img src="/images/games/challenge.svg" alt="">
       <div class="body">
         <h2>Challenge a Friend</h2>
@@ -77,7 +79,7 @@ h1{margin:0;font-size:28px}
         <span class="go">▶ Play</span>
       </div>
     </a>
-    <a class="game map" href="map-quiz.html">
+    <a class="game map" href="map-quiz.html" data-game="map">
       <img src="/images/games/map-quiz.svg" alt="">
       <div class="body">
         <h2>Map Quiz</h2>
@@ -85,7 +87,7 @@ h1{margin:0;font-size:28px}
         <span class="go">▶ Play</span>
       </div>
     </a>
-    <a class="game lives" href="three-lives.html">
+    <a class="game lives" href="three-lives.html" data-game="lives">
       <img src="/images/games/three-lives.svg" alt="">
       <div class="body">
         <h2>Three Lives</h2>
@@ -93,7 +95,7 @@ h1{margin:0;font-size:28px}
         <span class="go">▶ Play</span>
       </div>
     </a>
-    <a class="game daily" href="daily-challenge.html">
+    <a class="game daily" href="daily-challenge.html" data-game="daily">
       <img src="/images/games/daily-challenge.svg" alt="">
       <div class="body">
         <h2>Daily Challenge</h2>
@@ -103,5 +105,26 @@ h1{margin:0;font-size:28px}
     </a>
   </div>
 </div>
+<script>
+// The admin can switch games off and change the Millionaire prizes (Games settings).
+fetch("/game/settings", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(data => {
+  if (!data || !data.success) return;
+  document.querySelectorAll("[data-game]").forEach(card => {
+    const game = data.games[card.dataset.game];
+    if (game && !game.enabled) {
+      card.classList.add("off");
+      card.setAttribute("aria-disabled", "true");
+      card.removeAttribute("href");
+      card.querySelector(".go").textContent = "Switched off for now";
+    }
+  });
+  const m = data.millionaire;
+  if (m && m.ladder && m.ladder.length) {
+    const top = m.ladder[m.ladder.length - 1].toLocaleString("en-NG");
+    document.getElementById("topPrize").textContent = m.prizeUnit === "points" ? top + " points" : "₦" + top;
+    document.getElementById("moneyNote").hidden = m.prizeUnit === "points";
+  }
+}).catch(() => {});
+</script>
 </body>
 </html>

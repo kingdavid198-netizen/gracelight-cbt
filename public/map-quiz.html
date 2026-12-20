@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>Map Quiz – GraceLight Games</title>
 <link rel="manifest" href="/manifest.webmanifest">
+<script src="game-settings-client.js"></script>
 <script src="game-sound.js"></script>
 <script src="map-quiz-data.js"></script>
 <style>
@@ -197,7 +198,8 @@ h2{font-size:17px;margin:18px 0 10px;color:#334155}
 <script>
 const $ = id => document.getElementById(id);
 const SVGNS = "http://www.w3.org/2000/svg";
-const QUESTION_SECONDS = 15;
+let QUESTION_SECONDS = 15; // the admin can change this (Games settings)
+if (window.GAME_SETTINGS) window.GAME_SETTINGS.then(d => { if (d && d.games && d.games.map) QUESTION_SECONDS = d.games.map.seconds; });
 const GROUP_SECONDS = 60;
 const MODES = {
   study:   { label: "Study", icon: "📖", desc: "Tap to learn, no score" },

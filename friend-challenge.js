@@ -50,12 +50,13 @@ function pickChallengeQuestions(questions, random = Math.random) {
 }
 
 // Milliseconds counted for one answer: the time taken, capped at the question's time limit.
-function answerTimeMs(startedAtMs, nowMs) {
-    return Math.min(Math.max(0, nowMs - startedAtMs), QUESTION_SECONDS * 1000);
+function answerTimeMs(startedAtMs, nowMs, seconds = QUESTION_SECONDS) {
+    return Math.min(Math.max(0, nowMs - startedAtMs), seconds * 1000);
 }
 
-function answeredInTime(startedAtMs, nowMs) {
-    return nowMs - startedAtMs <= (QUESTION_SECONDS + ANSWER_GRACE_SECONDS) * 1000;
+// `seconds` is the time per question the game started with (admin setting, usually 20).
+function answeredInTime(startedAtMs, nowMs, seconds = QUESTION_SECONDS) {
+    return nowMs - startedAtMs <= (seconds + ANSWER_GRACE_SECONDS) * 1000;
 }
 
 // Higher score first; for equal scores, the quicker player first.

@@ -1,10 +1,19 @@
 // Server routes for the Daily Challenge: five questions per subject per day, the same for everyone.
 
 const rules = require("./daily-challenge");
+const { createGameSettingsStore, startProblem, subjectAllowed } = require("./game-settings");
 
 const RECENT_DAYS = 7; // try not to repeat questions used in the last week
 
-function registerDailyChallengeRoutes(app, { Question, GameSession, DailySet, studentIdentity, databaseReady }) {
+const GAME = "daily";
+
+// The time per question this game started with (older games saved before the setting: the usual time).
+function secondsFor(session) {
+    return session.allowedSeconds || rules.QUESTION_SECONDS;
+}
+
+
+function registerDailyChallengeRoutes(app, { gameSettings = createGameSettingsStore(), Question, GameSession, DailySet, studentIdentity, databaseReady }) {
     async function ready(res) {
         if (await databaseReady) return true;
         res.status(503).json({ success: false, message: "The game is unavailable right now. Please try again shortly." });
@@ -49,7 +58,8 @@ function registerDailyChallengeRoutes(app, { Question, GameSession, DailySet, st
             question: question.question,
             image: question.image || "",
             options: { A: question.optionA, B: question.optionB, C: question.optionC, D: question.optionD },
-            secondsLeft: Math.max(0, Math.ceil(rules.QUESTION_SECONDS - elapsed))
+            allowedSeconds: secondsFor(session),
+            secondsLeft: Math.max(0, Math.ceil(secondsFor(session) - elapsed))
         };
     }
 
@@ -123,7 +133,14 @@ function registerDailyChallengeRoutes(app, { Question, GameSession, DailySet, st
                 { $match: { count: { $gte: rules.QUESTION_COUNT }, _id: { $nin: [null, ""] } } },
                 { $sort: { _id: 1 } }
             ]);
-            res.json({ success: true, date: rules.todayInNigeria(), subjects: groups.map(group => group._id) });
+            const config = await gameSettings.game(GAME);
+            res.json({
+                success: true,
+                date: rules.todayInNigeria(),
+                enabled: config.enabled,
+                seconds: config.seconds,
+                subjects: groups.map(group => group._id).filter(subject => subjectAllowed(config, subject))
+            });
         } catch (error) {
             console.log(error);
             res.status(500).json({ success: false, message: "Unable to load subjects." });
@@ -168,6 +185,9 @@ function registerDailyChallengeRoutes(app, { Question, GameSession, DailySet, st
                 return res.json({ success: true, state: stateFor(current), question: await questionPayload(current) });
             }
 
+            const config = await gameSettings.game(GAME);
+            const problem = startProblem(config, subject);
+            if (problem) return res.status(problem.status).json({ success: false, message: problem.message });
             const set = await todaysSet(subject, date);
             if (!set) return res.status(400).json({ success: false, message: `${subject} needs at least ${rules.QUESTION_COUNT} questions in the bank.` });
             const session = await GameSession.create({
@@ -179,7 +199,7 @@ function registerDailyChallengeRoutes(app, { Question, GameSession, DailySet, st
                 subject,
                 questions: set.questions,
                 questionStartedAt: new Date(),
-                allowedSeconds: rules.QUESTION_SECONDS
+                allowedSeconds: config.seconds
             });
             res.json({ success: true, state: stateFor(session), question: await questionPayload(session) });
         } catch (error) {
@@ -202,7 +222,7 @@ function registerDailyChallengeRoutes(app, { Question, GameSession, DailySet, st
 
             const startedAt = new Date(session.questionStartedAt).getTime();
             const now = Date.now();
-            const inTime = rules.answeredInTime(startedAt, now);
+            const inTime = rules.answeredInTime(startedAt, now, secondsFor(session));
             const typed = typeof req.body.option === "string" ? req.body.option.trim().toUpperCase() : "";
             const chosen = inTime && rules.OPTIONS.includes(typed) ? typed : "";
             const answer = String(question.answer || "").trim().toUpperCase();
@@ -211,7 +231,7 @@ function registerDailyChallengeRoutes(app, { Question, GameSession, DailySet, st
 
             const set = {
                 score: session.score + (correct ? 1 : 0),
-                totalMs: session.totalMs + rules.answerTimeMs(startedAt, now),
+                totalMs: session.totalMs + rules.answerTimeMs(startedAt, now, secondsFor(session)),
                 waitingForNext: !last
             };
             if (last) {

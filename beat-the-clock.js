@@ -42,12 +42,13 @@ function orderQuestions(questions, random = Math.random) {
     return groups.flat().slice(0, MAX_QUESTIONS);
 }
 
-function timeLeftMs(startedAtMs, nowMs) {
-    return Math.max(0, ROUND_SECONDS * 1000 - (nowMs - startedAtMs));
+// `roundSeconds` is the round length the game started with (admin setting, usually 60).
+function timeLeftMs(startedAtMs, nowMs, roundSeconds = ROUND_SECONDS) {
+    return Math.max(0, roundSeconds * 1000 - (nowMs - startedAtMs));
 }
 
-function answeredInTime(startedAtMs, nowMs) {
-    return nowMs - startedAtMs <= (ROUND_SECONDS + ANSWER_GRACE_SECONDS) * 1000;
+function answeredInTime(startedAtMs, nowMs, roundSeconds = ROUND_SECONDS) {
+    return nowMs - startedAtMs <= (roundSeconds + ANSWER_GRACE_SECONDS) * 1000;
 }
 
 /**

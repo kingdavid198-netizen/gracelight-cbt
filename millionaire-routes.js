@@ -2,12 +2,15 @@
 // The correct option stays on the server until the student has answered.
 
 const rules = require("./millionaire");
+const { createGameSettingsStore, startProblem, subjectAllowed } = require("./game-settings");
 
 const START_WINDOW_MS = 10 * 60 * 1000;
 const START_LIMIT = 40; // new games per IP every 10 minutes (a school may share one IP)
 const LEADERBOARD_DAYS = 7;
 
-function registerMillionaireRoutes(app, { Question, GameSession, studentIdentity, databaseReady }) {
+const GAME = "millionaire";
+
+function registerMillionaireRoutes(app, { gameSettings = createGameSettingsStore(), Question, GameSession, studentIdentity, databaseReady }) {
     const startBuckets = new Map();
 
     function allowStart(ip, now = Date.now()) {
@@ -28,6 +31,15 @@ function registerMillionaireRoutes(app, { Question, GameSession, studentIdentity
         return false;
     }
 
+    async function currentLadder() {
+        return (await gameSettings.get()).millionaire.ladder;
+    }
+
+    // The time per question this game started with (admin setting, usually 30 seconds).
+    function baseSeconds(session) {
+        return session.allowedSeconds || rules.QUESTION_SECONDS;
+    }
+
     function validId(id) {
         return typeof id === "string" && /^[a-f0-9]{24}$/i.test(id);
     }
@@ -37,23 +49,24 @@ function registerMillionaireRoutes(app, { Question, GameSession, studentIdentity
         return Math.max(0, Math.ceil(session.allowedSeconds - elapsed));
     }
 
-    async function questionPayload(session) {
+    async function questionPayload(session, ladder) {
         const question = await Question.findById(session.questions[session.step - 1]).lean();
         if (!question) return null;
         return {
             step: session.step,
             level: rules.levelForStep(session.step),
-            prize: rules.prizeFor(session.step),
+            prize: rules.prizeFor(session.step, ladder),
             question: question.question,
             image: question.image || "",
             options: { A: question.optionA, B: question.optionB, C: question.optionC, D: question.optionD },
             hidden: session.hiddenOptions || [],
-            allowedSeconds: session.allowedSeconds,
+            // After the "+30s" lifeline there can be more time left than the usual time per question.
+            allowedSeconds: Math.max(session.allowedSeconds, secondsLeft(session)),
             secondsLeft: secondsLeft(session)
         };
     }
 
-    function stateFor(session) {
+    function stateFor(session, ladder) {
         return {
             sessionId: String(session._id),
             playerName: session.playerName,
@@ -61,7 +74,7 @@ function registerMillionaireRoutes(app, { Question, GameSession, studentIdentity
             status: session.status,
             step: session.step,
             winnings: session.winnings,
-            banked: rules.prizeFor(session.step - 1),
+            banked: rules.prizeFor(session.step - 1, ladder),
             lifelinesUsed: session.lifelinesUsed
         };
     }
@@ -107,10 +120,15 @@ function registerMillionaireRoutes(app, { Question, GameSession, studentIdentity
                 { $match: { count: { $gte: rules.TOTAL_STEPS }, _id: { $nin: [null, ""] } } },
                 { $sort: { _id: 1 } }
             ]);
+            const settings = await gameSettings.get();
+            const config = settings.games.millionaire;
             res.json({
                 success: true,
-                subjects: groups.map(group => ({ subject: group._id, count: group.count })),
-                ladder: rules.LADDER,
+                enabled: config.enabled,
+                seconds: config.seconds,
+                subjects: groups.filter(group => subjectAllowed(config, group._id)).map(group => ({ subject: group._id, count: group.count })),
+                ladder: settings.millionaire.ladder,
+                prizeUnit: settings.millionaire.prizeUnit,
                 safeSteps: rules.SAFE_STEPS
             });
         } catch (error) {
@@ -127,6 +145,9 @@ function registerMillionaireRoutes(app, { Question, GameSession, studentIdentity
             }
             const subject = typeof req.body.subject === "string" ? req.body.subject.trim() : "";
             if (!subject) return res.status(400).json({ success: false, message: "Choose a subject." });
+            const config = await gameSettings.game(GAME);
+            const problem = startProblem(config, subject);
+            if (problem) return res.status(problem.status).json({ success: false, message: problem.message });
 
             const identity = await studentIdentity.resolve(req, req.body.playerName);
             if (!identity.ok) return res.status(identity.status).json({ success: false, message: identity.message });
@@ -146,10 +167,11 @@ function registerMillionaireRoutes(app, { Question, GameSession, studentIdentity
                 signedIn: identity.signedIn,
                 subject,
                 questions: picked,
-                allowedSeconds: rules.QUESTION_SECONDS,
+                allowedSeconds: config.seconds,
                 questionStartedAt: new Date()
             });
-            res.json({ success: true, state: stateFor(session), question: await questionPayload(session) });
+            const ladder = await currentLadder();
+            res.json({ success: true, state: stateFor(session, ladder), question: await questionPayload(session, ladder) });
         } catch (error) {
             console.log(error);
             res.status(500).json({ success: false, message: "Unable to start the game." });
@@ -162,10 +184,11 @@ function registerMillionaireRoutes(app, { Question, GameSession, studentIdentity
             if (!await ready(res)) return;
             const session = await loadPlaying(req, res);
             if (!session) return;
+            const ladder = await currentLadder();
             if (session.status !== "playing") {
-                return res.json({ success: true, state: stateFor(session), review: await reviewFor(session) });
+                return res.json({ success: true, state: stateFor(session, ladder), review: await reviewFor(session) });
             }
-            res.json({ success: true, state: stateFor(session), question: await questionPayload(session) });
+            res.json({ success: true, state: stateFor(session, ladder), question: await questionPayload(session, ladder) });
         } catch (error) {
             console.log(error);
             res.status(500).json({ success: false, message: "Unable to load the game." });
@@ -194,6 +217,7 @@ function registerMillionaireRoutes(app, { Question, GameSession, studentIdentity
             const answer = String(question.answer || "").trim().toUpperCase();
             const correct = chosen !== "" && chosen === answer;
 
+            const ladder = await currentLadder();
             const update = {
                 $push: { answers: { question: question._id, step, chosen, correct } },
                 $set: { hiddenOptions: [] }
@@ -202,14 +226,15 @@ function registerMillionaireRoutes(app, { Question, GameSession, studentIdentity
             let winnings = session.winnings;
             if (!correct) {
                 status = "lost";
-                winnings = rules.prizeAfterWrong(step);
+                winnings = rules.prizeAfterWrong(step, ladder);
             } else if (step === rules.TOTAL_STEPS) {
                 status = "won";
-                winnings = rules.prizeFor(step);
+                winnings = rules.prizeFor(step, ladder);
             } else {
-                winnings = rules.prizeFor(step);
+                winnings = rules.prizeFor(step, ladder);
                 update.$set.step = step + 1;
-                update.$set.allowedSeconds = rules.QUESTION_SECONDS;
+                // Each new question gets the time this game started with.
+                update.$set.allowedSeconds = baseSeconds(session);
                 update.$set.questionStartedAt = new Date();
             }
             update.$set.status = status;
@@ -231,8 +256,8 @@ function registerMillionaireRoutes(app, { Question, GameSession, studentIdentity
                 timedOut: !inTime || typed === "",
                 answer,
                 explanation: question.explanation || "",
-                state: stateFor(saved),
-                next: status === "playing" ? await questionPayload(saved) : null,
+                state: stateFor(saved, ladder),
+                next: status === "playing" ? await questionPayload(saved, ladder) : null,
                 review: status === "playing" ? null : await reviewFor(saved)
             });
         } catch (error) {
@@ -257,7 +282,8 @@ function registerMillionaireRoutes(app, { Question, GameSession, studentIdentity
                 const question = await Question.findById(session.questions[session.step - 1], { answer: 1 }).lean();
                 set.hiddenOptions = rules.fiftyFifty(String(question && question.answer || "").trim().toUpperCase());
             } else if (type === "time") {
-                set.allowedSeconds = session.allowedSeconds + rules.EXTRA_SECONDS;
+                // 30 more seconds for this question only: its timer is treated as starting 30 seconds later.
+                set.questionStartedAt = new Date(new Date(session.questionStartedAt).getTime() + rules.EXTRA_SECONDS * 1000);
             } else {
                 const pool = await Question.find({ subject: session.subject }, { _id: 1, difficulty: 1 }).lean();
                 const used = [...session.questions, ...session.answers.map(answer => answer.question)];
@@ -267,7 +293,7 @@ function registerMillionaireRoutes(app, { Question, GameSession, studentIdentity
                 questions[session.step - 1] = replacement;
                 set.questions = questions;
                 set.hiddenOptions = [];
-                set.allowedSeconds = rules.QUESTION_SECONDS;
+                set.allowedSeconds = baseSeconds(session);
                 set.questionStartedAt = new Date();
             }
 
@@ -277,7 +303,8 @@ function registerMillionaireRoutes(app, { Question, GameSession, studentIdentity
                 { new: true }
             );
             if (!saved) return res.status(409).json({ success: false, message: "That lifeline could not be used now." });
-            res.json({ success: true, state: stateFor(saved), question: await questionPayload(saved) });
+            const ladder = await currentLadder();
+            res.json({ success: true, state: stateFor(saved, ladder), question: await questionPayload(saved, ladder) });
         } catch (error) {
             console.log(error);
             res.status(500).json({ success: false, message: "Unable to use that lifeline." });
@@ -291,9 +318,10 @@ function registerMillionaireRoutes(app, { Question, GameSession, studentIdentity
             const session = await loadPlaying(req, res);
             if (!session) return;
             if (session.status !== "playing") return res.status(409).json({ success: false, message: "This game has already ended." });
+            const ladder = await currentLadder();
             const saved = await GameSession.findOneAndUpdate(
                 { _id: session._id, status: "playing", step: session.step },
-                { $set: { status: "walked", winnings: rules.prizeFor(session.step - 1), finishedAt: new Date(), hiddenOptions: [] } },
+                { $set: { status: "walked", winnings: rules.prizeFor(session.step - 1, ladder), finishedAt: new Date(), hiddenOptions: [] } },
                 { new: true }
             );
             if (!saved) return res.status(409).json({ success: false, message: "This game has already ended." });
@@ -313,7 +341,7 @@ function registerMillionaireRoutes(app, { Question, GameSession, studentIdentity
                     explanation: question.explanation || ""
                 });
             }
-            res.json({ success: true, state: stateFor(saved), review });
+            res.json({ success: true, state: stateFor(saved, ladder), review });
         } catch (error) {
             console.log(error);
             res.status(500).json({ success: false, message: "Unable to end the game." });

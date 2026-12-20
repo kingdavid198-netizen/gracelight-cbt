@@ -1,12 +1,21 @@
 // Server routes for the Three Lives game. The server keeps the answers, lives and score.
 
 const rules = require("./three-lives");
+const { createGameSettingsStore, startProblem, subjectAllowed } = require("./game-settings");
 
 const START_WINDOW_MS = 10 * 60 * 1000;
 const START_LIMIT = 60; // new games per IP every 10 minutes (a school may share one IP)
 const LEADERBOARD_DAYS = 7;
 
-function registerThreeLivesRoutes(app, { Question, GameSession, studentIdentity, databaseReady }) {
+const GAME = "lives";
+
+// The time per question this game started with (older games saved before the setting: the usual time).
+function secondsFor(session) {
+    return session.allowedSeconds || rules.QUESTION_SECONDS;
+}
+
+
+function registerThreeLivesRoutes(app, { gameSettings = createGameSettingsStore(), Question, GameSession, studentIdentity, databaseReady }) {
     const startBuckets = new Map();
 
     function allowStart(ip, now = Date.now()) {
@@ -47,7 +56,8 @@ function registerThreeLivesRoutes(app, { Question, GameSession, studentIdentity,
             question: question.question,
             image: question.image || "",
             options: { A: question.optionA, B: question.optionB, C: question.optionC, D: question.optionD },
-            secondsLeft: Math.max(0, Math.ceil(rules.QUESTION_SECONDS - elapsed))
+            allowedSeconds: secondsFor(session),
+            secondsLeft: Math.max(0, Math.ceil(secondsFor(session) - elapsed))
         };
     }
 
@@ -100,7 +110,13 @@ function registerThreeLivesRoutes(app, { Question, GameSession, studentIdentity,
                 { $match: { count: { $gte: rules.MIN_QUESTIONS }, _id: { $nin: [null, ""] } } },
                 { $sort: { _id: 1 } }
             ]);
-            res.json({ success: true, subjects: groups.map(group => ({ subject: group._id, count: group.count })) });
+            const config = await gameSettings.game(GAME);
+            res.json({
+                success: true,
+                enabled: config.enabled,
+                seconds: config.seconds,
+                subjects: groups.filter(group => subjectAllowed(config, group._id)).map(group => ({ subject: group._id, count: group.count }))
+            });
         } catch (error) {
             console.log(error);
             res.status(500).json({ success: false, message: "Unable to load subjects." });
@@ -113,6 +129,9 @@ function registerThreeLivesRoutes(app, { Question, GameSession, studentIdentity,
             if (!allowStart(req.ip)) return res.status(429).json({ success: false, message: "Too many games started. Please wait a few minutes." });
             const subject = typeof req.body.subject === "string" ? req.body.subject.trim() : "";
             if (!subject) return res.status(400).json({ success: false, message: "Choose a subject." });
+            const config = await gameSettings.game(GAME);
+            const problem = startProblem(config, subject);
+            if (problem) return res.status(problem.status).json({ success: false, message: problem.message });
             const identity = await studentIdentity.resolve(req, req.body.playerName);
             if (!identity.ok) return res.status(identity.status).json({ success: false, message: identity.message });
 
@@ -130,7 +149,7 @@ function registerThreeLivesRoutes(app, { Question, GameSession, studentIdentity,
                 questions: ordered,
                 lives: rules.START_LIVES,
                 questionStartedAt: new Date(),
-                allowedSeconds: rules.QUESTION_SECONDS
+                allowedSeconds: config.seconds
             });
             res.json({ success: true, state: stateFor(session), question: await questionPayload(session) });
         } catch (error) {
@@ -151,7 +170,7 @@ function registerThreeLivesRoutes(app, { Question, GameSession, studentIdentity,
             const question = await Question.findById(session.questions[number - 1]).lean();
             if (!question) return res.status(500).json({ success: false, message: "This question is no longer in the bank." });
 
-            const inTime = rules.answeredInTime(new Date(session.questionStartedAt).getTime(), Date.now());
+            const inTime = rules.answeredInTime(new Date(session.questionStartedAt).getTime(), Date.now(), secondsFor(session));
             const typed = typeof req.body.option === "string" ? req.body.option.trim().toUpperCase() : "";
             const chosen = inTime && rules.OPTIONS.includes(typed) ? typed : "";
             const answer = String(question.answer || "").trim().toUpperCase();

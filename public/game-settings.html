@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Games Settings - GraceLight CBT</title>
+    <style>
+        :root { font-family: Arial, sans-serif; color: #172033; background: #f3f6fb; }
+        body { margin: 0; padding: 24px 24px 110px; }
+        main { max-width: 1000px; margin: auto; }
+        h1, h2 { color: #1e3a8a; }
+        h2 { margin: 0; font-size: 20px; }
+        section { background: white; border: 1px solid #d8deea; border-radius: 12px; padding: 20px; margin: 18px 0; }
+        section.off { background: #f8fafc; }
+        button, input { font: inherit; }
+        button { border: 0; border-radius: 999px; background: #1d4ed8; color: white; cursor: pointer; padding: 10px 18px; font-weight: 700; }
+        button.secondary { background: white; color: #334155; border: 1px solid #cbd5e1; }
+        button:disabled { opacity: .5; cursor: default; }
+        input[type="number"], input.amount { border: 1px solid #aeb8ca; border-radius: 8px; padding: 8px 10px; }
+        input[type="number"] { width: 90px; }
+        .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+        .intro { color: #475569; line-height: 1.6; margin: 6px 0 0; }
+        .game-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .grid { display: grid; grid-template-columns: 240px 1fr; gap: 22px; margin-top: 16px; }
+        @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+        .label { font-weight: 700; color: #334155; font-size: 14px; display: block; margin-bottom: 8px; }
+        .hint { color: #64748b; font-size: 12px; margin-top: 5px; }
+        .muted { color: #64748b; font-size: 14px; }
+        .switch { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 700; font-size: 14px; }
+        .switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+        .switch .track { width: 48px; height: 28px; border-radius: 999px; background: #cbd5e1; position: relative; transition: background .15s; }
+        .switch .track::after { content: ""; position: absolute; left: 4px; top: 4px; width: 20px; height: 20px; border-radius: 50%; background: white; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .15s; }
+        .switch input:checked + .track { background: #16a34a; }
+        .switch input:checked + .track::after { transform: translateX(20px); }
+        .switch input:focus-visible + .track { outline: 3px solid #93c5fd; }
+        .on-text { color: #15803d; } .off-text { color: #64748b; }
+        .radios { display: flex; flex-wrap: wrap; gap: 16px; font-size: 14px; }
+        .radios label { display: inline-flex; gap: 6px; align-items: center; }
+        .subject-list { margin-top: 10px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 8px; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 2px; max-height: 260px; overflow-y: auto; }
+        .subject-list label { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; font-size: 14px; }
+        .subject-list label:hover { background: #f8fafc; }
+        .subject-list .count { margin-left: auto; font-size: 12px; color: #94a3b8; }
+        .subject-list .count.few { color: #d97706; }
+        .warn { margin-top: 8px; background: #fffbeb; color: #92400e; border-radius: 8px; padding: 8px 10px; font-size: 13px; }
+        .prizes { border-top: 1px solid #eef2f7; margin-top: 20px; padding-top: 16px; }
+        .unit-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+        .unit-buttons button { background: white; color: #334155; border: 1px solid #cbd5e1; }
+        .unit-buttons button.chosen { background: #1e3a8a; color: white; border-color: #1e3a8a; }
+        .ladder { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; margin-top: 10px; }
+        .ladder label { font-size: 12px; font-weight: 700; color: #64748b; }
+        .ladder label.safe { color: #d97706; }
+        .ladder input { width: 100%; box-sizing: border-box; margin-top: 4px; }
+        .ladder small { display: block; color: #94a3b8; font-size: 11px; margin-top: 2px; }
+        .savebar { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,.96); border-top: 1px solid #d8deea; box-shadow: 0 -6px 20px rgba(15,23,42,.08); }
+        .savebar div { max-width: 1000px; margin: auto; padding: 14px 24px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+        .status { font-size: 14px; }
+        .status.ok { color: #15803d; } .status.error { color: #b91c1c; } .status.pending { color: #b45309; }
+    </style>
+</head>
+<body>
+<main>
+    <div class="toolbar">
+        <h1>🎮 Games settings</h1>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a href="games.html" target="_blank" rel="noopener"><button type="button" class="secondary">Open the Games page ↗</button></a>
+            <button id="backButton" class="secondary" type="button">Back to dashboard</button>
+        </div>
+    </div>
+    <p class="intro">Switch games on or off, change how much time students get, and choose the subjects for each game. Changes apply to new games straight away; games already being played finish with their old timing. To keep the weekly leaderboards fair, it is best to change timings at the start of a week. Sound is not set here: each student turns it on or off with the 🔊 button in the game.</p>
+    <div id="games"><section><p class="muted">Loading game settings…</p></section></div>
+</main>
+
+<div class="savebar"><div>
+    <button id="saveButton" type="button" disabled>Save settings</button>
+    <button id="resetButton" type="button" class="secondary" disabled>Back to usual settings</button>
+    <span id="status" class="status" role="status" aria-live="polite"></span>
+</div></div>
+
+<script>
+const adminLoginPath = "/admin-login.html";
+const ICONS = { millionaire: "💰", clock: "⏱️", challenge: "🤝", map: "🗺️", lives: "❤️", daily: "📅" };
+const SAFE_STEPS = [5, 10];
+let settings = null, defaults = null, games = [], subjects = [], savedJson = "", ladderText = [];
+document.documentElement.style.visibility = "hidden";
+
+async function adminFetch(input, options = {}) {
+    const response = await fetch(input, { ...options, credentials: "same-origin", cache: "no-store" });
+    if (response.status === 401) {
+        window.location.replace(adminLoginPath);
+        throw new Error("Admin session expired");
+    }
+    return response;
+}
+
+function escapeHTML(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[c]);
+}
+
+function draft() {
+    const copy = JSON.parse(JSON.stringify(settings));
+    copy.millionaire.ladder = ladderText.map(value => Number(String(value).replace(/[^0-9]/g, "")));
+    return copy;
+}
+
+function prizeLabel(value) {
+    if (!Number.isFinite(value) || value <= 0) return "—";
+    return settings.millionaire.prizeUnit === "points" ? value.toLocaleString("en-NG") + " points" : "₦" + value.toLocaleString("en-NG");
+}
+
+function setStatus(text, kind) {
+    const el = document.getElementById("status");
+    el.textContent = text || "";
+    el.className = "status" + (kind ? " " + kind : "");
+}
+
+function refreshBar(message, kind) {
+    const unsaved = JSON.stringify(draft()) !== savedJson;
+    document.getElementById("saveButton").disabled = !unsaved;
+    document.getElementById("resetButton").disabled = false;
+    if (message) setStatus(message, kind);
+    else setStatus(unsaved ? "You have changes that aren't saved yet." : "", unsaved ? "pending" : "");
+}
+
+function render() {
+    const wrap = document.getElementById("games");
+    wrap.innerHTML = games.map(info => {
+        const config = settings.games[info.key];
+        const onlySome = config.subjects.length > 0;
+        const usable = subjects.filter(s => s.questions >= info.minQuestions).length;
+        const tooFew = subjects.filter(s => config.subjects.includes(s.name) && s.questions < info.minQuestions).map(s => s.name);
+        let subjectHtml = `<p class="muted">Map Quiz uses the maps (Nigeria and the continents), not the question bank.</p>`;
+        if (info.usesSubjects) {
+            subjectHtml = `
+                <span class="label">Subjects</span>
+                <div class="radios">
+                    <label><input type="radio" name="${info.key}-subjects" data-all="${info.key}" ${onlySome ? "" : "checked"}> All subjects with at least ${info.minQuestions} questions (${usable} now)</label>
+                    <label><input type="radio" name="${info.key}-subjects" data-some="${info.key}" ${onlySome ? "checked" : ""}> Only the subjects I choose</label>
+                </div>
+                ${onlySome ? `<div class="subject-list">${subjects.map(s => `
+                    <label><input type="checkbox" data-subject-game="${info.key}" value="${escapeHTML(s.name)}" ${config.subjects.includes(s.name) ? "checked" : ""}>
+                    ${escapeHTML(s.name)}<span class="count ${s.questions < info.minQuestions ? "few" : ""}">${s.questions} questions</span></label>`).join("")}</div>` : ""}
+                ${tooFew.length ? `<p class="warn">${tooFew.map(escapeHTML).join(", ")} ${tooFew.length === 1 ? "has" : "have"} fewer than ${info.minQuestions} questions, so students won't see ${tooFew.length === 1 ? "it" : "them"} in this game until more questions are added.</p>` : ""}`;
+        }
+        let prizeHtml = "";
+        if (info.key === "millionaire") {
+            const unit = settings.millionaire.prizeUnit;
+            prizeHtml = `
+                <div class="prizes">
+                    <span class="label">Prizes</span>
+                    <div class="unit-buttons">
+                        <button type="button" data-unit="naira" class="${unit === "naira" ? "chosen" : ""}">₦ Naira (game money)</button>
+                        <button type="button" data-unit="points" class="${unit === "points" ? "chosen" : ""}">Points</button>
+                    </div>
+                    <span class="label" style="margin-top:16px">Prize ladder</span>
+                    <div class="hint">Each amount must be bigger than the one before. ★ marks the safe amounts students keep after a wrong answer.</div>
+                    <div class="ladder">${ladderText.map((value, i) => `
+                        <label class="${SAFE_STEPS.includes(i + 1) ? "safe" : ""}">Question ${i + 1}${SAFE_STEPS.includes(i + 1) ? " ★" : ""}
+                            <input class="amount" inputmode="numeric" data-ladder="${i}" value="${escapeHTML(value)}">
+                            <small data-ladder-label="${i}">${prizeLabel(Number(String(value).replace(/[^0-9]/g, "")))}</small>
+                        </label>`).join("")}</div>
+                </div>`;
+        }
+        return `
+            <section class="${config.enabled ? "" : "off"}">
+                <div class="game-head">
+                    <h2>${ICONS[info.key]} ${escapeHTML(info.name)}</h2>
+                    <label class="switch"><span class="${config.enabled ? "on-text" : "off-text"}">${config.enabled ? "On" : "Off"}</span>
+                        <input type="checkbox" data-enabled="${info.key}" ${config.enabled ? "checked" : ""} aria-label="${escapeHTML(info.name)} on or off"><span class="track"></span></label>
+                </div>
+                ${config.enabled ? "" : `<p class="muted">Students see this game as "switched off" and can't start it.</p>`}
+                <div class="grid">
+                    <div>
+                        <label class="label" for="secs-${info.key}">${escapeHTML(info.timeLabel)}</label>
+                        <input id="secs-${info.key}" type="number" min="${info.minSeconds}" max="${info.maxSeconds}" step="1" data-seconds="${info.key}" value="${config.seconds}"> <span class="muted">seconds</span>
+                        <div class="hint">${info.minSeconds}–${info.maxSeconds}. Usual: ${info.defaultSeconds}.</div>
+                    </div>
+                    <div>${subjectHtml}</div>
+                </div>
+                ${prizeHtml}
+            </section>`;
+    }).join("");
+}
+
+document.getElementById("games").addEventListener("change", event => {
+    const t = event.target;
+    if (t.dataset.enabled) { settings.games[t.dataset.enabled].enabled = t.checked; render(); }
+    else if (t.dataset.seconds) { settings.games[t.dataset.seconds].seconds = Math.round(Number(t.value)); }
+    else if (t.dataset.all) { settings.games[t.dataset.all].subjects = []; render(); }
+    else if (t.dataset.some) {
+        const info = games.find(g => g.key === t.dataset.some);
+        const first = subjects.find(s => s.questions >= info.minQuestions) || subjects[0];
+        settings.games[t.dataset.some].subjects = first ? [first.name] : [];
+        render();
+    } else if (t.dataset.subjectGame) {
+        const config = settings.games[t.dataset.subjectGame];
+        config.subjects = t.checked ? [...new Set([...config.subjects, t.value])].sort() : config.subjects.filter(name => name !== t.value);
+        render();
+    }
+    refreshBar();
+});
+
+document.getElementById("games").addEventListener("input", event => {
+    const t = event.target;
+    if (t.dataset.seconds) settings.games[t.dataset.seconds].seconds = Math.round(Number(t.value));
+    if (t.dataset.ladder !== undefined) {
+        ladderText[Number(t.dataset.ladder)] = t.value;
+        const label = document.querySelector(`[data-ladder-label="${t.dataset.ladder}"]`);
+        if (label) label.textContent = prizeLabel(Number(String(t.value).replace(/[^0-9]/g, "")));
+    }
+    refreshBar();
+});
+
+document.getElementById("games").addEventListener("click", event => {
+    const button = event.target.closest("[data-unit]");
+    if (!button) return;
+    settings.millionaire.prizeUnit = button.dataset.unit;
+    render();
+    refreshBar();
+});
+
+document.getElementById("saveButton").addEventListener("click", async () => {
+    const button = document.getElementById("saveButton");
+    button.disabled = true;
+    button.textContent = "Saving…";
+    try {
+        const response = await adminFetch("/admin/game-settings", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(draft())
+        });
+        const payload = await response.json().catch(() => null);
+        if (!response.ok || !payload || !payload.success) throw new Error((payload && payload.message) || "Unable to save. Please try again.");
+        use(payload.settings);
+        savedJson = JSON.stringify(payload.settings);
+        render();
+        refreshBar("Saved. New games use these settings straight away.", "ok");
+    } catch (error) {
+        refreshBar(error.message, "error");
+    } finally {
+        button.textContent = "Save settings";
+    }
+});
+
+document.getElementById("resetButton").addEventListener("click", () => {
+    use(JSON.parse(JSON.stringify(defaults)));
+    render();
+    refreshBar("Usual settings restored on this page. Press Save to use them.", "ok");
+});
+
+document.getElementById("backButton").addEventListener("click", () => { window.location.href = "admin-dashboard.html"; });
+
+function use(next) {
+    settings = next;
+    ladderText = next.millionaire.ladder.map(String);
+}
+
+async function start() {
+    try {
+        const session = await adminFetch("/admin/session");
+        if (!session.ok) throw new Error("Unable to verify admin session");
+        document.documentElement.style.visibility = "";
+    } catch (error) {
+        window.location.replace(adminLoginPath);
+        return;
+    }
+    try {
+        const response = await adminFetch("/admin/game-settings");
+        const payload = await response.json().catch(() => null);
+        if (!response.ok || !payload || !payload.success) throw new Error((payload && payload.message) || "Unable to load the game settings.");
+        use(payload.settings);
+        savedJson = JSON.stringify(payload.settings);
+        defaults = payload.defaults;
+        games = payload.games;
+        subjects = payload.subjects;
+        render();
+        refreshBar();
+    } catch (error) {
+        document.getElementById("games").innerHTML = `<section><p class="status error">${escapeHTML(error.message)}</p></section>`;
+    }
+}
+start();
+</script>
+</body>
+</html>

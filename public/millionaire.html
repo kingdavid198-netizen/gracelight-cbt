@@ -12,6 +12,7 @@
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/contrib/mhchem.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/contrib/auto-render.min.js"></script>
 <script src="render.js"></script>
+<script src="game-settings-client.js"></script>
 <script src="game-sound.js"></script>
 <style>
 *{box-sizing:border-box}
@@ -163,7 +164,7 @@ input,select{width:100%;padding:12px 14px;border:1px solid var(--line);border-ra
     <div class="card">
       <img class="hero-art" src="/images/games/millionaire.svg" alt="">
       <h1>GraceLight Millionaire</h1>
-      <p style="color:#475569;margin:0 0 6px">Answer 15 questions from your subject to win ₦5,000,000 in game money.</p>
+      <p style="color:#475569;margin:0 0 6px">Answer 15 questions from your subject to win <span id="topPrize">₦5,000,000</span><span id="moneyNote"> in game money</span>.</p>
       <label for="playerName">Your name</label>
       <input id="playerName" autocomplete="name" placeholder="Enter your name">
       <label for="subject">Subject</label>
@@ -173,8 +174,8 @@ input,select{width:100%;padding:12px 14px;border:1px solid var(--line);border-ra
       <h2 style="margin-top:20px">How to play</h2>
       <ul class="rules">
         <li>Questions 1–5 are <b>easy</b>, 6–10 <b>medium</b> and 11–15 <b>hard</b>.</li>
-        <li>You have <b>30 seconds</b> for each question.</li>
-        <li>A wrong answer ends the game. You keep the last <b>safe amount</b> you passed: <b>₦50,000</b> after question 5 and <b>₦500,000</b> after question 10.</li>
+        <li>You have <b><span data-game-seconds>30</span> seconds</b> for each question.</li>
+        <li>A wrong answer ends the game. You keep the last <b>safe amount</b> you passed: <b id="safe5">₦50,000</b> after question 5 and <b id="safe10">₦500,000</b> after question 10.</li>
         <li>You can <b>stop and keep</b> your winnings at any time.</li>
         <li>Lifelines, once each: <b>50:50</b> removes two wrong options, <b>Swap</b> changes the question, <b>+30s</b> adds time.</li>
         <li>After every answer, read the explanation. That's where the learning happens!</li>
@@ -193,7 +194,7 @@ input,select{width:100%;padding:12px 14px;border:1px solid var(--line);border-ra
       <div class="hud">
         <span class="pill" id="hudSubject"></span>
         <span class="pill" id="hudStep"></span>
-        <div class="timer" id="timer"><span id="timerText">30</span></div>
+        <div class="timer" id="timer"><span id="timerText" data-game-seconds>30</span></div>
       </div>
       <div class="playing-for">Playing for <b id="playingFor"></b> · Won so far <span id="banked"></span></div>
       <div class="question"><div id="qText"></div><img id="qImage" class="hidden" alt="Question diagram"></div>
@@ -241,7 +242,11 @@ input,select{width:100%;padding:12px 14px;border:1px solid var(--line);border-ra
 
 <script>
 const $ = id => document.getElementById(id);
-const naira = n => "₦" + Number(n || 0).toLocaleString("en-NG");
+// Prizes are ₦ game money, or points if the admin chose points (Games settings).
+let prizeUnit = "naira";
+const naira = n => prizeUnit === "points"
+  ? Number(n || 0).toLocaleString("en-NG") + " pts"
+  : "₦" + Number(n || 0).toLocaleString("en-NG");
 let ladder = [], safeSteps = [5, 10];
 let state = null, current = null, timerId = null, deadline = 0, busy = false, pendingNext = null, pendingEnd = null;
 
@@ -287,7 +292,11 @@ async function api(url, body){
 async function loadSetup(){
   try {
     const data = await api("/game/millionaire/subjects");
-    ladder = data.ladder; safeSteps = data.safeSteps;
+    ladder = data.ladder; safeSteps = data.safeSteps; prizeUnit = data.prizeUnit || "naira";
+    $("topPrize").textContent = naira(ladder[ladder.length - 1]);
+    $("moneyNote").hidden = prizeUnit === "points";
+    $("safe5").textContent = naira(ladder[4]); $("safe10").textContent = naira(ladder[9]);
+    $("walkBtn").textContent = "Stop & keep " + naira(0);
     const sel = $("subject");
     if (!data.subjects.length){ sel.innerHTML = '<option value="">No subject has enough questions yet</option>'; }
     else {

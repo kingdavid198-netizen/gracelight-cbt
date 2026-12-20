@@ -46,6 +46,9 @@ const Challenge = require("./Challenge");
 const { registerFriendChallengeRoutes } = require("./friend-challenge-routes");
 const { registerThreeLivesRoutes } = require("./three-lives-routes");
 const DailySet = require("./DailySet");
+const GameSetting = require("./GameSetting");
+const { createGameSettingsStore } = require("./game-settings");
+const { registerGameSettingsRoutes } = require("./game-settings-routes");
 const { registerDailyChallengeRoutes } = require("./daily-challenge-routes");
 const cloudinary = require("./cloudinary");
 
@@ -177,11 +180,14 @@ registerSiteImageRoutes(app, { adminAuth, cloudinary, publicDir: path.join(__dir
 const studentAuth = createStudentAuth({ Student });
 registerStudentAuthRoutes(app, studentAuth);
 const studentIdentity = createStudentIdentity({ Student, studentAuth, normalizeStudentKey });
-registerMillionaireRoutes(app, { Question, GameSession, studentIdentity, databaseReady });
-registerBeatTheClockRoutes(app, { Question, GameSession, studentIdentity, databaseReady });
-registerFriendChallengeRoutes(app, { Question, GameSession, Challenge, studentIdentity, databaseReady });
-registerThreeLivesRoutes(app, { Question, GameSession, studentIdentity, databaseReady });
-registerDailyChallengeRoutes(app, { Question, GameSession, DailySet, studentIdentity, databaseReady });
+// Play Games settings from the admin (on/off, timings, subjects, Millionaire prizes).
+const gameSettings = createGameSettingsStore({ GameSetting });
+registerGameSettingsRoutes(app, { gameSettings, adminAuth, Question, databaseReady });
+registerMillionaireRoutes(app, { Question, GameSession, studentIdentity, databaseReady, gameSettings });
+registerBeatTheClockRoutes(app, { Question, GameSession, studentIdentity, databaseReady, gameSettings });
+registerFriendChallengeRoutes(app, { Question, GameSession, Challenge, studentIdentity, databaseReady, gameSettings });
+registerThreeLivesRoutes(app, { Question, GameSession, studentIdentity, databaseReady, gameSettings });
+registerDailyChallengeRoutes(app, { Question, GameSession, DailySet, studentIdentity, databaseReady, gameSettings });
 
 app.get("/.well-known/assetlinks.json", (req, res) => {
     const packageName = process.env.ANDROID_PACKAGE_NAME?.trim();

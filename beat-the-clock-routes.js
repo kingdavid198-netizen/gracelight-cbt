@@ -2,12 +2,20 @@
 // so the score on the leaderboard cannot be changed from the browser.
 
 const rules = require("./beat-the-clock");
+const { createGameSettingsStore, startProblem, subjectAllowed } = require("./game-settings");
 
 const START_WINDOW_MS = 10 * 60 * 1000;
 const START_LIMIT = 60; // new rounds per IP every 10 minutes (a school may share one IP)
 const LEADERBOARD_DAYS = 7;
 
-function registerBeatTheClockRoutes(app, { Question, GameSession, studentIdentity, databaseReady }) {
+const GAME = "clock";
+
+// The round length this game started with (admin setting, usually 60 seconds).
+function roundSeconds(session) {
+    return session.allowedSeconds || rules.ROUND_SECONDS;
+}
+
+function registerBeatTheClockRoutes(app, { gameSettings = createGameSettingsStore(), Question, GameSession, studentIdentity, databaseReady }) {
     const startBuckets = new Map();
 
     function allowStart(ip, now = Date.now()) {
@@ -63,8 +71,9 @@ function registerBeatTheClockRoutes(app, { Question, GameSession, studentIdentit
             multiplier: rules.multiplierFor(session.streak),
             answered: session.answers.length,
             correct: session.answers.filter(answer => answer.correct).length,
+            roundSeconds: roundSeconds(session),
             timeLeftMs: session.status === "playing"
-                ? rules.timeLeftMs(new Date(session.questionStartedAt).getTime(), now)
+                ? rules.timeLeftMs(new Date(session.questionStartedAt).getTime(), now, roundSeconds(session))
                 : 0
         };
     }
@@ -105,7 +114,13 @@ function registerBeatTheClockRoutes(app, { Question, GameSession, studentIdentit
                 { $match: { count: { $gte: rules.MIN_QUESTIONS }, _id: { $nin: [null, ""] } } },
                 { $sort: { _id: 1 } }
             ]);
-            res.json({ success: true, subjects: groups.map(group => ({ subject: group._id, count: group.count })) });
+            const config = await gameSettings.game(GAME);
+            res.json({
+                success: true,
+                enabled: config.enabled,
+                seconds: config.seconds,
+                subjects: groups.filter(group => subjectAllowed(config, group._id)).map(group => ({ subject: group._id, count: group.count }))
+            });
         } catch (error) {
             console.log(error);
             res.status(500).json({ success: false, message: "Unable to load subjects." });
@@ -120,6 +135,9 @@ function registerBeatTheClockRoutes(app, { Question, GameSession, studentIdentit
             }
             const subject = typeof req.body.subject === "string" ? req.body.subject.trim() : "";
             if (!subject) return res.status(400).json({ success: false, message: "Choose a subject." });
+            const config = await gameSettings.game(GAME);
+            const problem = startProblem(config, subject);
+            if (problem) return res.status(problem.status).json({ success: false, message: problem.message });
 
             const identity = await studentIdentity.resolve(req, req.body.playerName);
             if (!identity.ok) return res.status(identity.status).json({ success: false, message: identity.message });
@@ -142,7 +160,7 @@ function registerBeatTheClockRoutes(app, { Question, GameSession, studentIdentit
                 subject,
                 questions: ordered,
                 questionStartedAt: new Date(),
-                allowedSeconds: rules.ROUND_SECONDS
+                allowedSeconds: config.seconds
             });
             res.json({ success: true, state: stateFor(session), question: await questionPayload(session) });
         } catch (error) {
@@ -165,7 +183,7 @@ function registerBeatTheClockRoutes(app, { Question, GameSession, studentIdentit
             }
 
             // An answer after the whole minute (plus a small allowance) ends the round without counting.
-            if (!rules.answeredInTime(new Date(session.questionStartedAt).getTime(), Date.now())) {
+            if (!rules.answeredInTime(new Date(session.questionStartedAt).getTime(), Date.now(), roundSeconds(session))) {
                 const ended = await finish(session);
                 return res.json({ success: true, timeUp: true, state: stateFor(ended), next: null, review: await reviewFor(ended) });
             }
@@ -215,7 +233,7 @@ function registerBeatTheClockRoutes(app, { Question, GameSession, studentIdentit
             const session = await loadRound(req, res);
             if (!session) return;
             if (session.status === "playing" &&
-                rules.timeLeftMs(new Date(session.questionStartedAt).getTime(), Date.now()) > 3000) {
+                rules.timeLeftMs(new Date(session.questionStartedAt).getTime(), Date.now(), roundSeconds(session)) > 3000) {
                 return res.status(409).json({ success: false, message: "There is still time left in this round." });
             }
             const ended = session.status === "playing" ? await finish(session) : session;
