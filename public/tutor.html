@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Tutor - GraceLight</title>
+<link rel="icon" href="/icons/icon-192.png">
+<script>
+// Site addresses (the learning centre copy uses /api/tutor and its own sign-in page).
+window.TUTOR = { api: "/tutor", signIn: "login.html", home: "index.html", homeLabel: "Home", signInHint: "Sign in with your registration number and access code, then come back to this page." };
+</script>
+<style>
+:root{--navy:#0B3D91;--gold:#F4B400;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--bg:#f1f5f9}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
+button,input,textarea{font:inherit}
+header{background:var(--navy);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+header a{color:#fff;text-decoration:none;font-size:14px;opacity:.9}
+header h1{font-size:18px;margin:0;flex:1;display:flex;align-items:center;gap:8px}
+.credits{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer;white-space:nowrap}
+.credits b{color:var(--gold)}
+main{flex:1;overflow-y:auto;padding:18px 14px 8px}
+.wrap{max-width:760px;margin:0 auto}
+.notice{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;line-height:1.55}
+.notice.warn{background:#fffbeb;border-color:#fde68a}
+.notice h2{margin:0 0 6px;font-size:18px;color:var(--navy)}
+.btn{display:inline-block;border:0;border-radius:999px;background:var(--navy);color:#fff;font-weight:700;padding:11px 20px;cursor:pointer;text-decoration:none}
+.btn.light{background:#fff;color:var(--navy);border:1px solid #cbd5e1}
+.btn:disabled{opacity:.55;cursor:default}
+.welcome{text-align:center;padding:20px 6px 6px}
+.welcome .bot{font-size:52px}
+.welcome h2{margin:6px 0;color:var(--navy)}
+.welcome p{color:var(--muted);margin:0 0 14px;line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{background:#fff;border:1px solid #cbd5e1;border-radius:999px;padding:8px 14px;cursor:pointer;color:#334155;font-size:14px}
+.chip:hover{border-color:var(--navy);color:var(--navy)}
+.msg{display:flex;margin:10px 0}
+.msg.me{justify-content:flex-end}
+.bubble{max-width:86%;padding:11px 14px;border-radius:16px;line-height:1.55;font-size:15px;word-wrap:break-word;overflow-wrap:anywhere}
+.me .bubble{background:var(--navy);color:#fff;border-bottom-right-radius:4px;white-space:pre-wrap}
+.bot .bubble{background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px}
+.bot .bubble p{margin:0 0 8px}.bot .bubble p:last-child{margin:0}
+.bot .bubble ul,.bot .bubble ol{margin:4px 0 8px;padding-left:22px}
+.bot .bubble code{background:#f1f5f9;border-radius:4px;padding:1px 5px}
+.typing span{display:inline-block;width:8px;height:8px;margin:0 2px;border-radius:50%;background:#94a3b8;animation:blink 1.2s infinite}
+.typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.error{color:#b91c1c}
+footer{background:#fff;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+.composer{max-width:760px;margin:0 auto;display:flex;gap:8px;align-items:flex-end}
+.composer textarea{flex:1;resize:none;border:1px solid #cbd5e1;border-radius:18px;padding:11px 14px;min-height:46px;max-height:160px;line-height:1.4}
+.composer textarea:focus{outline:2px solid rgba(11,61,145,.25);border-color:var(--navy)}
+.send{width:46px;height:46px;border-radius:50%;border:0;background:#16a34a;color:#fff;font-size:20px;cursor:pointer;flex:none}
+.send:disabled{opacity:.5;cursor:default}
+.sub{max-width:760px;margin:6px auto 0;display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.sub button{background:none;border:0;color:var(--navy);cursor:pointer;font-size:12px;padding:0}
+.sheet{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.sheet.open{display:flex}
+.panel{background:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto}
+@media(min-width:600px){.sheet{align-items:center}.panel{border-radius:22px}}
+.panel h2{margin:0 0 4px;color:var(--navy);font-size:20px}
+.panel .close{float:right;background:none;border:0;font-size:22px;cursor:pointer;color:var(--muted)}
+.panel h3{font-size:15px;margin:18px 0 8px}
+.bundles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.bundle{border:2px solid var(--line);border-radius:14px;padding:12px;text-align:center;cursor:pointer;background:#fff}
+.bundle.chosen{border-color:var(--navy);background:#eff6ff}
+.bundle b{display:block;font-size:20px;color:var(--navy)}
+.bundle span{color:var(--muted);font-size:13px}
+.field{width:100%;border:1px solid #cbd5e1;border-radius:12px;padding:11px 12px;margin:8px 0}
+.panel .note{font-size:13px;color:var(--muted);line-height:1.5}
+.panel .msgline{font-size:14px;margin-top:8px;min-height:20px}
+.ok{color:#15803d}
+</style>
+</head>
+<body>
+<header>
+  <a id="homeLink" href="index.html">← <span id="homeLabel">Home</span></a>
+  <h1><span aria-hidden="true">🤖</span> AI Tutor</h1>
+  <button class="credits" id="creditsBtn" type="button" hidden>Credits: <b id="balance">0</b></button>
+</header>
+
+<main id="main"><div class="wrap" id="chat">
+  <div class="notice" id="loading">Loading the tutor…</div>
+</div></main>
+
+<footer id="footer" hidden>
+  <form class="composer" id="composer">
+    <textarea id="input" rows="1" maxlength="1500" placeholder="Ask about any subject…" aria-label="Your question"></textarea>
+    <button class="send" id="sendBtn" type="submit" aria-label="Send">➤</button>
+  </form>
+  <div class="sub"><span id="usage"></span><button type="button" id="newChat">New chat</button></div>
+</footer>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="panel">
+    <button class="close" type="button" id="closeSheet" aria-label="Close">×</button>
+    <h2 id="sheetTitle">Get tutor credits</h2>
+    <p class="note">Each answer from the tutor uses 1 credit. You have <b id="sheetBalance">0</b> credits.</p>
+    <div id="payBox">
+      <h3>Pay online</h3>
+      <div class="bundles" id="bundles"></div>
+      <input class="field" id="email" type="email" autocomplete="email" placeholder="Email for your payment receipt">
+      <button class="btn" type="button" id="payBtn" style="width:100%">Pay with Paystack</button>
+      <p class="note">You'll pay securely on Paystack's page by card, bank transfer or USSD, then come back here.</p>
+    </div>
+    <h3>Have a PIN?</h3>
+    <input class="field" id="pin" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" maxlength="20">
+    <button class="btn light" type="button" id="pinBtn" style="width:100%">Use PIN</button>
+    <p class="note">You can buy tutor credit PINs from the school office.</p>
+    <p class="msgline" id="sheetMsg" role="status" aria-live="polite"></p>
+  </div>
+</div>
+
+<script>
+const CFG = window.TUTOR;
+const $ = id => document.getElementById(id);
+const STORE_KEY = "gracelightTutorChat";
+let state = null;
+let chatLog = [];
+let chosenBundle = 0;
+let sending = false;
+
+$("homeLink").href = CFG.home;
+$("homeLabel").textContent = CFG.homeLabel;
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[c]);
+}
+
+// Simple formatting for the tutor's answers: paragraphs, lists, **bold**, *italic*, `code`.
+function format(text) {
+  const inline = s => esc(s)
+    .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+    .replace(/(^|[\s(])\*([^*\s][^*]*?)\*(?=[\s.,;:!?)]|$)/g, "$1<i>$2</i>")
+    .replace(/`([^`]+)`/g, "<code>$1</code>");
+  const out = [];
+  let list = null;
+  for (const line of String(text).split(/\n/)) {
+    const bullet = line.match(/^\s*[-*•]\s+(.*)/);
+    const numbered = line.match(/^\s*(\d+)[.)]\s+(.*)/);
+    if (bullet || numbered) {
+      const type = bullet ? "ul" : "ol";
+      if (!list || list.type !== type) { if (list) out.push(`</${list.type}>`); list = { type }; out.push(`<${type}>`); }
+      out.push(`<li>${inline(bullet ? bullet[1] : numbered[2])}</li>`);
+      continue;
+    }
+    if (list) { out.push(`</${list.type}>`); list = null; }
+    if (line.trim()) out.push(`<p>${inline(line.replace(/^#+\s*/, ""))}</p>`);
+  }
+  if (list) out.push(`</${list.type}>`);
+  return out.join("");
+}
+
+function save() {
+  try { sessionStorage.setItem(STORE_KEY, JSON.stringify(chatLog.slice(-30))); } catch (e) {}
+}
+function load() {
+  try { const saved = JSON.parse(sessionStorage.getItem(STORE_KEY) || "[]"); if (Array.isArray(saved)) chatLog = saved; } catch (e) {}
+}
+
+async function api(path, options = {}) {
+  const res = await fetch(CFG.api + path, {
+    credentials: "same-origin", cache: "no-store",
+    headers: options.body ? { "Content-Type": "application/json" } : undefined,
+    ...options
+  });
+  const data = await res.json().catch(() => ({ success: false, message: "Something went wrong. Please try again." }));
+  data.httpStatus = res.status;
+  return data;
+}
+
+function setBalance(n) {
+  state.balance = n;
+  $("balance").textContent = n;
+  $("sheetBalance").textContent = n;
+  $("usage").textContent = `${n} credit${n === 1 ? "" : "s"} left · ${Math.max(0, state.dailyLimit - state.usedToday)} questions left today`;
+}
+
+function scrollDown() { const m = $("main"); m.scrollTop = m.scrollHeight; }
+
+function renderChat() {
+  const chat = $("chat");
+  const notices = [];
+  if (!state.enabled) notices.push(`<div class="notice warn"><h2>The AI tutor is switched off for now</h2>Please check back later.</div>`);
+  else if (!state.ready) notices.push(`<div class="notice warn"><h2>The AI tutor is not set up yet</h2>It will be available soon. Please check back later.</div>`);
+  let body = "";
+  if (!chatLog.length) {
+    body = `<div class="welcome"><div class="bot" aria-hidden="true">🤖</div>
+      <h2>Hello${state.student ? ", " + esc(state.student.name.split(" ")[0]) : ""}!</h2>
+      <p>I'm your GraceLight tutor. Ask me about any subject for WAEC, NECO, NABTEB or JAMB, and I'll explain it step by step.</p>
+      <div class="chips">
+        <button class="chip" type="button">Explain photosynthesis in simple words</button>
+        <button class="chip" type="button">How do I solve quadratic equations?</button>
+        <button class="chip" type="button">What is the difference between a simile and a metaphor?</button>
+        <button class="chip" type="button">Give me 5 tips for the JAMB Use of English paper</button>
+      </div></div>`;
+  } else {
+    body = chatLog.map(m => m.role === "user"
+      ? `<div class="msg me"><div class="bubble">${esc(m.content)}</div></div>`
+      : `<div class="msg bot"><div class="bubble">${format(m.content)}</div></div>`).join("");
+  }
+  chat.innerHTML = notices.join("") + body;
+  chat.querySelectorAll(".chip").forEach(chip => chip.addEventListener("click", () => { $("input").value = chip.textContent; send(); }));
+  scrollDown();
+}
+
+function addBubble(html, cls) {
+  const div = document.createElement("div");
+  div.className = "msg " + cls;
+  div.innerHTML = `<div class="bubble">${html}</div>`;
+  $("chat").appendChild(div);
+  scrollDown();
+  return div;
+}
+
+async function send() {
+  const input = $("input");
+  const message = input.value.trim();
+  if (!message || sending) return;
+  if (!chatLog.length) $("chat").querySelector(".welcome")?.remove();
+  sending = true;
+  $("sendBtn").disabled = true;
+  addBubble(esc(message), "me");
+  input.value = "";
+  autoGrow();
+  const typing = addBubble(`<span class="typing" aria-label="The tutor is typing"><span></span><span></span><span></span></span>`, "bot");
+  const data = await api("/ask", { method: "POST", body: JSON.stringify({ message, history: chatLog.slice(-8) }) });
+  typing.remove();
+  if (data.success) {
+    chatLog.push({ role: "user", content: message }, { role: "assistant", content: data.reply });
+    save();
+    addBubble(format(data.reply), "bot");
+    state.usedToday += 1;
+    setBalance(data.balance);
+  } else {
+    addBubble(`<span class="error">${esc(data.message || "Something went wrong.")}</span>`, "bot");
+    if (data.noCredits) { input.value = message; openSheet(); }
+    else if (data.httpStatus !== 429) input.value = message;
+    if (data.signIn) showSignIn();
+  }
+  sending = false;
+  $("sendBtn").disabled = false;
+  input.focus();
+}
+
+function autoGrow() {
+  const t = $("input");
+  t.style.height = "auto";
+  t.style.height = Math.min(t.scrollHeight, 160) + "px";
+}
+
+function renderBundles() {
+  $("payBox").hidden = !state.paystack;
+  $("bundles").innerHTML = state.bundles.map((b, i) =>
+    `<button type="button" class="bundle${i === chosenBundle ? " chosen" : ""}" data-i="${i}"><b>₦${b.price.toLocaleString("en-NG")}</b><span>${b.credits} credits</span></button>`).join("");
+  $("bundles").querySelectorAll(".bundle").forEach(el => el.addEventListener("click", () => { chosenBundle = Number(el.dataset.i); renderBundles(); }));
+}
+
+function openSheet() {
+  renderBundles();
+  $("sheetMsg").textContent = "";
+  try { $("email").value = $("email").value || localStorage.getItem("gracelightPayEmail") || ""; } catch (e) {}
+  $("sheet").classList.add("open");
+}
+function closeSheet() { $("sheet").classList.remove("open"); }
+
+function sheetMessage(text, ok) {
+  const el = $("sheetMsg");
+  el.textContent = text;
+  el.className = "msgline " + (ok ? "ok" : "error");
+}
+
+$("payBtn").addEventListener("click", async () => {
+  const email = $("email").value.trim();
+  $("payBtn").disabled = true;
+  sheetMessage("", true);
+  const data = await api("/pay/start", { method: "POST", body: JSON.stringify({ bundle: chosenBundle, email }) });
+  if (data.success && data.url) {
+    try { localStorage.setItem("gracelightPayEmail", email); } catch (e) {}
+    window.location.href = data.url;
+    return;
+  }
+  sheetMessage(data.message || "Unable to start the payment.");
+  $("payBtn").disabled = false;
+});
+
+$("pinBtn").addEventListener("click", async () => {
+  $("pinBtn").disabled = true;
+  const data = await api("/redeem", { method: "POST", body: JSON.stringify({ pin: $("pin").value }) });
+  $("pinBtn").disabled = false;
+  if (data.success) {
+    $("pin").value = "";
+    setBalance(data.balance);
+    sheetMessage(`${data.added} credits added. You now have ${data.balance}.`, true);
+  } else {
+    sheetMessage(data.message || "That PIN didn't work.");
+  }
+});
+
+$("creditsBtn").addEventListener("click", openSheet);
+$("closeSheet").addEventListener("click", closeSheet);
+$("sheet").addEventListener("click", e => { if (e.target === $("sheet")) closeSheet(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
+$("composer").addEventListener("submit", e => { e.preventDefault(); send(); });
+$("input").addEventListener("input", autoGrow);
+$("input").addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey && window.matchMedia("(min-width: 700px)").matches) { e.preventDefault(); send(); }
+});
+$("newChat").addEventListener("click", () => { chatLog = []; save(); renderChat(); $("input").focus(); });
+
+function showSignIn() {
+  $("footer").hidden = true;
+  $("creditsBtn").hidden = true;
+  $("chat").innerHTML = `<div class="notice"><h2>Sign in to use the AI tutor</h2>
+    <p>The tutor is for GraceLight students. ${esc(CFG.signInHint)}</p>
+    <a class="btn" href="${esc(CFG.signIn)}">Sign in</a> <a class="btn light" href="${esc(CFG.home)}">${esc(CFG.homeLabel)}</a></div>`;
+}
+
+// Back from Paystack: the page address has ?reference=...
+async function checkPaymentReturn() {
+  const params = new URLSearchParams(location.search);
+  const reference = params.get("reference") || params.get("trxref");
+  if (!reference) return;
+  window.history.replaceState(null, "", location.pathname);
+  const data = await api("/pay/verify?reference=" + encodeURIComponent(reference));
+  if (data.success && data.status === "paid") {
+    setBalance(data.balance);
+    addBubble(`<p class="ok"><b>Payment received.</b> ${data.credits} credits have been added. You now have ${data.balance} credits.</p>`, "bot");
+  } else if (data.success && data.status === "failed") {
+    addBubble(`<p class="error">The payment did not go through, so no money was taken for credits. You can try again.</p>`, "bot");
+  } else if (data.success) {
+    addBubble(`<p>We're still waiting for Paystack to confirm your payment. Your credits will be added automatically once it's confirmed — refresh this page in a minute.</p>`, "bot");
+  }
+}
+
+async function start() {
+  load();
+  const data = await api("/status");
+  if (data.signIn) return showSignIn();
+  if (!data.success) {
+    $("chat").innerHTML = `<div class="notice warn">${esc(data.message || "The tutor is unavailable right now.")}</div>`;
+    return;
+  }
+  state = data;
+  $("creditsBtn").hidden = false;
+  $("footer").hidden = !(state.enabled && state.ready);
+  setBalance(state.balance);
+  renderChat();
+  const ask = new URLSearchParams(location.search).get("ask");
+  if (ask) { $("input").value = ask.slice(0, 1500); autoGrow(); window.history.replaceState(null, "", location.pathname); }
+  await checkPaymentReturn();
+}
+start();
+</script>
+</body>
+</html>

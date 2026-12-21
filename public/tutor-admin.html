@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Tutor - GraceLight CBT Admin</title>
+    <style>
+        :root { font-family: Arial, sans-serif; color: #172033; background: #f3f6fb; }
+        body { margin: 0; padding: 24px; }
+        main { max-width: 1000px; margin: auto; }
+        h1, h2 { color: #1e3a8a; }
+        h2 { margin: 0 0 12px; font-size: 20px; }
+        section { background: white; border: 1px solid #d8deea; border-radius: 12px; padding: 20px; margin: 18px 0; }
+        button, input { font: inherit; }
+        button { border: 0; border-radius: 999px; background: #1d4ed8; color: white; cursor: pointer; padding: 10px 18px; font-weight: 700; }
+        button.secondary { background: white; color: #334155; border: 1px solid #cbd5e1; }
+        button.small { padding: 6px 12px; font-size: 13px; }
+        button:disabled { opacity: .5; cursor: default; }
+        input[type="number"], input[type="text"] { border: 1px solid #aeb8ca; border-radius: 8px; padding: 8px 10px; }
+        input[type="number"] { width: 110px; }
+        .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+        .muted { color: #64748b; font-size: 14px; line-height: 1.5; }
+        .ready { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+        .ready div { border-radius: 10px; padding: 12px 14px; font-size: 14px; line-height: 1.5; }
+        .yes { background: #ecfdf5; color: #065f46; } .no { background: #fffbeb; color: #92400e; }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+        .stat { background: #f8fafc; border-radius: 10px; padding: 14px; }
+        .stat b { display: block; font-size: 24px; color: #1e3a8a; }
+        .stat span { font-size: 13px; color: #64748b; }
+        .row { display: flex; gap: 18px; flex-wrap: wrap; align-items: flex-end; margin: 10px 0; }
+        .row label { font-size: 14px; font-weight: 700; color: #334155; display: grid; gap: 6px; }
+        .hint { font-weight: 400; font-size: 12px; color: #64748b; }
+        .bundle { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 8px 0; font-size: 14px; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #eef2f7; }
+        th { color: #64748b; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+        .codes { margin-top: 14px; border: 1px dashed #93c5fd; background: #eff6ff; border-radius: 10px; padding: 14px; }
+        .codes ol { columns: 3; column-gap: 24px; font-family: "Courier New", monospace; font-size: 15px; margin: 10px 0; }
+        @media (max-width: 700px) { .codes ol { columns: 1; } }
+        .switch { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 700; font-size: 14px; }
+        .switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+        .switch .track { width: 48px; height: 28px; border-radius: 999px; background: #cbd5e1; position: relative; }
+        .switch .track::after { content: ""; position: absolute; left: 4px; top: 4px; width: 20px; height: 20px; border-radius: 50%; background: white; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .15s; }
+        .switch input:checked + .track { background: #16a34a; }
+        .switch input:checked + .track::after { transform: translateX(20px); }
+        .switch input:focus-visible + .track { outline: 3px solid #93c5fd; }
+        .status { font-size: 14px; margin-left: 6px; }
+        .ok { color: #15803d; } .error { color: #b91c1c; }
+        .paid { color: #15803d; font-weight: 700; } .failed { color: #b91c1c; }
+        @media print {
+            body { background: white; padding: 0; }
+            body.printing main > *:not(#printArea) { display: none; }
+            #printArea { display: block !important; }
+        }
+        #printArea { display: none; }
+        #printArea .card { display: inline-block; width: 30%; margin: 6px 1%; border: 1px dashed #64748b; border-radius: 8px; padding: 10px; font-size: 13px; vertical-align: top; break-inside: avoid; }
+        #printArea .card b { display: block; font-family: "Courier New", monospace; font-size: 16px; margin: 6px 0; letter-spacing: 1px; }
+    </style>
+</head>
+<body>
+<main>
+    <div class="toolbar">
+        <h1>🤖 AI Tutor</h1>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a href="tutor.html" target="_blank" rel="noopener"><button type="button" class="secondary">Open the tutor ↗</button></a>
+            <button id="backButton" class="secondary" type="button">Back to dashboard</button>
+        </div>
+    </div>
+    <p class="muted">Students sign in and ask the tutor questions. Each answer uses 1 credit. Students get free credits to start, then buy more online with Paystack or with a PIN you sell them.</p>
+
+    <section>
+        <h2>Setup</h2>
+        <div class="ready" id="ready"><div class="no">Loading…</div></div>
+    </section>
+
+    <section>
+        <h2>Overview</h2>
+        <div class="stats" id="stats"></div>
+    </section>
+
+    <section>
+        <div class="toolbar">
+            <h2>Settings</h2>
+            <label class="switch"><span id="enabledText">On</span><input type="checkbox" id="enabled" aria-label="AI tutor on or off"><span class="track"></span></label>
+        </div>
+        <p class="muted">Switch the tutor off during exams so students can't use it to answer exam questions.</p>
+        <div class="row">
+            <label>Free credits for each new student <input type="number" id="freeCredits" min="0" max="100"><span class="hint">0–100. Given once.</span></label>
+            <label>Most questions per student per day <input type="number" id="dailyLimit" min="1" max="500"><span class="hint">1–500. Protects your AI bill.</span></label>
+        </div>
+        <p style="font-weight:700;font-size:14px;margin:18px 0 4px">Credit bundles for online payment</p>
+        <div id="bundles"></div>
+        <button type="button" class="secondary small" id="addBundle">+ Add bundle</button>
+        <div style="margin-top:16px"><button type="button" id="saveSettings">Save settings</button><span class="status" id="settingsStatus" role="status"></span></div>
+    </section>
+
+    <section>
+        <h2>Make credit PINs</h2>
+        <p class="muted">Sell PINs to students who pay by bank transfer or cash. Each PIN works once.</p>
+        <div class="row">
+            <label>How many PINs <input type="number" id="pinCount" min="1" max="500" value="20"></label>
+            <label>Credits on each PIN <input type="number" id="pinCredits" min="1" max="10000" value="50"></label>
+            <label>Label (optional) <input type="text" id="pinLabel" maxlength="60" placeholder="e.g. ₦300 PIN"></label>
+            <button type="button" id="makePins">Make PINs</button>
+        </div>
+        <span class="status" id="pinStatus" role="status"></span>
+        <div id="newCodes"></div>
+        <h2 style="margin-top:22px;font-size:17px">PIN batches</h2>
+        <div id="batches"></div>
+    </section>
+
+    <section>
+        <h2>Give credits to a student</h2>
+        <p class="muted">For example a prize, or after a student pays you by transfer.</p>
+        <div class="row">
+            <label>Registration number <input type="text" id="giveReg" maxlength="64"></label>
+            <label>Credits <input type="number" id="giveCredits" min="1" max="10000" value="50"></label>
+            <button type="button" id="giveBtn">Give credits</button>
+        </div>
+        <span class="status" id="giveStatus" role="status"></span>
+    </section>
+
+    <section>
+        <h2>Recent online payments</h2>
+        <div id="payments"></div>
+    </section>
+
+    <div id="printArea"></div>
+</main>
+
+<script>
+const adminLoginPath = "/admin-login.html";
+const $ = id => document.getElementById(id);
+let settings = null;
+document.documentElement.style.visibility = "hidden";
+
+async function adminFetch(input, options = {}) {
+    const response = await fetch(input, { ...options, credentials: "same-origin", cache: "no-store" });
+    if (response.status === 401) {
+        window.location.replace(adminLoginPath);
+        throw new Error("Admin session expired");
+    }
+    return response;
+}
+async function adminJson(input, options = {}) {
+    const response = await adminFetch(input, options.body ? { ...options, headers: { "Content-Type": "application/json" } } : options);
+    const data = await response.json().catch(() => null);
+    if (!response.ok || !data || !data.success) throw new Error((data && data.message) || "Something went wrong. Please try again.");
+    return data;
+}
+function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[c]); }
+const naira = n => "₦" + Number(n || 0).toLocaleString("en-NG");
+const day = d => d ? new Date(d).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" }) : "";
+function status(id, text, ok) { const el = $(id); el.textContent = text; el.className = "status " + (ok ? "ok" : "error"); }
+
+function renderBundles() {
+    $("bundles").innerHTML = settings.bundles.map((b, i) => `
+        <div class="bundle">₦ <input type="number" min="100" max="100000" data-price="${i}" value="${b.price}" aria-label="Bundle ${i + 1} price in naira">
+        for <input type="number" min="1" max="10000" data-credits="${i}" value="${b.credits}" aria-label="Bundle ${i + 1} credits"> credits
+        <span class="muted">(${b.price && b.credits ? "₦" + (b.price / b.credits).toFixed(2) + " per question" : ""})</span>
+        ${settings.bundles.length > 1 ? `<button type="button" class="secondary small" data-remove="${i}">Remove</button>` : ""}</div>`).join("");
+    $("addBundle").hidden = settings.bundles.length >= 4;
+}
+$("bundles").addEventListener("input", e => {
+    const t = e.target;
+    if (t.dataset.price !== undefined) settings.bundles[t.dataset.price].price = Math.round(Number(t.value));
+    if (t.dataset.credits !== undefined) settings.bundles[t.dataset.credits].credits = Math.round(Number(t.value));
+});
+$("bundles").addEventListener("change", renderBundles);
+$("bundles").addEventListener("click", e => {
+    const i = e.target.dataset.remove;
+    if (i !== undefined) { settings.bundles.splice(Number(i), 1); renderBundles(); }
+});
+$("addBundle").addEventListener("click", () => { settings.bundles.push({ credits: 100, price: 500 }); renderBundles(); });
+$("enabled").addEventListener("change", () => { $("enabledText").textContent = $("enabled").checked ? "On" : "Off"; });
+
+$("saveSettings").addEventListener("click", async () => {
+    $("saveSettings").disabled = true;
+    try {
+        const body = { enabled: $("enabled").checked, freeCredits: Math.round(Number($("freeCredits").value)), dailyLimit: Math.round(Number($("dailyLimit").value)), bundles: settings.bundles };
+        const data = await adminJson("/admin/tutor", { method: "PUT", body: JSON.stringify(body) });
+        settings = data.settings;
+        renderBundles();
+        status("settingsStatus", "Saved.", true);
+    } catch (error) { status("settingsStatus", error.message); }
+    $("saveSettings").disabled = false;
+});
+
+function codesBlock(title, codes, credits, label) {
+    $("newCodes").innerHTML = `<div class="codes"><b>${esc(title)}</b>
+        <ol>${codes.map(c => `<li>${esc(c)}</li>`).join("")}</ol>
+        <button type="button" class="small" id="copyCodes">Copy all</button>
+        <button type="button" class="small secondary" id="csvCodes">Download CSV</button>
+        <button type="button" class="small secondary" id="printCodes">Print PIN cards</button></div>`;
+    $("copyCodes").onclick = async () => { try { await navigator.clipboard.writeText(codes.join("\n")); status("pinStatus", "Copied.", true); } catch (e) { status("pinStatus", "Copy didn't work. Select the PINs and copy them."); } };
+    $("csvCodes").onclick = () => {
+        const csv = "PIN,Credits,Label\n" + codes.map(c => `${c},${credits},"${String(label || "").replace(/"/g, '""')}"`).join("\n");
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+        a.download = `tutor-pins-${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+    };
+    $("printCodes").onclick = () => {
+        $("printArea").innerHTML = codes.map(c => `<div class="card">GraceLight AI Tutor<b>${esc(c)}</b>${credits} credits${label ? " · " + esc(label) : ""}<br><span style="font-size:11px">Sign in, open AI Tutor, tap Credits and enter this PIN.</span></div>`).join("");
+        document.body.classList.add("printing");
+        window.print();
+        document.body.classList.remove("printing");
+    };
+}
+
+$("makePins").addEventListener("click", async () => {
+    $("makePins").disabled = true;
+    try {
+        const data = await adminJson("/admin/tutor/pins", { method: "POST", body: JSON.stringify({ count: Number($("pinCount").value), credits: Number($("pinCredits").value), label: $("pinLabel").value }) });
+        codesBlock(`${data.codes.length} new PINs, ${data.credits} credits each`, data.codes, data.credits, data.label);
+        status("pinStatus", "PINs made. Copy, download or print them now.", true);
+        await refresh();
+    } catch (error) { status("pinStatus", error.message); }
+    $("makePins").disabled = false;
+});
+
+$("batches").addEventListener("click", async e => {
+    const batch = e.target.dataset.batch;
+    if (!batch) return;
+    try {
+        const data = await adminJson("/admin/tutor/pins?batch=" + encodeURIComponent(batch));
+        const unused = data.pins.filter(p => !p.used);
+        codesBlock(`Unused PINs in this batch (${unused.length} of ${data.pins.length})`, unused.map(p => p.code), data.pins[0] ? data.pins[0].credits : 0, data.pins[0] ? data.pins[0].label : "");
+        $("newCodes").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    } catch (error) { status("pinStatus", error.message); }
+});
+
+$("giveBtn").addEventListener("click", async () => {
+    $("giveBtn").disabled = true;
+    try {
+        const data = await adminJson("/admin/tutor/give", { method: "POST", body: JSON.stringify({ registrationNumber: $("giveReg").value, credits: Number($("giveCredits").value) }) });
+        status("giveStatus", `Done. ${data.studentName} now has ${data.balance} credits.`, true);
+        $("giveReg").value = "";
+        await refresh();
+    } catch (error) { status("giveStatus", error.message); }
+    $("giveBtn").disabled = false;
+});
+
+async function refresh() {
+    const data = await adminJson("/admin/tutor");
+    $("ready").innerHTML = `
+        <div class="${data.ready.ai ? "yes" : "no"}"><b>${data.ready.ai ? "✓ Tutor answers are set up" : "Tutor answers are not set up yet"}</b><br>
+            ${data.ready.ai ? "The Anthropic API key is in place." : "Add <code>ANTHROPIC_API_KEY</code> in Render (Environment). Until then students see “not set up yet” and no credits are used."}</div>
+        <div class="${data.ready.paystack ? "yes" : "no"}"><b>${data.ready.paystack ? "✓ Paystack is set up" : "Paystack is not set up yet"}</b><br>
+            ${data.ready.paystack ? "Students can pay online. Webhook: <code>" + esc(location.origin) + "/tutor/paystack/webhook</code>" : "Add <code>PAYSTACK_SECRET_KEY</code> in Render. Until then students can still use PINs."}</div>`;
+    const s = data.stats;
+    $("stats").innerHTML = [
+        [s.usedToday, "questions answered today"], [s.used30Days, "questions in the last 30 days"],
+        [s.students, "students with credits"], [naira(s.salesNaira), `online sales (${s.salesCount} payments)`]
+    ].map(([n, t]) => `<div class="stat"><b>${esc(n)}</b><span>${esc(t)}</span></div>`).join("");
+    if (!settings) {
+        settings = data.settings;
+        $("enabled").checked = settings.enabled;
+        $("enabledText").textContent = settings.enabled ? "On" : "Off";
+        $("freeCredits").value = settings.freeCredits;
+        $("dailyLimit").value = settings.dailyLimit;
+        renderBundles();
+    }
+    $("batches").innerHTML = data.batches.length ? `<table><thead><tr><th>Made</th><th>Label</th><th>Credits each</th><th>Used</th><th></th></tr></thead><tbody>${
+        data.batches.map(b => `<tr><td>${esc(day(b.createdAt))}</td><td>${esc(b.label || "—")}</td><td>${b.credits}</td><td>${b.used} of ${b.total}</td>
+        <td><button type="button" class="small secondary" data-batch="${esc(b.batch)}">Show unused</button></td></tr>`).join("")}</tbody></table>` : `<p class="muted">No PINs yet.</p>`;
+    $("payments").innerHTML = data.payments.length ? `<table><thead><tr><th>Date</th><th>Student</th><th>Amount</th><th>Credits</th><th>Status</th><th>Reference</th></tr></thead><tbody>${
+        data.payments.map(p => `<tr><td>${esc(day(p.date))}</td><td>${esc(p.studentName)}<br><span class="muted">${esc(p.email)}</span></td><td>${naira(p.naira)}</td><td>${p.credits}</td>
+        <td class="${p.status}">${p.status === "paid" ? "Paid" : "Failed"}</td><td class="muted">${esc(p.reference)}</td></tr>`).join("")}</tbody></table>` : `<p class="muted">No online payments yet.</p>`;
+}
+
+$("backButton").addEventListener("click", () => { window.location.href = "admin-dashboard.html"; });
+
+(async function start() {
+    try {
+        const session = await adminFetch("/admin/session");
+        if (!session.ok) throw new Error("Unable to verify admin session");
+        document.documentElement.style.visibility = "";
+    } catch (error) {
+        window.location.replace(adminLoginPath);
+        return;
+    }
+    try { await refresh(); } catch (error) { $("ready").innerHTML = `<div class="no">${esc(error.message)}</div>`; }
+})();
+</script>
+</body>
+</html>

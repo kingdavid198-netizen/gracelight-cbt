@@ -49,6 +49,11 @@ const DailySet = require("./DailySet");
 const GameSetting = require("./GameSetting");
 const { createGameSettingsStore } = require("./game-settings");
 const { registerGameSettingsRoutes } = require("./game-settings-routes");
+const TutorWallet = require("./TutorWallet");
+const TutorLedger = require("./TutorLedger");
+const TutorPin = require("./TutorPin");
+const TutorPayment = require("./TutorPayment");
+const { registerTutorRoutes, registerTutorWebhook } = require("./tutor-routes");
 const { registerDailyChallengeRoutes } = require("./daily-challenge-routes");
 const cloudinary = require("./cloudinary");
 
@@ -135,6 +140,9 @@ const databaseReady = connect()
     return false;
 });
 
+// Paystack webhook for AI tutor credits: needs the raw body, so it comes before express.json().
+const tutorPaymentConfirm = { current: null };
+registerTutorWebhook(app, { express, confirmPaymentRef: tutorPaymentConfirm });
 app.use("/integrity-event", express.json({ limit: "4kb" }));
 app.post("/candidate-photo", rateLimitCandidatePhoto, express.json({ limit: "140kb" }), async (req, res) => {
     try {
@@ -183,6 +191,10 @@ const studentIdentity = createStudentIdentity({ Student, studentAuth, normalizeS
 // Play Games settings from the admin (on/off, timings, subjects, Millionaire prizes).
 const gameSettings = createGameSettingsStore({ GameSetting });
 registerGameSettingsRoutes(app, { gameSettings, adminAuth, Question, databaseReady });
+// AI Tutor: credits, PINs and Paystack (tutor-routes.js).
+tutorPaymentConfirm.current = registerTutorRoutes(app, {
+    studentAuth, adminAuth, Student, GameSetting, TutorWallet, TutorLedger, TutorPin, TutorPayment, databaseReady
+}).confirmPayment;
 registerMillionaireRoutes(app, { Question, GameSession, studentIdentity, databaseReady, gameSettings });
 registerBeatTheClockRoutes(app, { Question, GameSession, studentIdentity, databaseReady, gameSettings });
 registerFriendChallengeRoutes(app, { Question, GameSession, Challenge, studentIdentity, databaseReady, gameSettings });
