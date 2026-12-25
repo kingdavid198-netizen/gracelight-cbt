@@ -54,3 +54,25 @@ module.exports = async function aiCases(tutor) {
   respond = () => ({ ok: true, status: 200, json: async () => ({ choices: [] }) });
   await assert.rejects(tutor.askTutor({ provider: "mistral", apiKey: "m1", messages, fetchImpl }), /no answer/);
 };
+
+module.exports.choiceCases = function choiceCases(tutor) {
+  const keys = { ANTHROPIC_API_KEY: "a1", OPENAI_API_KEY: "o1", MISTRAL_API_KEY: "m1" };
+  assert.equal(tutor.pickProvider(keys).provider, "anthropic");
+  assert.equal(tutor.pickProvider(keys, "auto").provider, "anthropic");
+  assert.equal(tutor.pickProvider(keys, "mistral").provider, "mistral");
+  assert.equal(tutor.pickProvider(keys, "openai").provider, "openai");
+  assert.equal(tutor.pickProvider({ MISTRAL_API_KEY: "m1" }, "anthropic").provider, "mistral"); // chosen one has no key
+  assert.equal(tutor.pickProvider({ ...keys, TUTOR_PROVIDER: "openai" }, "mistral").provider, "mistral"); // admin choice wins
+  assert.equal(tutor.pickProvider(keys, "nonsense").provider, "anthropic");
+  assert.deepEqual(tutor.providerList({ MISTRAL_API_KEY: "m1", OPENAI_API_KEY: " " }).map(p => [p.id, p.ready]), [["anthropic", false], ["openai", false], ["mistral", true]]);
+  assert.equal(JSON.stringify(tutor.providerList(keys)).includes("m1"), false); // never shows a key
+  // saved setting
+  assert.equal(tutor.defaults().provider, "auto");
+  assert.equal(tutor.normalize({ provider: "mistral" }).provider, "mistral");
+  assert.equal(tutor.normalize({ provider: "evil" }).provider, "auto");
+  assert.equal(tutor.normalize({}).provider, "auto");
+  const ok = { freeCredits: 5, dailyLimit: 30, bundles: [{ credits: 50, price: 300 }] };
+  assert.equal(tutor.validate({ ...ok, provider: "openai" }).settings.provider, "openai");
+  assert.equal(tutor.validate({ ...ok }).settings.provider, "auto");
+  assert.match(tutor.validate({ ...ok, provider: "gemini" }).error, /AI service/);
+};

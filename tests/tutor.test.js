@@ -310,3 +310,24 @@ test("no AI key at all: not set up", async () => {
     assert.equal((await t.call("POST", "/tutor/ask", { body: { message: "Hi" } })).status, 503);
     assert.equal((await t.call("GET", "/admin/tutor")).data.ready.aiName, "");
 });
+
+test("admin can choose which AI service answers", async () => {
+    require("./fixtures/ai-cases").choiceCases(tutor);
+    const t = setup({ env: { ANTHROPIC_API_KEY: "a-key", MISTRAL_API_KEY: "m-key", PAYSTACK_SECRET_KEY: "sk_test_x" } });
+    let overview = (await t.call("GET", "/admin/tutor")).data;
+    assert.equal(overview.settings.provider, "auto");
+    assert.equal(overview.ready.aiName, "Anthropic (Claude)");
+    assert.deepEqual(overview.ready.providers.map(p => p.ready), [true, false, true]);
+    const saved = await t.call("PUT", "/admin/tutor", { body: { ...overview.settings, provider: "mistral" } });
+    assert.equal(saved.status, 200);
+    assert.equal(saved.data.settings.provider, "mistral");
+    overview = (await t.call("GET", "/admin/tutor")).data;
+    assert.equal(overview.ready.aiName, "Mistral");
+    t.as("s1");
+    await t.call("GET", "/tutor/status");
+    const ans = await t.call("POST", "/tutor/ask", { body: { message: "What is a noun?" } });
+    assert.equal(ans.status, 200);
+    assert.equal(t.calls.claude.at(-1).auth, "Bearer m-key");
+    const bad = await t.call("PUT", "/admin/tutor", { body: { ...overview.settings, provider: "gemini" } });
+    assert.equal(bad.status, 400);
+});

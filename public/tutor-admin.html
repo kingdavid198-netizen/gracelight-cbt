@@ -16,8 +16,9 @@
         button.secondary { background: white; color: #334155; border: 1px solid #cbd5e1; }
         button.small { padding: 6px 12px; font-size: 13px; }
         button:disabled { opacity: .5; cursor: default; }
-        input[type="number"], input[type="text"] { border: 1px solid #aeb8ca; border-radius: 8px; padding: 8px 10px; }
+        input[type="number"], input[type="text"], select { border: 1px solid #aeb8ca; border-radius: 8px; padding: 8px 10px; }
         input[type="number"] { width: 110px; }
+        select { display: block; margin-top: 6px; max-width: 100%; font: inherit; background: #fff; }
         .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
         .muted { color: #64748b; font-size: 14px; line-height: 1.5; }
         .ready { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
@@ -84,6 +85,10 @@
             <label class="switch"><span id="enabledText">On</span><input type="checkbox" id="enabled" aria-label="AI tutor on or off"><span class="track"></span></label>
         </div>
         <p class="muted">Switch the tutor off during exams so students can't use it to answer exam questions.</p>
+        <label style="display:grid;gap:6px;margin-bottom:14px;font-size:14px;font-weight:700;color:#334155">AI service that answers students
+            <select id="provider" style="margin-top:0;font-weight:400"></select>
+            <span class="hint">Only services with a key in Render can be chosen. If the chosen one stops working, change it here.</span>
+        </label>
         <div class="row">
             <label>Free credits for each new student <input type="number" id="freeCredits" min="0" max="100"><span class="hint">0–100. Given once.</span></label>
             <label>Most questions per student per day <input type="number" id="dailyLimit" min="1" max="500"><span class="hint">1–500. Protects your AI bill.</span></label>
@@ -177,7 +182,7 @@ $("enabled").addEventListener("change", () => { $("enabledText").textContent = $
 $("saveSettings").addEventListener("click", async () => {
     $("saveSettings").disabled = true;
     try {
-        const body = { enabled: $("enabled").checked, freeCredits: Math.round(Number($("freeCredits").value)), dailyLimit: Math.round(Number($("dailyLimit").value)), bundles: settings.bundles };
+        const body = { enabled: $("enabled").checked, provider: $("provider").value, freeCredits: Math.round(Number($("freeCredits").value)), dailyLimit: Math.round(Number($("dailyLimit").value)), bundles: settings.bundles };
         const data = await adminJson("/admin/tutor", { method: "PUT", body: JSON.stringify(body) });
         settings = data.settings;
         renderBundles();
@@ -241,11 +246,25 @@ $("giveBtn").addEventListener("click", async () => {
     $("giveBtn").disabled = false;
 });
 
+function chosenMissing(data) {
+    const p = (data.ready.providers || []).find(x => x.id === data.settings.provider);
+    return Boolean(p && !p.ready);
+}
+
+function renderProviders(data) {
+    const current = settings ? $("provider").value : data.settings.provider;
+    const list = data.ready.providers || [];
+    const names = list.filter(p => p.ready).map(p => p.name.replace(/ \(.*\)/, "")).join(", ");
+    $("provider").innerHTML = `<option value="auto">Automatic (first key found: Anthropic, then OpenAI, then Mistral)${names ? "" : " – no keys yet"}</option>` +
+        list.map(p => `<option value="${esc(p.id)}"${p.ready || p.id === current ? "" : " disabled"}>${esc(p.name)} – ${p.ready ? "key added" : "no key in Render (" + esc(p.keyName) + ")"}</option>`).join("");
+    $("provider").value = current || "auto";
+}
+
 async function refresh() {
     const data = await adminJson("/admin/tutor");
     $("ready").innerHTML = `
         <div class="${data.ready.ai ? "yes" : "no"}"><b>${data.ready.ai ? "✓ Tutor answers are set up" : "Tutor answers are not set up yet"}</b><br>
-            ${data.ready.ai ? `Answers come from ${esc(data.ready.aiName || "the AI service")}.` : "Add one AI key in Render (Environment): <code>MISTRAL_API_KEY</code> (free tier), <code>OPENAI_API_KEY</code> or <code>ANTHROPIC_API_KEY</code>. Until then students see “not set up yet” and no credits are used."}</div>
+            ${data.ready.ai ? `Answers come from ${esc(data.ready.aiName || "the AI service")}.${chosenMissing(data) ? ` (The service chosen in Settings has no key in Render, so ${esc(data.ready.aiName)} is used instead.)` : ""}` : "Add one AI key in Render (Environment): <code>MISTRAL_API_KEY</code> (free tier), <code>OPENAI_API_KEY</code> or <code>ANTHROPIC_API_KEY</code>. Until then students see “not set up yet” and no credits are used."}</div>
         <div class="${data.ready.paystack ? "yes" : "no"}"><b>${data.ready.paystack ? "✓ Paystack is set up" : "Paystack is not set up yet"}</b><br>
             ${data.ready.paystack ? "Students can pay online. Webhook: <code>" + esc(location.origin) + "/tutor/paystack/webhook</code>" : "Add <code>PAYSTACK_SECRET_KEY</code> in Render. Until then students can still use PINs."}</div>`;
     const s = data.stats;
@@ -253,6 +272,7 @@ async function refresh() {
         [s.usedToday, "questions answered today"], [s.used30Days, "questions in the last 30 days"],
         [s.students, "students with credits"], [naira(s.salesNaira), `online sales (${s.salesCount} payments)`]
     ].map(([n, t]) => `<div class="stat"><b>${esc(n)}</b><span>${esc(t)}</span></div>`).join("");
+    renderProviders(data);
     if (!settings) {
         settings = data.settings;
         $("enabled").checked = settings.enabled;

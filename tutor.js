@@ -1,7 +1,8 @@
 // GraceLight AI Tutor: settings, PIN codes, the tutor's instructions, and calls to Claude and Paystack.
 // Students spend 1 credit per answer. Credits come from free credits, PINs, or Paystack payments.
 // Answers need one AI key in the Render environment: ANTHROPIC_API_KEY, OPENAI_API_KEY or MISTRAL_API_KEY
-// (if more than one is set, the first in that order is used; TUTOR_PROVIDER can pick one, TUTOR_MODEL a model).
+// The admin can pick which one to use (Settings → AI service); "Automatic" uses the first key found in that order.
+// TUTOR_MODEL can set a model.
 // Online payments need PAYSTACK_SECRET_KEY.
 
 const crypto = require("crypto");
@@ -36,6 +37,7 @@ const SYSTEM_PROMPT = [
 function defaults() {
     return {
         enabled: true,
+        provider: "auto",
         freeCredits: 5,
         dailyLimit: 30,
         bundles: [
@@ -73,6 +75,7 @@ function normalize(raw) {
         : [];
     return {
         enabled: saved.enabled !== false,
+        provider: Object.prototype.hasOwnProperty.call(PROVIDERS, saved.provider) ? saved.provider : "auto",
         freeCredits: wholeIn(saved.freeCredits, LIMITS.freeCredits) ?? base.freeCredits,
         dailyLimit: wholeIn(saved.dailyLimit, LIMITS.dailyLimit) ?? base.dailyLimit,
         bundles: bundles.length ? bundles : base.bundles
@@ -82,6 +85,9 @@ function normalize(raw) {
 // What the admin typed: { settings } or { error }.
 function validate(input) {
     const body = record(input);
+    if (body.provider !== undefined && body.provider !== "auto" && !Object.prototype.hasOwnProperty.call(PROVIDERS, body.provider)) {
+        return { error: "Choose an AI service from the list." };
+    }
     if (wholeIn(body.freeCredits, LIMITS.freeCredits) === null) return { error: "Free credits for new students must be a whole number from 0 to 100." };
     if (wholeIn(body.dailyLimit, LIMITS.dailyLimit) === null) return { error: "Daily limit must be a whole number from 1 to 500 questions." };
     if (!Array.isArray(body.bundles) || body.bundles.length < LIMITS.bundles[0] || body.bundles.length > LIMITS.bundles[1]) {
@@ -134,12 +140,12 @@ function buildMessages(history, message) {
     return { messages };
 }
 
-// Which AI service to use, from the environment, or null when no key is set.
-function pickProvider(env = {}) {
+// Which AI service to use, or null when no key is set. The admin's choice comes first when its key is set;
+// otherwise TUTOR_PROVIDER, then the first key found (Anthropic, OpenAI, Mistral).
+function pickProvider(env = {}, preferred = "auto") {
     const order = Object.keys(PROVIDERS);
-    const wanted = String(env.TUTOR_PROVIDER || "").trim().toLowerCase();
-    const candidates = order.includes(wanted) ? [wanted, ...order] : order;
-    for (const provider of candidates) {
+    const asked = [preferred, String(env.TUTOR_PROVIDER || "").trim().toLowerCase()].filter(id => order.includes(id));
+    for (const provider of [...asked, ...order]) {
         const apiKey = String(env[PROVIDERS[provider].keyName] || "").trim();
         if (apiKey) {
             const model = String(env.TUTOR_MODEL || "").trim() || PROVIDERS[provider].model;
@@ -147,6 +153,11 @@ function pickProvider(env = {}) {
         }
     }
     return null;
+}
+
+// Each AI service and whether its key is in place (for the admin page; never the key itself).
+function providerList(env = {}) {
+    return Object.entries(PROVIDERS).map(([id, p]) => ({ id, name: p.name, keyName: p.keyName, ready: Boolean(String(env[p.keyName] || "").trim()) }));
 }
 
 function textOf(content) {
@@ -255,6 +266,7 @@ module.exports = {
     normalizePin,
     buildMessages,
     pickProvider,
+    providerList,
     askTutor,
     askClaude,
     newPaymentReference,

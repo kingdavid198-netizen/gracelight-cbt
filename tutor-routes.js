@@ -169,7 +169,7 @@ function registerTutorRoutes(app, {
             ).lean();
             if (!wallet) return fail(res, 402, "You have no tutor credits left. Buy credits or enter a PIN to continue.", { noCredits: true });
             charged = true;
-            const ai = tutor.pickProvider(env);
+            const ai = tutor.pickProvider(env, settings.provider);
             const reply = await tutor.askTutor({ provider: ai.provider, apiKey: ai.apiKey, model: ai.model, messages: built.messages, fetchImpl });
             await TutorLedger.create({ student: student.id, change: -1, kind: "use" });
             charged = false;
@@ -286,7 +286,7 @@ function registerTutorRoutes(app, {
                 success: true,
                 settings,
                 defaults: tutor.defaults(),
-                ready: { ai: aiReady(), aiName: aiReady() ? tutor.pickProvider(env).name : "", paystack: paystackReady() },
+                ready: { ai: aiReady(), aiName: aiReady() ? tutor.pickProvider(env, settings.provider).name : "", providers: tutor.providerList(env), paystack: paystackReady() },
                 stats: {
                     usedToday: usedTodayCount,
                     used30Days: used30,
