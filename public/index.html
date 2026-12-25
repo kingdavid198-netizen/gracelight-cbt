@@ -275,6 +275,43 @@ line-height:1;
 .btn:hover{
 box-shadow:0 10px 22px rgba(5,75,136,0.28);
 }
+/* Phones: compact tiles (icon beside the words) so all six fit on the screen without scrolling. */
+@media(max-width:768px){
+.home-actions{
+gap:8px;
+margin-bottom:12px;
+}
+.home-actions .btn{
+flex-direction:row;
+justify-content:flex-start;
+gap:8px;
+min-height:58px;
+padding:8px 10px;
+font-size:14.5px;
+line-height:1.15;
+text-align:left;
+border-radius:12px;
+}
+.home-actions .icon{
+font-size:22px;
+flex-shrink:0;
+}
+}
+/* Short phone screens: a smaller photo and logo leave room for the tiles. */
+@media(max-width:768px) and (max-height:760px){
+.left{
+height:120px;
+}
+.brand-logo{
+width:min(150px,55%);
+}
+.portal-label{
+margin-bottom:10px;
+}
+.right{
+padding-top:14px;
+}
+}
 .footer a{
 color:#054b88;
 }
