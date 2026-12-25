@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conversions &amp; Formulas - GraceLight CBT</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/marked/15.0.7/marked.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.4.17/purify.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/contrib/auto-render.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/contrib/mhchem.min.js"></script>
+<script defer src="/render.js"></script>
+<script defer src="/reference-data.js"></script>
+<style>
+:root{
+    color-scheme:light;
+    --ink:#1c2730;
+    --muted:#5e6b73;
+    --line:#d7dfe2;
+    --paper:#fff;
+    --canvas:#f3f0fa;
+    --accent:#5b21b6;
+    --accent-dark:#4c1d95;
+}
+*{box-sizing:border-box}
+body{margin:0;padding:24px;background:var(--canvas);color:var(--ink);font-family:Arial,sans-serif}
+main{max-width:1000px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:8px}
+h1{margin:0;font-size:30px}
+.header-links{display:flex;gap:16px;flex-wrap:wrap}
+.header-links a{color:var(--accent-dark);font-weight:bold;text-decoration:none}
+.intro{margin:0 0 18px;color:var(--muted)}
+.controls{display:grid;grid-template-columns:minmax(200px,1fr) minmax(240px,2fr);gap:16px;padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+label{display:block;margin-bottom:7px;font-weight:bold}
+input,select{width:100%;padding:11px 12px;border:1px solid #b9b2cc;border-radius:4px;background:white;color:var(--ink);font:inherit}
+.buttons{display:flex;gap:10px;margin:14px 0 4px}
+.buttons button{padding:9px 14px;border:1px solid #b9b2cc;border-radius:4px;background:white;color:var(--ink);font:inherit;cursor:pointer}
+.buttons button:hover{border-color:var(--accent);color:var(--accent-dark)}
+.status{padding:24px 0;color:var(--muted)}
+.ref-subject{margin-top:22px}
+.ref-subject>h2{margin:0 0 8px;font-size:22px;color:var(--accent-dark)}
+.ref-group{margin:14px 0 4px;font-size:13px;font-weight:bold;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ref-item{border:1px solid var(--line);border-radius:6px;background:var(--paper);margin:8px 0}
+.ref-item>summary{cursor:pointer;padding:13px 16px;font-weight:bold;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.ref-item>summary::-webkit-details-marker{display:none}
+.ref-item>summary::after{content:"+";color:var(--accent);font-size:20px;line-height:1}
+.ref-item[open]>summary::after{content:"−"}
+.ref-item[open]>summary{border-bottom:1px solid var(--line)}
+.ref-body{padding:4px 16px 14px;line-height:1.65;overflow-wrap:anywhere}
+.ref-body ul{padding-left:20px}
+.ref-body li{margin:4px 0}
+.rich-content .rich-table-scroll{max-width:100%;overflow-x:auto}
+.rich-content table{width:max-content;min-width:100%;border-collapse:collapse}
+.rich-content th,.rich-content td{border:1px solid var(--line);padding:8px}
+.rich-content th{background:#ede9fe}
+.rich-content .katex-display{max-width:100%;overflow-x:auto;overflow-y:hidden}
+@media(max-width:700px){
+    body{padding:16px}
+    header{align-items:flex-start;flex-direction:column;gap:8px}
+    h1{font-size:26px}
+    .controls{grid-template-columns:1fr;gap:12px}
+}
+</style>
+</head>
+<body>
+<main>
+    <header>
+        <h1>Conversions &amp; Formulas</h1>
+        <nav class="header-links" aria-label="Other pages">
+            <a href="notes-assignments.html">Notes &amp; Assignments</a>
+            <a href="index.html">Back to home</a>
+        </nav>
+    </header>
+    <p class="intro">Unit conversions and essential formulas for WAEC, NECO, NABTEB and JAMB. Tap a heading to open it.</p>
+
+    <section class="controls" aria-label="Find a conversion or formula">
+        <div>
+            <label for="subjectFilter">Subject</label>
+            <select id="subjectFilter"><option value="">All subjects</option></select>
+        </div>
+        <div>
+            <label for="refSearch">Search</label>
+            <input id="refSearch" type="search" placeholder="e.g. density, km, sine rule, pH">
+        </div>
+    </section>
+    <div class="buttons">
+        <button type="button" id="refOpenAll">Open all</button>
+        <button type="button" id="refCloseAll">Close all</button>
+    </div>
+    <section id="refContent" aria-live="polite" class="status">Loading…</section>
+</main>
+<script>
+const subjectFilter = document.getElementById("subjectFilter");
+const searchBox = document.getElementById("refSearch");
+const content = document.getElementById("refContent");
+
+function escapeHTML(value){
+    return String(value || "").replace(/[&<>"']/g, character => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+    })[character]);
+}
+
+function referenceSubjects(){
+    return Array.isArray(window.GRACELIGHT_REFERENCE) ? window.GRACELIGHT_REFERENCE : [];
+}
+
+function renderBody(details, section){
+    if(details.dataset.rendered) return;
+    details.dataset.rendered = "1";
+    const target = details.querySelector(".ref-body");
+    try{
+        if(typeof window.renderRichContent !== "function") throw new Error("Rich-content renderer is unavailable");
+        window.renderRichContent(section.body, target);
+    }catch(error){
+        console.error("Unable to render section", error);
+        target.textContent = section.body;
+    }
+}
+
+function render(){
+    const all = referenceSubjects();
+    if(!all.length){
+        content.className = "status";
+        content.textContent = "Conversions and formulas could not be loaded. Please refresh the page.";
+        return;
+    }
+    const subject = subjectFilter.value;
+    content.className = "";
+    content.replaceChildren();
+    all.filter(entry => !subject || entry.subject === subject).forEach(entry => {
+        const block = document.createElement("section");
+        block.className = "ref-subject";
+        block.innerHTML = `<h2>${escapeHTML(entry.subject)}</h2>`;
+        [["conversions", "Conversions"], ["formulas", "Essential formulas"]].forEach(([key, label]) => {
+            if(!entry[key].length) return;
+            const heading = document.createElement("p");
+            heading.className = "ref-group";
+            heading.textContent = label;
+            block.appendChild(heading);
+            entry[key].forEach(section => {
+                const details = document.createElement("details");
+                details.className = "ref-item";
+                details.dataset.search = `${entry.subject} ${section.title} ${section.body}`.toLowerCase();
+                details.innerHTML = `<summary>${escapeHTML(section.title)}</summary><div class="ref-body rich-content"></div>`;
+                details.addEventListener("toggle", () => { if(details.open) renderBody(details, section); });
+                block.appendChild(details);
+            });
+        });
+        content.appendChild(block);
+    });
+    filter();
+}
+
+function filter(){
+    const words = searchBox.value.toLowerCase().split(/\s+/).filter(Boolean);
+    content.querySelectorAll(".ref-subject").forEach(block => {
+        let anyShown = false;
+        block.querySelectorAll(".ref-item").forEach(details => {
+            const match = words.every(word => details.dataset.search.includes(word));
+            details.hidden = !match;
+            if(match) anyShown = true;
+            if(words.length && match && !details.open) details.open = true;
+        });
+        block.querySelectorAll(".ref-group").forEach(heading => {
+            let next = heading.nextElementSibling;
+            let groupShown = false;
+            while(next && next.classList.contains("ref-item")){
+                if(!next.hidden) groupShown = true;
+                next = next.nextElementSibling;
+            }
+            heading.hidden = !groupShown;
+        });
+        block.hidden = !anyShown;
+    });
+    let none = document.getElementById("refNone");
+    const nothing = words.length && !content.querySelector(".ref-subject:not([hidden])");
+    if(nothing && !none){
+        none = document.createElement("p");
+        none.id = "refNone";
+        none.className = "status";
+        none.textContent = "Nothing matches that search. Try a shorter word, or choose \"All subjects\".";
+        content.appendChild(none);
+    }else if(!nothing && none){
+        none.remove();
+    }
+}
+
+function setOpen(open){
+    content.querySelectorAll(".ref-item:not([hidden])").forEach(details => { details.open = open; });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    const all = referenceSubjects();
+    all.forEach(entry => {
+        const option = document.createElement("option");
+        option.value = entry.subject;
+        option.textContent = entry.subject;
+        subjectFilter.appendChild(option);
+    });
+    // conversions-formulas.html?subject=Physics opens on one subject (Commerce and Account open Financial Accounting).
+    const asked = new URLSearchParams(location.search).get("subject");
+    const match = asked && all.find(entry => entry.subject === asked || (entry.also || []).includes(asked));
+    if(match) subjectFilter.value = match.subject;
+    render();
+});
+subjectFilter.addEventListener("change", render);
+searchBox.addEventListener("input", filter);
+document.getElementById("refOpenAll").addEventListener("click", () => setOpen(true));
+document.getElementById("refCloseAll").addEventListener("click", () => setOpen(false));
+</script>
+</body>
+</html>
