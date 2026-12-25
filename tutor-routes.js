@@ -14,7 +14,7 @@ function registerTutorRoutes(app, {
     let cached = null;
     let cachedAt = 0;
 
-    const aiReady = () => Boolean(env.ANTHROPIC_API_KEY);
+    const aiReady = () => Boolean(tutor.pickProvider(env));
     const paystackReady = () => Boolean(env.PAYSTACK_SECRET_KEY);
 
     async function getSettings(fresh = false) {
@@ -169,7 +169,8 @@ function registerTutorRoutes(app, {
             ).lean();
             if (!wallet) return fail(res, 402, "You have no tutor credits left. Buy credits or enter a PIN to continue.", { noCredits: true });
             charged = true;
-            const reply = await tutor.askClaude({ apiKey: env.ANTHROPIC_API_KEY, model: env.TUTOR_MODEL || tutor.DEFAULT_MODEL, messages: built.messages, fetchImpl });
+            const ai = tutor.pickProvider(env);
+            const reply = await tutor.askTutor({ provider: ai.provider, apiKey: ai.apiKey, model: ai.model, messages: built.messages, fetchImpl });
             await TutorLedger.create({ student: student.id, change: -1, kind: "use" });
             charged = false;
             res.json({ success: true, reply, balance: wallet.balance });
@@ -285,7 +286,7 @@ function registerTutorRoutes(app, {
                 success: true,
                 settings,
                 defaults: tutor.defaults(),
-                ready: { ai: aiReady(), paystack: paystackReady() },
+                ready: { ai: aiReady(), aiName: aiReady() ? tutor.pickProvider(env).name : "", paystack: paystackReady() },
                 stats: {
                     usedToday: usedTodayCount,
                     used30Days: used30,

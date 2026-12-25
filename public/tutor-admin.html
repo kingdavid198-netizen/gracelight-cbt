@@ -245,7 +245,7 @@ async function refresh() {
     const data = await adminJson("/admin/tutor");
     $("ready").innerHTML = `
         <div class="${data.ready.ai ? "yes" : "no"}"><b>${data.ready.ai ? "✓ Tutor answers are set up" : "Tutor answers are not set up yet"}</b><br>
-            ${data.ready.ai ? "The Anthropic API key is in place." : "Add <code>ANTHROPIC_API_KEY</code> in Render (Environment). Until then students see “not set up yet” and no credits are used."}</div>
+            ${data.ready.ai ? `Answers come from ${esc(data.ready.aiName || "the AI service")}.` : "Add one AI key in Render (Environment): <code>MISTRAL_API_KEY</code> (free tier), <code>OPENAI_API_KEY</code> or <code>ANTHROPIC_API_KEY</code>. Until then students see “not set up yet” and no credits are used."}</div>
         <div class="${data.ready.paystack ? "yes" : "no"}"><b>${data.ready.paystack ? "✓ Paystack is set up" : "Paystack is not set up yet"}</b><br>
             ${data.ready.paystack ? "Students can pay online. Webhook: <code>" + esc(location.origin) + "/tutor/paystack/webhook</code>" : "Add <code>PAYSTACK_SECRET_KEY</code> in Render. Until then students can still use PINs."}</div>`;
     const s = data.stats;

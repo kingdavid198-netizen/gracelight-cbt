@@ -113,6 +113,10 @@ function setup({ env = { ANTHROPIC_API_KEY: "test-ai", PAYSTACK_SECRET_KEY: "sk_
     let claudeReply = "Osmosis is the movement of water...";
     let paystackVerify = { status: "success", amount: 30000, currency: "NGN" };
     const fetchImpl = async (url, options) => {
+        if (url.includes("mistral")) {
+            calls.claude.push({ url, auth: options.headers.authorization, ...JSON.parse(options.body) });
+            return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: claudeReply } }] }) };
+        }
         if (url.includes("anthropic")) {
             calls.claude.push(JSON.parse(options.body));
             if (claudeReply instanceof Error) return { ok: false, status: 529, json: async () => ({ error: { message: "overloaded" } }) };
@@ -279,4 +283,30 @@ test("admin: settings checks and giving credits by registration number", async (
     const overview = (await t.call("GET", "/admin/tutor")).data;
     assert.equal(overview.ready.ai, true);
     assert.equal(overview.stats.students, 1);
+});
+
+test("AI tutor works with Anthropic, OpenAI or Mistral, whichever key is set", async () => {
+    await require("./fixtures/ai-cases")(tutor);
+});
+
+test("with only a Mistral key, answers come from Mistral and the admin page says so", async () => {
+    const t = setup({ env: { MISTRAL_API_KEY: "m-key", PAYSTACK_SECRET_KEY: "sk_test_x", SITE_URL: "https://cbt.example" } });
+    t.as("s1");
+    assert.equal((await t.call("GET", "/tutor/status")).data.ready, true);
+    const ans = await t.call("POST", "/tutor/ask", { body: { message: "What is photosynthesis?" } });
+    assert.equal(ans.status, 200);
+    assert.equal(ans.data.balance, 4);
+    assert.equal(t.calls.claude[0].auth, "Bearer m-key");
+    assert.equal(t.calls.claude[0].model, "mistral-small-latest");
+    const overview = (await t.call("GET", "/admin/tutor")).data;
+    assert.equal(overview.ready.ai, true);
+    assert.equal(overview.ready.aiName, "Mistral");
+});
+
+test("no AI key at all: not set up", async () => {
+    const t = setup({ env: { PAYSTACK_SECRET_KEY: "sk_test_x" } });
+    t.as("s1");
+    assert.equal((await t.call("GET", "/tutor/status")).data.ready, false);
+    assert.equal((await t.call("POST", "/tutor/ask", { body: { message: "Hi" } })).status, 503);
+    assert.equal((await t.call("GET", "/admin/tutor")).data.ready.aiName, "");
 });

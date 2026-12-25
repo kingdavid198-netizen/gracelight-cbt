@@ -1,11 +1,20 @@
 // GraceLight AI Tutor: settings, PIN codes, the tutor's instructions, and calls to Claude and Paystack.
 // Students spend 1 credit per answer. Credits come from free credits, PINs, or Paystack payments.
-// Needs ANTHROPIC_API_KEY for answers and PAYSTACK_SECRET_KEY for online payments (Render environment).
+// Answers need one AI key in the Render environment: ANTHROPIC_API_KEY, OPENAI_API_KEY or MISTRAL_API_KEY
+// (if more than one is set, the first in that order is used; TUTOR_PROVIDER can pick one, TUTOR_MODEL a model).
+// Online payments need PAYSTACK_SECRET_KEY.
 
 const crypto = require("crypto");
 
 const SETTINGS_KEY = "tutor";
 const DEFAULT_MODEL = "claude-haiku-5-5";
+
+// The AI services the tutor can use, in order of preference when more than one key is set.
+const PROVIDERS = {
+    anthropic: { name: "Anthropic (Claude)", keyName: "ANTHROPIC_API_KEY", model: "claude-haiku-5-5" },
+    openai: { name: "OpenAI", keyName: "OPENAI_API_KEY", model: "gpt-4o-mini" },
+    mistral: { name: "Mistral", keyName: "MISTRAL_API_KEY", model: "mistral-small-latest" }
+};
 const MAX_MESSAGE_CHARS = 1500;
 const MAX_HISTORY_MESSAGES = 8;
 const MAX_HISTORY_CHARS = 2500;
@@ -125,31 +134,75 @@ function buildMessages(history, message) {
     return { messages };
 }
 
-async function askClaude({ apiKey, model = DEFAULT_MODEL, messages, fetchImpl = fetch, timeoutMs = 45000 }) {
+// Which AI service to use, from the environment, or null when no key is set.
+function pickProvider(env = {}) {
+    const order = Object.keys(PROVIDERS);
+    const wanted = String(env.TUTOR_PROVIDER || "").trim().toLowerCase();
+    const candidates = order.includes(wanted) ? [wanted, ...order] : order;
+    for (const provider of candidates) {
+        const apiKey = String(env[PROVIDERS[provider].keyName] || "").trim();
+        if (apiKey) {
+            const model = String(env.TUTOR_MODEL || "").trim() || PROVIDERS[provider].model;
+            return { provider, name: PROVIDERS[provider].name, apiKey, model };
+        }
+    }
+    return null;
+}
+
+function textOf(content) {
+    if (typeof content === "string") return content;
+    return (Array.isArray(content) ? content : [])
+        .filter(block => block && block.type === "text")
+        .map(block => block.text || "")
+        .join("");
+}
+
+function requestFor(provider, apiKey, model, messages) {
+    if (provider === "anthropic") {
+        return {
+            url: "https://api.anthropic.com/v1/messages",
+            headers: { "content-type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
+            body: { model, max_tokens: MAX_ANSWER_TOKENS, system: SYSTEM_PROMPT, messages }
+        };
+    }
+    const chat = [{ role: "system", content: SYSTEM_PROMPT }, ...messages];
+    if (provider === "openai") {
+        return {
+            url: "https://api.openai.com/v1/chat/completions",
+            headers: { "content-type": "application/json", authorization: `Bearer ${apiKey}` },
+            body: { model, max_completion_tokens: MAX_ANSWER_TOKENS, messages: chat }
+        };
+    }
+    return {
+        url: "https://api.mistral.ai/v1/chat/completions",
+        headers: { "content-type": "application/json", authorization: `Bearer ${apiKey}` },
+        body: { model, max_tokens: MAX_ANSWER_TOKENS, messages: chat }
+    };
+}
+
+async function askTutor({ provider = "anthropic", apiKey, model, messages, fetchImpl = fetch, timeoutMs = 45000 }) {
+    const req = requestFor(provider, apiKey, model || PROVIDERS[provider].model, messages);
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
-        const response = await fetchImpl("https://api.anthropic.com/v1/messages", {
-            method: "POST",
-            headers: { "content-type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
-            body: JSON.stringify({ model, max_tokens: MAX_ANSWER_TOKENS, system: SYSTEM_PROMPT, messages }),
-            signal: controller.signal
-        });
+        const response = await fetchImpl(req.url, { method: "POST", headers: req.headers, body: JSON.stringify(req.body), signal: controller.signal });
         const data = await response.json().catch(() => null);
         if (!response.ok || !data) {
-            const reason = data && data.error && data.error.message ? data.error.message : `HTTP ${response.status}`;
-            throw new Error(`Tutor service error: ${reason}`);
+            const reason = (data && data.error && data.error.message) || (data && typeof data.message === "string" && data.message) || `HTTP ${response.status}`;
+            throw new Error(`Tutor service error (${PROVIDERS[provider].name}): ${reason}`);
         }
-        const text = (Array.isArray(data.content) ? data.content : [])
-            .filter(block => block && block.type === "text")
-            .map(block => block.text)
-            .join("")
-            .trim();
+        const choice = Array.isArray(data.choices) ? data.choices[0] : null;
+        const text = (provider === "anthropic" ? textOf(data.content) : textOf(choice && choice.message && choice.message.content)).trim();
         if (!text) throw new Error("Tutor service returned no answer");
         return text;
     } finally {
         clearTimeout(timer);
     }
+}
+
+// Kept for older callers: Claude only.
+function askClaude(options) {
+    return askTutor({ ...options, provider: "anthropic" });
 }
 
 // ---------- Paystack ----------
@@ -192,6 +245,7 @@ function startOfNigeriaDay(now = new Date()) {
 module.exports = {
     SETTINGS_KEY,
     DEFAULT_MODEL,
+    PROVIDERS,
     SYSTEM_PROMPT,
     MAX_MESSAGE_CHARS,
     defaults,
@@ -200,6 +254,8 @@ module.exports = {
     newPinCode,
     normalizePin,
     buildMessages,
+    pickProvider,
+    askTutor,
     askClaude,
     newPaymentReference,
     paystackRequest,
