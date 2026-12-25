@@ -76,14 +76,35 @@ button:hover{
 }
 
 .admin-nav{
-    display:grid;
-    grid-template-columns:repeat(4, 1fr);
+    display:flex;
+    align-items:center;
     gap:10px;
+    flex-wrap:wrap;
     margin:20px 0;
+    padding:12px 14px;
+    background:#eef2ff;
+    border:1px solid #c7d2fe;
+    border-radius:10px;
 }
 
-.admin-nav button{
+.admin-nav label{
+    font-weight:bold;
     margin:0;
+}
+
+.admin-nav select{
+    flex:1;
+    min-width:220px;
+    max-width:420px;
+    margin:0;
+    padding:10px 12px;
+    font-size:16px;
+    font-weight:bold;
+    border:1px solid #94a3b8;
+    border-radius:8px;
+    background:#fff;
+    color:#1e293b;
+    cursor:pointer;
 }
 
 .site-pictures-help{
@@ -132,9 +153,6 @@ button:hover{
 .site-picture-message{
     font-size:13px;
     margin:10px 0 0;
-}
-.admin-nav button.active-tab{
-    background:#1028aa;
 }
 
 .admin-section{
@@ -252,8 +270,8 @@ button:hover{
 }
 
 @media (max-width:700px){
-    .admin-nav{
-        grid-template-columns:repeat(2, 1fr);
+    .admin-nav select{
+        max-width:none;
     }
 
     .results-table{
@@ -389,17 +407,24 @@ adminFetch("/admin/session")
 </button>    
 
 <nav class="admin-nav" aria-label="Admin sections">
-    <button type="button" data-section="examDaySection" onclick="showAdminSection('examDaySection', this)">Exam day (Today)</button>
-    <button type="button" data-section="questionsSection" onclick="showAdminSection('questionsSection', this)">Questions</button>
-    <button type="button" data-section="pinSection" onclick="showAdminSection('pinSection', this)">Pin Generation</button>
-    <button type="button" data-section="resultsSection" onclick="showAdminSection('resultsSection', this)">Results</button>
-    <button type="button" data-section="integritySection" onclick="showAdminSection('integritySection', this)">Integrity Flags</button>
-    <button type="button" data-section="formulaSection" onclick="showAdminSection('formulaSection', this)">Notes &amp; Assignments</button>
-    <button type="button" data-section="sitePicturesSection" onclick="showAdminSection('sitePicturesSection', this)">Site Pictures</button>
-    <button type="button" onclick="window.location.href='students.html'">Student Roster</button>
-    <button type="button" onclick="window.location.href='game-settings.html'">Games</button>
-    <button type="button" onclick="window.location.href='tutor-admin.html'">AI Tutor</button>
-    <button type="button" data-section="passwordSection" onclick="showAdminSection('passwordSection', this)">Password</button>
+    <label for="adminMenu">Admin section</label>
+    <select id="adminMenu" onchange="openAdminMenu(this.value)">
+        <optgroup label="On this page">
+            <option value="examDaySection">Exam day (Today)</option>
+            <option value="questionsSection" selected>Questions &amp; exam time</option>
+            <option value="pinSection">Pin Generation</option>
+            <option value="resultsSection">Results</option>
+            <option value="integritySection">Integrity Flags</option>
+            <option value="formulaSection">Notes &amp; Assignments</option>
+            <option value="sitePicturesSection">Site Pictures</option>
+            <option value="passwordSection">Password</option>
+        </optgroup>
+        <optgroup label="Other admin pages">
+            <option value="page:students.html">Student Roster ↗</option>
+            <option value="page:game-settings.html">Games ↗</option>
+            <option value="page:tutor-admin.html">AI Tutor ↗</option>
+        </optgroup>
+    </select>
 </nav>
 
 <section id="examDaySection" class="admin-section">
@@ -1416,14 +1441,28 @@ async function changeAdminPassword(event){
     }
 }
 
-function showAdminSection(sectionId, button){
+function openAdminMenu(choice){
+    if(choice.startsWith("page:")){
+        window.location.href = choice.slice(5);
+        return;
+    }
+    showAdminSection(choice);
+}
+
+// Going back from another admin page shows the section that was open before.
+window.addEventListener("pageshow", () => {
+    const open = document.querySelector(".admin-section.active-section");
+    const menu = document.getElementById("adminMenu");
+    if(open && menu) menu.value = open.id;
+});
+
+function showAdminSection(sectionId){
     document.querySelectorAll(".admin-section").forEach(section => {
         section.classList.toggle("active-section", section.id === sectionId);
     });
 
-    document.querySelectorAll(".admin-nav button").forEach(navButton => {
-        navButton.classList.toggle("active-tab", navButton === button);
-    });
+    const menu = document.getElementById("adminMenu");
+    if(menu && menu.value !== sectionId) menu.value = sectionId;
 
     if(sectionId === "resultsSection"){
         loadResults();

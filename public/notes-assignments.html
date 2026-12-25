@@ -11,6 +11,7 @@
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/contrib/auto-render.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/contrib/mhchem.min.js"></script>
 <script defer src="/render.js"></script>
+<script defer src="/reference-data.js"></script>
 <style>
 :root{
     color-scheme:light;
@@ -112,6 +113,25 @@ input,select,textarea{
 .remove-file-button{padding:5px 9px;border:1px solid #aebbc0;border-radius:4px;background:white;color:var(--ink);font:inherit;cursor:pointer}
 .remove-file-button:hover{border-color:var(--green);color:var(--green-dark)}
 .status{padding:24px 0;color:var(--muted)}
+.ref-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 6px}
+.ref-tools input{flex:1;min-width:220px}
+.ref-tools button{padding:10px 14px;border:1px solid #aebbc0;border-radius:4px;background:white;color:var(--ink);font:inherit;cursor:pointer}
+.ref-tools button:hover{border-color:var(--green);color:var(--green-dark)}
+.ref-note{margin:6px 0 0;color:var(--muted);font-size:14px}
+.ref-subject{margin-top:22px}
+.ref-subject>h2{margin:0 0 8px;font-size:22px;color:var(--green-dark)}
+.ref-group{margin:14px 0 4px;font-size:13px;font-weight:bold;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ref-item{border:1px solid var(--line);border-radius:6px;background:var(--paper);margin:8px 0}
+.ref-item>summary{cursor:pointer;padding:13px 16px;font-weight:bold;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.ref-item>summary::-webkit-details-marker{display:none}
+.ref-item>summary::after{content:"+";color:var(--green);font-size:20px;line-height:1}
+.ref-item[open]>summary::after{content:"−"}
+.ref-item[open]>summary{border-bottom:1px solid var(--line)}
+.ref-body{padding:4px 16px 14px;line-height:1.65;overflow-wrap:anywhere}
+.ref-body ul{padding-left:20px}
+.ref-body li{margin:4px 0}
+.ref-subject-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ref-subject-links button{padding:8px 12px;border:1px solid var(--green);border-radius:999px;background:white;color:var(--green-dark);font:inherit;font-weight:bold;cursor:pointer}
 @media(max-width:700px){
     body{padding:16px}
     header{align-items:flex-start;flex-direction:column}
@@ -152,6 +172,7 @@ input,select,textarea{
     <div class="tabs" role="tablist" aria-label="Resource type">
         <button type="button" role="tab" aria-selected="true" onclick="showResourceTab('notes', this)">Notes</button>
         <button type="button" role="tab" aria-selected="false" onclick="showResourceTab('assignments', this)">Assignments</button>
+        <button type="button" role="tab" aria-selected="false" id="referenceTab" onclick="showResourceTab('reference', this)">Conversions &amp; Formulas</button>
     </div>
     <section id="resourceList" aria-live="polite" class="status">Loading resources...</section>
 </main>
@@ -246,7 +267,138 @@ function showResourceTab(tab, button){
     renderResources();
 }
 
+function referenceSubjects(){
+    return Array.isArray(window.GRACELIGHT_REFERENCE) ? window.GRACELIGHT_REFERENCE : [];
+}
+
+function referenceMatchesSubject(entry, subject){
+    return !subject || entry.subject === subject || (entry.also || []).includes(subject);
+}
+
+function renderReferenceBody(details, section){
+    if(details.dataset.rendered) return;
+    details.dataset.rendered = "1";
+    renderResourceContent(section.body, details.querySelector(".ref-body"));
+}
+
+function renderReference(){
+    renderGeneration++;
+    const all = referenceSubjects();
+    resourceList.className = "";
+    if(!all.length){
+        resourceList.className = "status";
+        resourceList.textContent = "Conversions and formulas could not be loaded. Please refresh the page.";
+        return;
+    }
+    let search = document.getElementById("refSearch");
+    if(!search){
+        resourceList.innerHTML = `
+            <div class="ref-tools">
+                <input id="refSearch" type="search" placeholder="Search, e.g. density, km, sine rule, pH" aria-label="Search conversions and formulas">
+                <button type="button" id="refOpenAll">Open all</button>
+                <button type="button" id="refCloseAll">Close all</button>
+            </div>
+            <p class="ref-note">Tap a heading to open it. Choose a subject above to see only that subject.</p>
+            <div id="refContent"></div>`;
+        search = document.getElementById("refSearch");
+        search.addEventListener("input", filterReference);
+        document.getElementById("refOpenAll").addEventListener("click", () => setReferenceOpen(true));
+        document.getElementById("refCloseAll").addEventListener("click", () => setReferenceOpen(false));
+    }
+    const content = document.getElementById("refContent");
+    const subject = subjectFilter.value;
+    const shown = all.filter(entry => referenceMatchesSubject(entry, subject));
+    content.replaceChildren();
+    if(!shown.length){
+        const empty = document.createElement("div");
+        empty.className = "status";
+        empty.innerHTML = `There are no conversions or formulas for ${escapeHTML(subject)} yet. Choose one of these subjects:<div class="ref-subject-links"></div>`;
+        const links = empty.querySelector(".ref-subject-links");
+        all.forEach(entry => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = entry.subject;
+            button.addEventListener("click", () => {
+                subjectFilter.value = entry.subject;
+                updateTopics();
+                renderResources();
+            });
+            links.appendChild(button);
+        });
+        content.appendChild(empty);
+        return;
+    }
+    shown.forEach(entry => {
+        const block = document.createElement("section");
+        block.className = "ref-subject";
+        block.innerHTML = `<h2>${escapeHTML(entry.subject)}</h2>`;
+        [["conversions", "Conversions"], ["formulas", "Essential formulas"]].forEach(([key, label]) => {
+            if(!entry[key].length) return;
+            const heading = document.createElement("p");
+            heading.className = "ref-group";
+            heading.textContent = label;
+            block.appendChild(heading);
+            entry[key].forEach(section => {
+                const details = document.createElement("details");
+                details.className = "ref-item";
+                details.dataset.search = `${entry.subject} ${section.title} ${section.body}`.toLowerCase();
+                details.innerHTML = `<summary>${escapeHTML(section.title)}</summary><div class="ref-body rich-content"></div>`;
+                details.addEventListener("toggle", () => { if(details.open) renderReferenceBody(details, section); });
+                block.appendChild(details);
+            });
+        });
+        content.appendChild(block);
+    });
+    filterReference();
+}
+
+function filterReference(){
+    const search = document.getElementById("refSearch");
+    const words = (search ? search.value : "").toLowerCase().split(/\s+/).filter(Boolean);
+    document.querySelectorAll("#refContent .ref-subject").forEach(block => {
+        let anyShown = false;
+        block.querySelectorAll(".ref-item").forEach(details => {
+            const match = words.every(word => details.dataset.search.includes(word));
+            details.hidden = !match;
+            if(match) anyShown = true;
+            if(words.length && match && !details.open) details.open = true;
+        });
+        block.querySelectorAll(".ref-group").forEach(heading => {
+            let next = heading.nextElementSibling;
+            let groupShown = false;
+            while(next && next.classList.contains("ref-item")){
+                if(!next.hidden) groupShown = true;
+                next = next.nextElementSibling;
+            }
+            heading.hidden = !groupShown;
+        });
+        block.hidden = !anyShown;
+    });
+    const content = document.getElementById("refContent");
+    let none = document.getElementById("refNone");
+    const nothing = words.length && !content.querySelector(".ref-subject:not([hidden])");
+    if(nothing && !none){
+        none = document.createElement("p");
+        none.id = "refNone";
+        none.className = "status";
+        none.textContent = "Nothing matches that search. Try a shorter word, or choose \"All subjects\".";
+        content.appendChild(none);
+    }else if(!nothing && none){
+        none.remove();
+    }
+}
+
+function setReferenceOpen(open){
+    document.querySelectorAll("#refContent .ref-item:not([hidden])").forEach(details => { details.open = open; });
+}
+
 function renderResources(){
+    topicFilter.disabled = activeTab === "reference";
+    if(activeTab === "reference"){
+        renderReference();
+        return;
+    }
+    if(document.getElementById("refSearch")) resourceList.replaceChildren();
     const visibleResources = selectedResources(activeTab === "notes" ? notes : assignments);
     const generation = ++renderGeneration;
     if(!visibleResources.length){
@@ -506,6 +658,13 @@ studentNameField.addEventListener("change", () => {
     if(activeTab === "assignments") renderResources();
 });
 
+// notes-assignments.html#conversions opens straight on Conversions & Formulas (after the deferred scripts load).
+document.addEventListener("DOMContentLoaded", () => {
+    if(location.hash === "#conversions" || location.hash === "#formulas"){
+        showResourceTab("reference", document.getElementById("referenceTab"));
+    }
+});
+
 async function loadResources(){
     try{
         const [notesResponse, assignmentsResponse] = await Promise.all([
@@ -520,6 +679,7 @@ async function loadResources(){
         renderResources();
     }catch(error){
         console.log(error);
+        if(activeTab === "reference") return;
         resourceList.className = "status";
         resourceList.textContent = "Unable to load resources.";
     }
