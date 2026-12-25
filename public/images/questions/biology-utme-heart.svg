@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360" font-family="Arial, Helvetica, sans-serif">
+  <title>Vertical section of the mammalian heart (front view) with parts labelled P to W</title>
+  <defs>
+    <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="0.85" fill="#333"/></pattern>
+    <pattern id="fine" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="0.7" fill="#333"/></pattern>
+    <pattern id="coarse" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="3.2" fill="none" stroke="#333" stroke-width="0.9"/><circle cx="11" cy="10" r="2.6" fill="none" stroke="#333" stroke-width="0.9"/></pattern>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><line x1="0" y1="0" x2="0" y2="6" stroke="#555" stroke-width="0.9"/></pattern>
+    <pattern id="water" width="10" height="6" patternUnits="userSpaceOnUse"><line x1="0" y1="3" x2="6" y2="3" stroke="#666" stroke-width="0.8"/></pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#262626"/></marker>
+  </defs>
+  <rect width="480" height="360" fill="#ffffff"/>
+  <g stroke="#262626" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <path d="M150 110 L350 110 L350 200 C350 270 290 320 250 340 C210 320 150 270 150 200 Z" fill="#ffffff" stroke-width="2.4"/>
+    <line x1="250.0" y1="110.0" x2="250.0" y2="338.0" stroke-width="2.2"/>
+    <path d="M262 192 L338 192 L338 205 C336 258 292 298 254 318" fill="none" stroke-width="1.4"/>
+    <path d="M262 192 L338 192 L338 205 C336 258 292 298 254 318 L250 336 C290 318 350 270 350 200 L350 192 Z" fill="url(#hatch)" stroke-width="0.1"/>
+    <line x1="150.0" y1="186.0" x2="180.0" y2="186.0"/>
+    <line x1="220.0" y1="186.0" x2="280.0" y2="186.0"/>
+    <line x1="320.0" y1="186.0" x2="350.0" y2="186.0"/>
+    <path d="M180 186 L192 204 M220 186 L208 204 M280 186 L290 204 M320 186 L310 204" fill="none" stroke-width="1.4"/>
+    <path d="M40 128 L150 128 M40 148 L150 148" fill="none"/>
+    <path d="M212 110 L212 60 L130 60 M232 110 L232 78 L130 78" fill="none"/>
+    <path d="M262 110 L262 40 L380 40 M282 110 L282 58 L380 58" fill="none"/>
+    <path d="M350 130 L430 130 M350 150 L430 150" fill="none"/>
+    <line x1="70.0" y1="138.0" x2="50.0" y2="214.0" stroke-width="1.1"/>
+    <circle cx="70.0" cy="138.0" r="2.2" fill="#262626" stroke-width="0.5"/>
+    <text x="40.0" y="220.0" font-size="17" text-anchor="end" fill="#111" stroke="none" font-weight="bold">P</text>
+    <line x1="195.0" y1="150.0" x2="110.0" y2="100.0" stroke-width="1.1"/>
+    <circle cx="195.0" cy="150.0" r="2.2" fill="#262626" stroke-width="0.5"/>
+    <text x="100.0" y="106.0" font-size="17" text-anchor="end" fill="#111" stroke="none" font-weight="bold">Q</text>
+    <line x1="200.0" y1="250.0" x2="90.0" y2="290.0" stroke-width="1.1"/>
+    <circle cx="200.0" cy="250.0" r="2.2" fill="#262626" stroke-width="0.5"/>
+    <text x="80.0" y="296.0" font-size="17" text-anchor="end" fill="#111" stroke="none" font-weight="bold">R</text>
+    <line x1="300.0" y1="240.0" x2="410.0" y2="290.0" stroke-width="1.1"/>
+    <circle cx="300.0" cy="240.0" r="2.2" fill="#262626" stroke-width="0.5"/>
+    <text x="420.0" y="296.0" font-size="17" text-anchor="start" fill="#111" stroke="none" font-weight="bold">S</text>
+    <line x1="360.0" y1="49.0" x2="400.0" y2="80.0" stroke-width="1.1"/>
+    <circle cx="360.0" cy="49.0" r="2.2" fill="#262626" stroke-width="0.5"/>
+    <text x="410.0" y="86.0" font-size="17" text-anchor="start" fill="#111" stroke="none" font-weight="bold">T</text>
+    <line x1="150.0" y1="69.0" x2="100.0" y2="30.0" stroke-width="1.1"/>
+    <circle cx="150.0" cy="69.0" r="2.2" fill="#262626" stroke-width="0.5"/>
+    <text x="90.0" y="36.0" font-size="17" text-anchor="end" fill="#111" stroke="none" font-weight="bold">U</text>
+    <line x1="410.0" y1="140.0" x2="430.0" y2="200.0" stroke-width="1.1"/>
+    <circle cx="410.0" cy="140.0" r="2.2" fill="#262626" stroke-width="0.5"/>
+    <text x="440.0" y="206.0" font-size="17" text-anchor="start" fill="#111" stroke="none" font-weight="bold">V</text>
+    <line x1="195.0" y1="196.0" x2="120.0" y2="186.0" stroke-width="1.1"/>
+    <circle cx="195.0" cy="196.0" r="2.2" fill="#262626" stroke-width="0.5"/>
+    <text x="110.0" y="192.0" font-size="17" text-anchor="end" fill="#111" stroke="none" font-weight="bold">W</text>
+  </g>
+</svg>

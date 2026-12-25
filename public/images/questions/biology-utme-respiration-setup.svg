@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="470" height="280" viewBox="0 0 470 280" font-family="Arial, Helvetica, sans-serif">
+  <title>Air drawn by a pump through four connected flasks labelled A, B, C and D</title>
+  <defs>
+    <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="0.85" fill="#333"/></pattern>
+    <pattern id="fine" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="0.7" fill="#333"/></pattern>
+    <pattern id="coarse" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="3.2" fill="none" stroke="#333" stroke-width="0.9"/><circle cx="11" cy="10" r="2.6" fill="none" stroke="#333" stroke-width="0.9"/></pattern>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><line x1="0" y1="0" x2="0" y2="6" stroke="#555" stroke-width="0.9"/></pattern>
+    <pattern id="water" width="10" height="6" patternUnits="userSpaceOnUse"><line x1="0" y1="3" x2="6" y2="3" stroke="#666" stroke-width="0.8"/></pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#262626"/></marker>
+  </defs>
+  <rect width="470" height="280" fill="#ffffff"/>
+  <g stroke="#262626" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <rect x="40" y="120" width="76" height="110" rx="10" fill="#ffffff" stroke-width="2"/>
+    <path d="M42 170 L114 170 L114 220 Q114 228 106 228 L50 228 Q42 228 42 220 Z" fill="url(#water)" stroke-width="0.6"/>
+    <line x1="64.0" y1="90.0" x2="64.0" y2="215.0" stroke-width="1.6"/>
+    <line x1="92.0" y1="90.0" x2="92.0" y2="135.0" stroke-width="1.6"/>
+    <text x="78.0" y="262.0" font-size="18" text-anchor="middle" fill="#111" stroke="none" font-weight="bold">A</text>
+    <rect x="150" y="120" width="76" height="110" rx="10" fill="#ffffff" stroke-width="2"/>
+    <path d="M152 170 L224 170 L224 220 Q224 228 216 228 L160 228 Q152 228 152 220 Z" fill="url(#water)" stroke-width="0.6"/>
+    <line x1="174.0" y1="90.0" x2="174.0" y2="215.0" stroke-width="1.6"/>
+    <line x1="202.0" y1="90.0" x2="202.0" y2="135.0" stroke-width="1.6"/>
+    <text x="188.0" y="262.0" font-size="18" text-anchor="middle" fill="#111" stroke="none" font-weight="bold">B</text>
+    <rect x="260" y="120" width="76" height="110" rx="10" fill="#ffffff" stroke-width="2"/>
+    <ellipse cx="272.0" cy="220.0" rx="5" ry="3.5" fill="url(#fine)" stroke-width="1"/>
+    <ellipse cx="281.0" cy="214.0" rx="5" ry="3.5" fill="url(#fine)" stroke-width="1"/>
+    <ellipse cx="290.0" cy="220.0" rx="5" ry="3.5" fill="url(#fine)" stroke-width="1"/>
+    <ellipse cx="299.0" cy="214.0" rx="5" ry="3.5" fill="url(#fine)" stroke-width="1"/>
+    <ellipse cx="308.0" cy="220.0" rx="5" ry="3.5" fill="url(#fine)" stroke-width="1"/>
+    <ellipse cx="317.0" cy="214.0" rx="5" ry="3.5" fill="url(#fine)" stroke-width="1"/>
+    <ellipse cx="326.0" cy="220.0" rx="5" ry="3.5" fill="url(#fine)" stroke-width="1"/>
+    <path d="M280 214 q-4 -10 2 -16 M308 214 q4 -10 -2 -16" fill="none" stroke-width="1"/>
+    <line x1="284.0" y1="90.0" x2="284.0" y2="135.0" stroke-width="1.6"/>
+    <line x1="312.0" y1="90.0" x2="312.0" y2="135.0" stroke-width="1.6"/>
+    <text x="298.0" y="262.0" font-size="18" text-anchor="middle" fill="#111" stroke="none" font-weight="bold">C</text>
+    <rect x="370" y="120" width="76" height="110" rx="10" fill="#ffffff" stroke-width="2"/>
+    <path d="M372 170 L444 170 L444 220 Q444 228 436 228 L380 228 Q372 228 372 220 Z" fill="url(#water)" stroke-width="0.6"/>
+    <line x1="394.0" y1="90.0" x2="394.0" y2="215.0" stroke-width="1.6"/>
+    <line x1="422.0" y1="90.0" x2="422.0" y2="135.0" stroke-width="1.6"/>
+    <text x="408.0" y="262.0" font-size="18" text-anchor="middle" fill="#111" stroke="none" font-weight="bold">D</text>
+    <path d="M92 90 L174 90" fill="none" stroke-width="1.6"/>
+    <path d="M202 90 L284 90" fill="none" stroke-width="1.6"/>
+    <path d="M312 90 L394 90" fill="none" stroke-width="1.6"/>
+    <line x1="6.0" y1="90.0" x2="62.0" y2="90.0" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="14.0" y="80.0" font-size="12" text-anchor="start" fill="#111" stroke="none">air in</text>
+    <line x1="422.0" y1="90.0" x2="422.0" y2="60.0" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="422.0" y1="90.0" x2="422.0" y2="90.0"/>
+    <text x="422.0" y="50.0" font-size="12" text-anchor="middle" fill="#111" stroke="none">to pump</text>
+  </g>
+</svg>
