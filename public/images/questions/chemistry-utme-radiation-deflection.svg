@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="270" viewBox="0 0 460 270" font-family="Arial, Helvetica, sans-serif">
+  <title>Radiations from a radioactive source pass between charged plates, positive on top and negative below; X bends strongly towards the positive plate, Y goes straight, Z bends slightly towards the negative plate</title>
+  <defs>
+    <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="0.85" fill="#333"/></pattern>
+    <pattern id="fine" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="0.7" fill="#333"/></pattern>
+    <pattern id="coarse" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="3.2" fill="none" stroke="#333" stroke-width="0.9"/><circle cx="11" cy="10" r="2.6" fill="none" stroke="#333" stroke-width="0.9"/></pattern>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><line x1="0" y1="0" x2="0" y2="6" stroke="#555" stroke-width="0.9"/></pattern>
+    <pattern id="water" width="10" height="6" patternUnits="userSpaceOnUse"><line x1="0" y1="3" x2="6" y2="3" stroke="#666" stroke-width="0.8"/></pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#262626"/></marker>
+  </defs>
+  <rect width="460" height="270" fill="#ffffff"/>
+  <g stroke="#262626" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <rect x="20" y="125" width="50" height="50" rx="0" fill="url(#hatch)" stroke-width="2"/>
+    <line x1="70.0" y1="150.0" x2="160.0" y2="150.0" stroke-width="2"/>
+    <rect x="160" y="70" width="170" height="10" rx="0" fill="#262626" stroke-width="1"/>
+    <rect x="160" y="220" width="170" height="10" rx="0" fill="#262626" stroke-width="1"/>
+    <text x="245.0" y="62.0" font-size="20" text-anchor="middle" fill="#111" stroke="none" font-weight="bold">+</text>
+    <text x="245.0" y="254.0" font-size="22" text-anchor="middle" fill="#111" stroke="none" font-weight="bold">−</text>
+    <path d="M160 150 Q260 150 330 95 L360 70" fill="none" stroke-width="1.8"/>
+    <text x="372.0" y="66.0" font-size="16" text-anchor="start" fill="#111" stroke="none" font-weight="bold">X</text>
+    <line x1="160.0" y1="150.0" x2="420.0" y2="150.0" stroke-width="1.8"/>
+    <text x="428.0" y="156.0" font-size="16" text-anchor="start" fill="#111" stroke="none" font-weight="bold">Y</text>
+    <path d="M160 150 Q280 152 360 172 L420 186" fill="none" stroke-width="1.8"/>
+    <text x="428.0" y="192.0" font-size="16" text-anchor="start" fill="#111" stroke="none" font-weight="bold">Z</text>
+    <text x="45.0" y="196.0" font-size="11" text-anchor="middle" fill="#111" stroke="none">radioactive</text>
+    <text x="45.0" y="210.0" font-size="11" text-anchor="middle" fill="#111" stroke="none">source</text>
+  </g>
+</svg>

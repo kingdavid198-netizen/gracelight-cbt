@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="290" viewBox="0 0 400 290" font-family="Arial, Helvetica, sans-serif">
+  <title>Three test tubes with iron nails: A in boiled water under a layer of oil, stoppered; B stoppered over anhydrous calcium chloride; C open, half-filled with tap water</title>
+  <defs>
+    <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="0.85" fill="#333"/></pattern>
+    <pattern id="fine" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="0.7" fill="#333"/></pattern>
+    <pattern id="coarse" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="3.2" fill="none" stroke="#333" stroke-width="0.9"/><circle cx="11" cy="10" r="2.6" fill="none" stroke="#333" stroke-width="0.9"/></pattern>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><line x1="0" y1="0" x2="0" y2="6" stroke="#555" stroke-width="0.9"/></pattern>
+    <pattern id="water" width="10" height="6" patternUnits="userSpaceOnUse"><line x1="0" y1="3" x2="6" y2="3" stroke="#666" stroke-width="0.8"/></pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#262626"/></marker>
+  </defs>
+  <rect width="400" height="290" fill="#ffffff"/>
+  <g stroke="#262626" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <path d="M48 40 L48 230 Q70 252 92 230 L92 40" fill="none" stroke-width="2"/>
+    <line x1="74.0" y1="90.0" x2="66.0" y2="220.0" stroke-width="3"/>
+    <rect x="50" y="110" width="40" height="120" rx="0" fill="url(#water)" stroke-width="0.1"/>
+    <rect x="50" y="98" width="40" height="12" rx="0" fill="url(#hatch)" stroke-width="0.1"/>
+    <rect x="44" y="30" width="52" height="12" rx="0" fill="#262626" stroke-width="1"/>
+    <text x="70.0" y="278.0" font-size="17" text-anchor="middle" fill="#111" stroke="none" font-weight="bold">A</text>
+    <path d="M178 40 L178 230 Q200 252 222 230 L222 40" fill="none" stroke-width="2"/>
+    <line x1="204.0" y1="90.0" x2="196.0" y2="220.0" stroke-width="3"/>
+    <rect x="180" y="200" width="40" height="32" rx="0" fill="url(#coarse)" stroke-width="0.1"/>
+    <rect x="174" y="30" width="52" height="12" rx="0" fill="#262626" stroke-width="1"/>
+    <text x="200.0" y="278.0" font-size="17" text-anchor="middle" fill="#111" stroke="none" font-weight="bold">B</text>
+    <path d="M308 40 L308 230 Q330 252 352 230 L352 40" fill="none" stroke-width="2"/>
+    <line x1="334.0" y1="90.0" x2="326.0" y2="220.0" stroke-width="3"/>
+    <rect x="310" y="140" width="40" height="90" rx="0" fill="url(#water)" stroke-width="0.1"/>
+    <text x="330.0" y="278.0" font-size="17" text-anchor="middle" fill="#111" stroke="none" font-weight="bold">C</text>
+  </g>
+</svg>

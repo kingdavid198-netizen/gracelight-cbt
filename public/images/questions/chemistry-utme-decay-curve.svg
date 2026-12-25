@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="300" viewBox="0 0 420 300" font-family="Arial, Helvetica, sans-serif">
+  <title>Graph of mass of a radioactive isotope against time: 80 g at 0 days, 40 g at 4 days, 20 g at 8 days, 10 g at 12 days, 5 g at 16 days</title>
+  <defs>
+    <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="0.85" fill="#333"/></pattern>
+    <pattern id="fine" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="0.7" fill="#333"/></pattern>
+    <pattern id="coarse" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="3.2" fill="none" stroke="#333" stroke-width="0.9"/><circle cx="11" cy="10" r="2.6" fill="none" stroke="#333" stroke-width="0.9"/></pattern>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><line x1="0" y1="0" x2="0" y2="6" stroke="#555" stroke-width="0.9"/></pattern>
+    <pattern id="water" width="10" height="6" patternUnits="userSpaceOnUse"><line x1="0" y1="3" x2="6" y2="3" stroke="#666" stroke-width="0.8"/></pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#262626"/></marker>
+  </defs>
+  <rect width="420" height="300" fill="#ffffff"/>
+  <g stroke="#262626" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <line x1="80.0" y1="250.0" x2="400.0" y2="250.0" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="80.0" y1="250.0" x2="80.0" y2="30.0" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="240.0" y="288.0" font-size="13" text-anchor="middle" fill="#111" stroke="none">Time (days)</text>
+    <text x="36" y="140.0" font-size="13" text-anchor="middle" fill="#111" stroke="none" transform="rotate(-90 36 140.0)">Mass of isotope (g)</text>
+    <line x1="80.0" y1="250.0" x2="80.0" y2="255.0" stroke-width="1.2"/>
+    <text x="80.0" y="268.0" font-size="12" text-anchor="middle" fill="#111" stroke="none">0</text>
+    <line x1="152.0" y1="250.0" x2="152.0" y2="255.0" stroke-width="1.2"/>
+    <text x="152.0" y="268.0" font-size="12" text-anchor="middle" fill="#111" stroke="none">4</text>
+    <line x1="224.0" y1="250.0" x2="224.0" y2="255.0" stroke-width="1.2"/>
+    <text x="224.0" y="268.0" font-size="12" text-anchor="middle" fill="#111" stroke="none">8</text>
+    <line x1="296.0" y1="250.0" x2="296.0" y2="255.0" stroke-width="1.2"/>
+    <text x="296.0" y="268.0" font-size="12" text-anchor="middle" fill="#111" stroke="none">12</text>
+    <line x1="368.0" y1="250.0" x2="368.0" y2="255.0" stroke-width="1.2"/>
+    <text x="368.0" y="268.0" font-size="12" text-anchor="middle" fill="#111" stroke="none">16</text>
+    <line x1="75.0" y1="250.0" x2="80.0" y2="250.0" stroke-width="1.2"/>
+    <text x="71.0" y="254.0" font-size="12" text-anchor="end" fill="#111" stroke="none">0</text>
+    <line x1="75.0" y1="200.0" x2="80.0" y2="200.0" stroke-width="1.2"/>
+    <text x="71.0" y="204.0" font-size="12" text-anchor="end" fill="#111" stroke="none">20</text>
+    <line x1="75.0" y1="150.0" x2="80.0" y2="150.0" stroke-width="1.2"/>
+    <text x="71.0" y="154.0" font-size="12" text-anchor="end" fill="#111" stroke="none">40</text>
+    <line x1="75.0" y1="100.0" x2="80.0" y2="100.0" stroke-width="1.2"/>
+    <text x="71.0" y="104.0" font-size="12" text-anchor="end" fill="#111" stroke="none">60</text>
+    <line x1="75.0" y1="50.0" x2="80.0" y2="50.0" stroke-width="1.2"/>
+    <text x="71.0" y="54.0" font-size="12" text-anchor="end" fill="#111" stroke="none">80</text>
+    <path d="M80.0 50.0 L84.5 58.5 L89.0 66.6 L93.5 74.4 L98.0 81.8 L102.5 89.0 L107.0 95.8 L111.5 102.3 L116.0 108.6 L120.5 114.6 L125.0 120.3 L129.5 125.8 L134.0 131.1 L138.5 136.1 L143.0 140.9 L147.5 145.6 L152.0 150.0 L156.5 154.2 L161.0 158.3 L165.5 162.2 L170.0 165.9 L174.5 169.5 L179.0 172.9 L183.5 176.2 L188.0 179.3 L192.5 182.3 L197.0 185.2 L201.5 187.9 L206.0 190.5 L210.5 193.1 L215.0 195.5 L219.5 197.8 L224.0 200.0 L228.5 202.1 L233.0 204.1 L237.5 206.1 L242.0 208.0 L246.5 209.7 L251.0 211.4 L255.5 213.1 L260.0 214.6 L264.5 216.1 L269.0 217.6 L273.5 219.0 L278.0 220.3 L282.5 221.5 L287.0 222.7 L291.5 223.9 L296.0 225.0 L300.5 226.1 L305.0 227.1 L309.5 228.0 L314.0 229.0 L318.5 229.9 L323.0 230.7 L327.5 231.5 L332.0 232.3 L336.5 233.1 L341.0 233.8 L345.5 234.5 L350.0 235.1 L354.5 235.8 L359.0 236.4 L363.5 236.9 L368.0 237.5 L372.5 238.0 L377.0 238.5 L381.5 239.0 L386.0 239.5" fill="none" stroke-width="2.4"/>
+    <line x1="80.0" y1="150.0" x2="152.0" y2="150.0" stroke-width="1" stroke-dasharray="4 4"/>
+    <line x1="152.0" y1="150.0" x2="152.0" y2="250.0" stroke-width="1" stroke-dasharray="4 4"/>
+  </g>
+</svg>

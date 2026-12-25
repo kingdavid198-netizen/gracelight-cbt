@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="430" height="310" viewBox="0 0 430 310" font-family="Arial, Helvetica, sans-serif">
+  <title>Volume of carbon (IV) oxide against time for three reactions A, B and C of marble with excess hydrochloric acid; A and B end at the same volume, C ends at half that volume</title>
+  <defs>
+    <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="0.85" fill="#333"/></pattern>
+    <pattern id="fine" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="0.7" fill="#333"/></pattern>
+    <pattern id="coarse" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="3.2" fill="none" stroke="#333" stroke-width="0.9"/><circle cx="11" cy="10" r="2.6" fill="none" stroke="#333" stroke-width="0.9"/></pattern>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><line x1="0" y1="0" x2="0" y2="6" stroke="#555" stroke-width="0.9"/></pattern>
+    <pattern id="water" width="10" height="6" patternUnits="userSpaceOnUse"><line x1="0" y1="3" x2="6" y2="3" stroke="#666" stroke-width="0.8"/></pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#262626"/></marker>
+  </defs>
+  <rect width="430" height="310" fill="#ffffff"/>
+  <g stroke="#262626" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <line x1="80.0" y1="260.0" x2="400.0" y2="260.0" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="80.0" y1="260.0" x2="80.0" y2="40.0" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="240.0" y="298.0" font-size="13" text-anchor="middle" fill="#111" stroke="none">Time (s)</text>
+    <text x="36" y="150.0" font-size="13" text-anchor="middle" fill="#111" stroke="none" transform="rotate(-90 36 150.0)">Volume of CO₂ (cm³)</text>
+    <path d="M80.0 260.0 L85.0 227.4 L90.0 200.7 L95.0 178.8 L100.0 160.9 L105.0 146.2 L110.0 134.2 L115.0 124.4 L120.0 116.3 L125.0 109.8 L130.0 104.4 L135.0 99.9 L140.0 96.3 L145.0 93.4 L150.0 90.9 L155.0 89.0 L160.0 87.3 L165.0 86.0 L170.0 84.9 L175.0 84.0 L180.0 83.3 L185.0 82.7 L190.0 82.2 L195.0 81.8 L200.0 81.5 L205.0 81.2 L210.0 81.0 L215.0 80.8 L220.0 80.7 L225.0 80.5 L230.0 80.4 L235.0 80.4 L240.0 80.3 L245.0 80.2 L250.0 80.2 L255.0 80.2 L260.0 80.1 L265.0 80.1 L270.0 80.1 L275.0 80.1 L280.0 80.1 L285.0 80.0 L290.0 80.0 L295.0 80.0 L300.0 80.0 L305.0 80.0 L310.0 80.0 L315.0 80.0 L320.0 80.0 L325.0 80.0 L330.0 80.0 L335.0 80.0 L340.0 80.0 L345.0 80.0 L350.0 80.0 L355.0 80.0 L360.0 80.0 L365.0 80.0 L370.0 80.0 L375.0 80.0 L380.0 80.0 L385.0 80.0 L390.0 80.0" fill="none" stroke-width="2.2"/>
+    <text x="398.0" y="74.0" font-size="15" text-anchor="start" fill="#111" stroke="none" font-weight="bold">A</text>
+    <path d="M80.0 260.0 L85.0 244.4 L90.0 230.1 L95.0 217.0 L100.0 205.1 L105.0 194.3 L110.0 184.3 L115.0 175.3 L120.0 167.0 L125.0 159.4 L130.0 152.5 L135.0 146.2 L140.0 140.5 L145.0 135.2 L150.0 130.4 L155.0 126.0 L160.0 122.0 L165.0 118.4 L170.0 115.0 L175.0 112.0 L180.0 109.2 L185.0 106.7 L190.0 104.4 L195.0 102.2 L200.0 100.3 L205.0 98.5 L210.0 96.9 L215.0 95.5 L220.0 94.1 L225.0 92.9 L230.0 91.8 L235.0 90.7 L240.0 89.8 L245.0 89.0 L250.0 88.2 L255.0 87.5 L260.0 86.8 L265.0 86.2 L270.0 85.7 L275.0 85.2 L280.0 84.7 L285.0 84.3 L290.0 84.0 L295.0 83.6 L300.0 83.3 L305.0 83.0 L310.0 82.7 L315.0 82.5 L320.0 82.3 L325.0 82.1 L330.0 81.9 L335.0 81.7 L340.0 81.6 L345.0 81.5 L350.0 81.3 L355.0 81.2 L360.0 81.1 L365.0 81.0 L370.0 80.9 L375.0 80.8 L380.0 80.8 L385.0 80.7 L390.0 80.6" fill="none" stroke-width="2.2"/>
+    <text x="398.0" y="98.6" font-size="15" text-anchor="start" fill="#111" stroke="none" font-weight="bold">B</text>
+    <path d="M80.0 260.0 L85.0 250.5 L90.0 242.1 L95.0 234.5 L100.0 227.7 L105.0 221.6 L110.0 216.2 L115.0 211.3 L120.0 207.0 L125.0 203.1 L130.0 199.6 L135.0 196.5 L140.0 193.7 L145.0 191.2 L150.0 189.0 L155.0 187.0 L160.0 185.2 L165.0 183.6 L170.0 182.2 L175.0 180.9 L180.0 179.8 L185.0 178.7 L190.0 177.8 L195.0 177.0 L200.0 176.3 L205.0 175.6 L210.0 175.0 L215.0 174.5 L220.0 174.0 L225.0 173.6 L230.0 173.2 L235.0 172.9 L240.0 172.6 L245.0 172.3 L250.0 172.1 L255.0 171.8 L260.0 171.6 L265.0 171.5 L270.0 171.3 L275.0 171.2 L280.0 171.1 L285.0 170.9 L290.0 170.8 L295.0 170.8 L300.0 170.7 L305.0 170.6 L310.0 170.5 L315.0 170.5 L320.0 170.4 L325.0 170.4 L330.0 170.3 L335.0 170.3 L340.0 170.3 L345.0 170.2 L350.0 170.2 L355.0 170.2 L360.0 170.2 L365.0 170.2 L370.0 170.1 L375.0 170.1 L380.0 170.1 L385.0 170.1 L390.0 170.1" fill="none" stroke-width="2.2"/>
+    <text x="398.0" y="164.1" font-size="15" text-anchor="start" fill="#111" stroke="none" font-weight="bold">C</text>
+  </g>
+</svg>

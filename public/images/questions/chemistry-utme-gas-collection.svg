@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="285" viewBox="0 0 420 285" font-family="Arial, Helvetica, sans-serif">
+  <title>Three ways of collecting a gas: I over water in a trough; II in an inverted gas jar with the delivery tube reaching the top; III in an upright gas jar with the delivery tube reaching the bottom</title>
+  <defs>
+    <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="0.85" fill="#333"/></pattern>
+    <pattern id="fine" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="0.7" fill="#333"/></pattern>
+    <pattern id="coarse" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="3.2" fill="none" stroke="#333" stroke-width="0.9"/><circle cx="11" cy="10" r="2.6" fill="none" stroke="#333" stroke-width="0.9"/></pattern>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><line x1="0" y1="0" x2="0" y2="6" stroke="#555" stroke-width="0.9"/></pattern>
+    <pattern id="water" width="10" height="6" patternUnits="userSpaceOnUse"><line x1="0" y1="3" x2="6" y2="3" stroke="#666" stroke-width="0.8"/></pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#262626"/></marker>
+  </defs>
+  <rect width="420" height="285" fill="#ffffff"/>
+  <g stroke="#262626" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <rect x="20" y="180" width="130" height="60" rx="0" fill="url(#water)" stroke-width="1.8"/>
+    <path d="M60 90 L60 210 L110 210 L110 90 Q85 80 60 90 Z" fill="#ffffff" stroke-width="1.8"/>
+    <path d="M10 150 L40 150 L40 230 L85 230 L85 200" fill="none" stroke-width="1.6"/>
+    <text x="85.0" y="270.0" font-size="17" text-anchor="middle" fill="#111" stroke="none" font-weight="bold">I</text>
+    <path d="M200 60 L200 180 M250 60 L250 180 M200 60 Q225 50 250 60" fill="none" stroke-width="1.8"/>
+    <path d="M225 230 L225 72" fill="none" stroke-width="1.6"/>
+    <text x="225.0" y="270.0" font-size="17" text-anchor="middle" fill="#111" stroke="none" font-weight="bold">II</text>
+    <path d="M330 80 L330 220 Q355 230 380 220 L380 80" fill="none" stroke-width="1.8"/>
+    <path d="M355 30 L355 210" fill="none" stroke-width="1.6"/>
+    <text x="355.0" y="270.0" font-size="17" text-anchor="middle" fill="#111" stroke="none" font-weight="bold">III</text>
+  </g>
+</svg>
