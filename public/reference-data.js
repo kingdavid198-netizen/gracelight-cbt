@@ -32,8 +32,16 @@ window.GRACELIGHT_REFERENCE = [
     "body": "- $a^m \\times a^n = a^{m+n}$; $a^m \\div a^n = a^{m-n}$; $(a^m)^n = a^{mn}$\n- $a^0 = 1$; $a^{-n} = \\dfrac{1}{a^n}$; $a^{\\frac{m}{n}} = \\left(\\sqrt[n]{a}\\right)^m$\n- $\\sqrt{ab} = \\sqrt{a}\\sqrt{b}$; $\\sqrt{\\dfrac{a}{b}} = \\dfrac{\\sqrt{a}}{\\sqrt{b}}$\n- Rationalising: $\\dfrac{1}{\\sqrt{a}} = \\dfrac{\\sqrt{a}}{a}$; $\\dfrac{1}{a + \\sqrt{b}} = \\dfrac{a - \\sqrt{b}}{a^2 - b}$\n- $\\log_a x = y \\iff a^y = x$\n- $\\log(xy) = \\log x + \\log y$; $\\log\\dfrac{x}{y} = \\log x - \\log y$; $\\log x^n = n\\log x$\n- $\\log_a a = 1$; $\\log_a 1 = 0$\n- Change of base: $\\log_a x = \\dfrac{\\log_b x}{\\log_b a}$"
    },
    {
+    "title": "Logarithm and index equations",
+    "body": "- To solve $a^x = b$: take logs, $x = \\dfrac{\\log b}{\\log a}$\n- Equations like $2^{2x} - 5(2^x) + 4 = 0$: put $y = 2^x$ to get a quadratic\n- $\\log_a b = \\dfrac{1}{\\log_b a}$\n- $a^{\\log_a x} = x$\n- Characteristic and mantissa: $\\log 345 = 2.5378$ (characteristic 2 because $345 = 3.45 \\times 10^2$)"
+   },
+   {
     "title": "Algebra and quadratics",
     "body": "- $(a + b)^2 = a^2 + 2ab + b^2$\n- $(a - b)^2 = a^2 - 2ab + b^2$\n- $a^2 - b^2 = (a + b)(a - b)$\n- Quadratic formula for $ax^2 + bx + c = 0$: $x = \\dfrac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$\n- Sum of roots $= -\\dfrac{b}{a}$; product of roots $= \\dfrac{c}{a}$\n- Equation from roots $\\alpha$, $\\beta$: $x^2 - (\\alpha + \\beta)x + \\alpha\\beta = 0$\n- Discriminant $b^2 - 4ac$: $> 0$ two real roots; $= 0$ equal roots; $< 0$ no real roots\n- Variation: direct $y = kx$; inverse $y = \\dfrac{k}{x}$; joint $y = kxz$; partial $y = a + kx$"
+   },
+   {
+    "title": "Polynomials and quadratic functions",
+    "body": "- Remainder theorem: the remainder when $f(x)$ is divided by $(x - a)$ is $f(a)$\n- Factor theorem: $(x - a)$ is a factor of $f(x)$ if $f(a) = 0$\n- Completing the square: $ax^2 + bx + c = a\\left(x + \\dfrac{b}{2a}\\right)^2 + c - \\dfrac{b^2}{4a}$\n- Turning point of $y = ax^2 + bx + c$: $x = -\\dfrac{b}{2a}$; minimum if $a > 0$, maximum if $a < 0$\n- Maximum or minimum value $= c - \\dfrac{b^2}{4a}$\n- Line of symmetry of the curve: $x = -\\dfrac{b}{2a}$\n- Roots from a graph: where the curve cuts the $x$-axis"
    },
    {
     "title": "Sequences and series",
@@ -56,6 +64,10 @@ window.GRACELIGHT_REFERENCE = [
     "body": "- $\\sin\\theta = \\dfrac{\\text{opposite}}{\\text{hypotenuse}}$ (SOH)\n- $\\cos\\theta = \\dfrac{\\text{adjacent}}{\\text{hypotenuse}}$ (CAH)\n- $\\tan\\theta = \\dfrac{\\text{opposite}}{\\text{adjacent}}$ (TOA)\n- Pythagoras: $c^2 = a^2 + b^2$\n- $\\tan\\theta = \\dfrac{\\sin\\theta}{\\cos\\theta}$; $\\sin^2\\theta + \\cos^2\\theta = 1$\n- $1 + \\tan^2\\theta = \\sec^2\\theta$; $1 + \\cot^2\\theta = \\csc^2\\theta$\n- $\\sin(90^\\circ - \\theta) = \\cos\\theta$\n- Sine rule: $\\dfrac{a}{\\sin A} = \\dfrac{b}{\\sin B} = \\dfrac{c}{\\sin C}$\n- Cosine rule: $a^2 = b^2 + c^2 - 2bc\\cos A$\n- Area of a triangle $= \\frac{1}{2}ab\\sin C$\n- $\\sin(A \\pm B) = \\sin A\\cos B \\pm \\cos A\\sin B$\n- $\\cos(A \\pm B) = \\cos A\\cos B \\mp \\sin A\\sin B$\n- $\\sin 2A = 2\\sin A\\cos A$; $\\cos 2A = \\cos^2 A - \\sin^2 A = 1 - 2\\sin^2 A$\n\n| | $0^\\circ$ | $30^\\circ$ | $45^\\circ$ | $60^\\circ$ | $90^\\circ$ |\n|---|---|---|---|---|---|\n| sin | 0 | $\\frac{1}{2}$ | $\\frac{\\sqrt{2}}{2}$ | $\\frac{\\sqrt{3}}{2}$ | 1 |\n| cos | 1 | $\\frac{\\sqrt{3}}{2}$ | $\\frac{\\sqrt{2}}{2}$ | $\\frac{1}{2}$ | 0 |\n| tan | 0 | $\\frac{\\sqrt{3}}{3}$ | 1 | $\\sqrt{3}$ | undefined |\n\nSigns in the four quadrants: All (0–90°), Sine (90–180°), Tan (180–270°), Cos (270–360°)."
    },
    {
+    "title": "Trigonometric graphs and angles of any size",
+    "body": "- $\\sin(180^\\circ - \\theta) = \\sin\\theta$; $\\cos(180^\\circ - \\theta) = -\\cos\\theta$; $\\tan(180^\\circ - \\theta) = -\\tan\\theta$\n- $\\sin(180^\\circ + \\theta) = -\\sin\\theta$; $\\cos(360^\\circ - \\theta) = \\cos\\theta$\n- $y = \\sin x$ and $y = \\cos x$ have period 360° and range −1 to 1; $y = \\tan x$ has period 180°\n- $y = a\\sin bx$: amplitude $|a|$, period $\\dfrac{360^\\circ}{b}$\n- Solving $\\sin x = k$: one answer from the calculator, the other is $180^\\circ - x$ (for 0°–360°)"
+   },
+   {
     "title": "Coordinate geometry",
     "body": "- Distance between two points: $d = \\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}$\n- Midpoint: $\\left(\\dfrac{x_1 + x_2}{2},\\ \\dfrac{y_1 + y_2}{2}\\right)$\n- Gradient: $m = \\dfrac{y_2 - y_1}{x_2 - x_1}$\n- Equation of a line: $y = mx + c$; or $y - y_1 = m(x - x_1)$\n- Parallel lines: $m_1 = m_2$; perpendicular lines: $m_1m_2 = -1$\n- Angle with the $x$-axis: $\\tan\\theta = m$"
    },
@@ -68,12 +80,64 @@ window.GRACELIGHT_REFERENCE = [
     "body": "- Mean: $\\bar{x} = \\dfrac{\\sum x}{n}$; grouped data: $\\bar{x} = \\dfrac{\\sum fx}{\\sum f}$\n- Assumed mean: $\\bar{x} = A + \\dfrac{\\sum fd}{\\sum f}$ ($d = x - A$)\n- Median position (ungrouped): the $\\left(\\dfrac{n + 1}{2}\\right)$th value\n- Grouped median: $L + \\left(\\dfrac{\\frac{N}{2} - F}{f}\\right)c$\n- Range = highest − lowest\n- Variance: $\\sigma^2 = \\dfrac{\\sum f(x - \\bar{x})^2}{\\sum f}$; standard deviation $\\sigma = \\sqrt{\\text{variance}}$\n- Pie chart angle $= \\dfrac{\\text{frequency}}{\\text{total}} \\times 360^\\circ$\n- Probability: $P(E) = \\dfrac{\\text{number of favourable outcomes}}{\\text{total outcomes}}$\n- $P(\\text{not } E) = 1 - P(E)$\n- Either/or (mutually exclusive): $P(A \\text{ or } B) = P(A) + P(B)$\n- Both (independent): $P(A \\text{ and } B) = P(A) \\times P(B)$\n- Sets: $n(A \\cup B) = n(A) + n(B) - n(A \\cap B)$"
    },
    {
+    "title": "Permutations, combinations and approximation",
+    "body": "- $n! = n \\times (n - 1) \\times \\dots \\times 1$; $0! = 1$\n- Permutations (order matters): ${}^nP_r = \\dfrac{n!}{(n - r)!}$\n- Combinations (order does not matter): ${}^nC_r = \\dfrac{n!}{r!(n - r)!}$\n- Arrangements of letters with repeats, e.g. ALABAMA: $\\dfrac{7!}{4!}$\n- Arranging $n$ objects in a circle: $(n - 1)!$\n- Significant figures: count from the first non-zero digit; decimal places count digits after the point\n- Limits of accuracy: a value given to the nearest unit lies within ±0.5 of that unit"
+   },
+   {
     "title": "Money: interest, profit and depreciation",
     "body": "- Simple interest: $I = \\dfrac{PRT}{100}$; amount $A = P + I$\n- Compound interest: $A = P\\left(1 + \\dfrac{R}{100}\\right)^n$; interest $= A - P$\n- Depreciation (reducing balance): $V = P\\left(1 - \\dfrac{R}{100}\\right)^n$\n- Profit = selling price − cost price\n- Percentage profit $= \\dfrac{\\text{profit}}{\\text{cost price}} \\times 100\\%$\n- Percentage change $= \\dfrac{\\text{new} - \\text{old}}{\\text{old}} \\times 100\\%$\n- Percentage error $= \\dfrac{\\text{error}}{\\text{actual value}} \\times 100\\%$"
    },
    {
+    "title": "Commercial arithmetic",
+    "body": "- Shares: dividend = number of shares × nominal value × rate; yield $= \\dfrac{\\text{dividend}}{\\text{amount invested}} \\times 100\\%$\n- Foreign exchange: amount in new currency = amount × exchange rate (check which way the rate is quoted)\n- Rates (property tax) = rateable value × rate in the naira\n- Income tax: tax = rate × taxable income (taxable income = gross income − allowances)\n- Discount = marked price × discount rate; selling price = marked price − discount\n- Commission = rate × value of goods sold\n- Annual depreciation (straight line) $= \\dfrac{\\text{cost} - \\text{scrap value}}{\\text{years}}$"
+   },
+   {
     "title": "Latitude and longitude",
     "body": "Take the radius of the earth as $R \\approx 6400$ km.\n- Distance along a meridian (same longitude): $d = \\dfrac{\\theta}{360} \\times 2\\pi R$\n- Distance along a parallel of latitude $\\alpha$: $d = \\dfrac{\\theta}{360} \\times 2\\pi R\\cos\\alpha$\n- Radius of the parallel of latitude $\\alpha$: $r = R\\cos\\alpha$\n- Time: $15^\\circ$ of longitude $= 1$ hour; $1^\\circ = 4$ minutes (places east are ahead)"
+   },
+   {
+    "title": "Ratio, proportion and everyday arithmetic",
+    "body": "- Sharing $P$ in the ratio $a : b$: shares are $\\dfrac{a}{a + b} \\times P$ and $\\dfrac{b}{a + b} \\times P$\n- Direct proportion: $\\dfrac{y_1}{x_1} = \\dfrac{y_2}{x_2}$; inverse proportion: $x_1y_1 = x_2y_2$\n- Percentage increase: new value $= \\text{old} \\times \\left(1 + \\dfrac{r}{100}\\right)$; decrease: $\\text{old} \\times \\left(1 - \\dfrac{r}{100}\\right)$\n- VAT / tax: amount $= \\dfrac{\\text{rate}}{100} \\times \\text{price}$\n- Hire purchase: total cost = deposit + (number of instalments × instalment)\n- Average speed $= \\dfrac{\\text{total distance}}{\\text{total time}}$\n- Modular arithmetic: $a \\equiv b \\pmod{m}$ means $a$ and $b$ leave the same remainder when divided by $m$"
+   },
+   {
+    "title": "Inequalities, binary operations and sets",
+    "body": "- Multiplying or dividing an inequality by a negative number reverses the sign\n- $|x| < a \\iff -a < x < a$; $|x| > a \\iff x < -a$ or $x > a$\n- Quadratic inequality $(x - a)(x - b) < 0$ (with $a < b$): $a < x < b$; $> 0$: $x < a$ or $x > b$\n- Linear programming: the maximum or minimum of the objective function is at a corner (vertex) of the feasible region\n- Binary operation $*$: identity $e$ satisfies $a * e = e * a = a$; inverse $a^{-1}$ satisfies $a * a^{-1} = e$\n- Commutative: $a * b = b * a$; associative: $(a * b) * c = a * (b * c)$\n- Two sets: $n(A \\cup B) = n(A) + n(B) - n(A \\cap B)$\n- Three sets: $n(A \\cup B \\cup C) = n(A) + n(B) + n(C) - n(A \\cap B) - n(A \\cap C) - n(B \\cap C) + n(A \\cap B \\cap C)$\n- A set with $n$ elements has $2^n$ subsets"
+   },
+   {
+    "title": "Matrices and determinants",
+    "body": "- For $A = \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}$: $|A| = ad - bc$\n- Inverse: $A^{-1} = \\dfrac{1}{ad - bc}\\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix}$\n- A matrix with determinant 0 is singular (it has no inverse)\n- Multiplying matrices: (row of the first) × (column of the second); an $m \\times n$ matrix times an $n \\times p$ matrix gives $m \\times p$\n- Solving $AX = B$: $X = A^{-1}B$\n- 3 × 3: $\\begin{vmatrix} a & b & c \\\\ d & e & f \\\\ g & h & i \\end{vmatrix} = a(ei - fh) - b(di - fg) + c(dh - eg)$"
+   },
+   {
+    "title": "Vectors (Mathematics)",
+    "body": "- Column vector $\\begin{pmatrix} x \\\\ y \\end{pmatrix}$ has magnitude $\\sqrt{x^2 + y^2}$\n- $\\overrightarrow{AB} = \\mathbf{b} - \\mathbf{a}$ (position vectors)\n- Midpoint of AB: $\\dfrac{\\mathbf{a} + \\mathbf{b}}{2}$\n- Unit vector in the direction of $\\mathbf{a}$: $\\dfrac{\\mathbf{a}}{|\\mathbf{a}|}$\n- Parallel vectors: $\\mathbf{a} = k\\mathbf{b}$\n- In $\\mathbf{i}$, $\\mathbf{j}$ form: $x\\mathbf{i} + y\\mathbf{j}$ has magnitude $\\sqrt{x^2 + y^2}$ and direction $\\tan\\theta = \\dfrac{y}{x}$\n- Dot product: $\\mathbf{a}\\cdot\\mathbf{b} = x_1x_2 + y_1y_2 = |\\mathbf{a}||\\mathbf{b}|\\cos\\theta$"
+   },
+   {
+    "title": "More circle theorems and geometry",
+    "body": "- A tangent is perpendicular to the radius at the point of contact\n- Two tangents from an outside point are equal in length\n- Alternate segment theorem: the angle between a tangent and a chord equals the angle in the alternate segment\n- Intersecting chords: $AP \\times PB = CP \\times PD$\n- Tangent and secant from a point P: $PT^2 = PA \\times PB$\n- The perpendicular from the centre to a chord bisects the chord\n- Each interior angle of a regular polygon $= \\dfrac{(n - 2) \\times 180^\\circ}{n}$\n- Similar figures with length ratio $k$: area ratio $k^2$, volume ratio $k^3$\n- Exterior angle of a triangle = sum of the two opposite interior angles"
+   },
+   {
+    "title": "Mensuration extras",
+    "body": "- Area of a regular polygon with $n$ sides inscribed in a circle of radius $r$: $\\frac{1}{2}nr^2\\sin\\left(\\dfrac{360^\\circ}{n}\\right)$\n- Arc length with $\\theta$ in radians: $s = r\\theta$; sector area: $A = \\frac{1}{2}r^2\\theta$\n- Length of a chord: $2r\\sin\\left(\\dfrac{\\theta}{2}\\right)$\n- Area of a triangle from coordinates: $\\frac{1}{2}\\left|x_1(y_2 - y_3) + x_2(y_3 - y_1) + x_3(y_1 - y_2)\\right|$\n- Pythagorean triples: 3, 4, 5; 5, 12, 13; 8, 15, 17; 7, 24, 25\n- A sector of angle $\\theta$ folded into a cone: $\\dfrac{\\theta}{360} \\times 2\\pi R = 2\\pi r$ (slant height = $R$)"
+   },
+   {
+    "title": "Angles of elevation, depression and bearings",
+    "body": "- Height of an object: $h = d\\tan\\theta$ ($d$ = horizontal distance, $\\theta$ = angle of elevation)\n- The angle of elevation from A to B equals the angle of depression from B to A\n- Bearings are measured clockwise from north (three figures); the back bearing = bearing ± 180°\n- Distance between two points on bearings: draw a triangle and use the sine or cosine rule"
+   },
+   {
+    "title": "More coordinate geometry",
+    "body": "- Perpendicular distance from $(x_0, y_0)$ to $ax + by + c = 0$: $d = \\dfrac{|ax_0 + by_0 + c|}{\\sqrt{a^2 + b^2}}$\n- Point dividing AB in the ratio $m : n$: $\\left(\\dfrac{nx_1 + mx_2}{m + n},\\ \\dfrac{ny_1 + my_2}{m + n}\\right)$\n- Equation of a circle, centre $(a, b)$, radius $r$: $(x - a)^2 + (y - b)^2 = r^2$\n- General form $x^2 + y^2 + 2gx + 2fy + c = 0$: centre $(-g, -f)$, radius $\\sqrt{g^2 + f^2 - c}$\n- Intercept form of a line: $\\dfrac{x}{a} + \\dfrac{y}{b} = 1$\n- Angle between two lines: $\\tan\\theta = \\left|\\dfrac{m_1 - m_2}{1 + m_1m_2}\\right|$"
+   },
+   {
+    "title": "More statistics",
+    "body": "- Grouped mode: $L_1 + \\left(\\dfrac{\\Delta_1}{\\Delta_1 + \\Delta_2}\\right)c$ ($\\Delta_1$, $\\Delta_2$ = differences from the classes before and after)\n- Quartiles from a cumulative frequency curve: $Q_1$ at $\\dfrac{N}{4}$, median at $\\dfrac{N}{2}$, $Q_3$ at $\\dfrac{3N}{4}$\n- Interquartile range $= Q_3 - Q_1$; semi-interquartile range $= \\dfrac{Q_3 - Q_1}{2}$\n- $k$th percentile at the $\\dfrac{kN}{100}$th position\n- Mean deviation $= \\dfrac{\\sum f|x - \\bar{x}|}{\\sum f}$\n- Short formula for variance: $\\sigma^2 = \\dfrac{\\sum fx^2}{\\sum f} - \\bar{x}^2$\n- Coefficient of variation $= \\dfrac{\\sigma}{\\bar{x}} \\times 100\\%$\n- Histogram with unequal widths: frequency density $= \\dfrac{\\text{frequency}}{\\text{class width}}$"
+   },
+   {
+    "title": "More probability",
+    "body": "- $P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$\n- Conditional probability: $P(A \\mid B) = \\dfrac{P(A \\cap B)}{P(B)}$\n- Independent events: $P(A \\cap B) = P(A) \\times P(B)$\n- Expected frequency $= P(E) \\times$ number of trials\n- Two dice: 36 outcomes; three coins: 8 outcomes; a pack of cards: 52 cards (4 suits of 13)"
+   },
+   {
+    "title": "More calculus",
+    "body": "- $\\dfrac{d}{dx}(\\tan x) = \\sec^2 x$; $\\dfrac{d}{dx}(e^{ax}) = ae^{ax}$; $\\dfrac{d}{dx}(\\sin ax) = a\\cos ax$; $\\dfrac{d}{dx}(\\cos ax) = -a\\sin ax$\n- $\\dfrac{d}{dx}(\\ln f(x)) = \\dfrac{f'(x)}{f(x)}$; $\\dfrac{d}{dx}(a^x) = a^x\\ln a$\n- Equation of the tangent at $(x_1, y_1)$: $y - y_1 = m(x - x_1)$, with $m = \\dfrac{dy}{dx}$ there\n- Equation of the normal: gradient $= -\\dfrac{1}{m}$\n- Rates of change: $\\dfrac{dy}{dt} = \\dfrac{dy}{dx} \\times \\dfrac{dx}{dt}$\n- Motion: $v = \\dfrac{ds}{dt}$, $a = \\dfrac{dv}{dt} = \\dfrac{d^2s}{dt^2}$; $s = \\int v\\,dt$, $v = \\int a\\,dt$\n- $\\int (ax + b)^n\\,dx = \\dfrac{(ax + b)^{n+1}}{a(n + 1)} + c$\n- $\\int e^{ax}\\,dx = \\dfrac{1}{a}e^{ax} + c$; $\\int \\sec^2 x\\,dx = \\tan x + c$\n- $\\int_a^b f(x)\\,dx = F(b) - F(a)$; $\\int_a^b f(x)\\,dx = -\\int_b^a f(x)\\,dx$\n- Area between two curves: $\\int_a^b (y_{upper} - y_{lower})\\,dx$"
    }
   ]
  },
@@ -148,12 +212,32 @@ window.GRACELIGHT_REFERENCE = [
     "body": "- Density: $\\rho = \\dfrac{m}{V}$\n- Relative density $= \\dfrac{\\text{density of substance}}{\\text{density of water}} = \\dfrac{\\text{weight in air}}{\\text{loss of weight in water}}$\n- Pressure: $P = \\dfrac{F}{A}$\n- Pressure in a liquid: $P = h\\rho g$\n- Total pressure at depth $h$: $P = P_{atm} + h\\rho g$\n- Upthrust = weight of fluid displaced (Archimedes' principle)\n- A floating body displaces its own weight of fluid (law of flotation)\n- Hydraulic press: $\\dfrac{F_1}{A_1} = \\dfrac{F_2}{A_2}$"
    },
    {
+    "title": "Thermometry and thermometers",
+    "body": "- Temperature on any scale from a thermometric property $X$: $\\theta = \\dfrac{X_\\theta - X_0}{X_{100} - X_0} \\times 100^\\circ\\text{C}$\n- $X$ can be the length of a mercury thread, the resistance of a wire, the pressure of a gas, or a thermocouple e.m.f.\n- Liquid-in-glass: $\\theta = \\dfrac{l_\\theta - l_0}{l_{100} - l_0} \\times 100$\n- Resistance thermometer: $\\theta = \\dfrac{R_\\theta - R_0}{R_{100} - R_0} \\times 100$\n- Constant-volume gas thermometer: $\\theta = \\dfrac{P_\\theta - P_0}{P_{100} - P_0} \\times 100$\n- Fixed points: ice point 0 °C (lower), steam point 100 °C (upper) at 1 atm\n- Clinical thermometer range 35–43 °C, with a constriction so the reading stays"
+   },
+   {
     "title": "Heat and gases",
     "body": "- Heat: $Q = mc\\Delta\\theta$\n- Heat capacity: $C = mc$\n- Latent heat: $Q = mL$\n- Linear expansivity: $\\alpha = \\dfrac{L_2 - L_1}{L_1(\\theta_2 - \\theta_1)}$\n- Area expansivity $\\beta = 2\\alpha$; cubic expansivity $\\gamma = 3\\alpha$\n- Boyle's law: $P_1V_1 = P_2V_2$ (constant temperature)\n- Charles's law: $\\dfrac{V_1}{T_1} = \\dfrac{V_2}{T_2}$ (constant pressure)\n- Pressure law: $\\dfrac{P_1}{T_1} = \\dfrac{P_2}{T_2}$ (constant volume)\n- General gas law: $\\dfrac{P_1V_1}{T_1} = \\dfrac{P_2V_2}{T_2}$\n- Ideal gas equation: $PV = nRT$\n\n**Always use kelvin** for $T$ in the gas laws."
    },
    {
+    "title": "Expansion of liquids and solids (extra)",
+    "body": "- Real (absolute) expansivity of a liquid = apparent expansivity + cubic expansivity of the container: $\\gamma_r = \\gamma_a + \\gamma_g$\n- Apparent expansivity $= \\dfrac{\\text{mass expelled}}{\\text{mass remaining} \\times \\text{temperature rise}}$ (density bottle method)\n- New volume: $V_2 = V_1(1 + \\gamma\\Delta\\theta)$; new length: $L_2 = L_1(1 + \\alpha\\Delta\\theta)$\n- Density falls as temperature rises: $\\rho_2 = \\dfrac{\\rho_1}{1 + \\gamma\\Delta\\theta}$\n- Anomalous expansion of water: water contracts from 0 °C to 4 °C and is densest at 4 °C\n- Gap left in rails or bridges = $L\\alpha\\Delta\\theta$"
+   },
+   {
+    "title": "Vapours, boiling and change of state",
+    "body": "- A liquid boils when its saturated vapour pressure equals the external (atmospheric) pressure\n- Higher pressure → higher boiling point (pressure cooker); lower pressure → lower boiling point (mountains)\n- Impurities raise the boiling point and lower the melting point\n- Saturated vapour does not obey Boyle's or Charles's law; unsaturated vapour does (roughly)\n- Latent heat of fusion: $Q = mL_f$ (ice ≈ $3.36 \\times 10^{5}$ J kg⁻¹); of vaporisation: $Q = mL_v$ (water ≈ $2.26 \\times 10^{6}$ J kg⁻¹)\n- Cooling curve: temperature stays constant while the state changes"
+   },
+   {
     "title": "Waves and sound",
     "body": "- Wave equation: $v = f\\lambda$\n- Period: $T = \\dfrac{1}{f}$\n- Echo: $v = \\dfrac{2d}{t}$\n- Closed pipe (fundamental): $\\lambda = 4l$, so $f = \\dfrac{v}{4l}$\n- Open pipe (fundamental): $\\lambda = 2l$, so $f = \\dfrac{v}{2l}$\n- Resonance tube with end correction $c$: $\\dfrac{\\lambda}{4} = l + c$\n- Stretched string (fundamental): $f = \\dfrac{1}{2l}\\sqrt{\\dfrac{T}{\\mu}}$ ($T$ = tension, $\\mu$ = mass per unit length)\n- Beats: beat frequency $= f_1 - f_2$"
+   },
+   {
+    "title": "Sound: speed, harmonics and characteristics",
+    "body": "- Speed of sound in air rises with temperature: $\\dfrac{v_1}{v_2} = \\sqrt{\\dfrac{T_1}{T_2}}$ ($T$ in kelvin)\n- Speed of sound does not depend on pressure; it is faster in solids than in liquids, and in liquids than in gases\n- Stretched string harmonics: $f_n = \\dfrac{nv}{2L}$ ($n = 1, 2, 3, \\dots$ all harmonics)\n- Open pipe: $f_n = \\dfrac{nv}{2L}$ (all harmonics)\n- Closed pipe: $f = \\dfrac{(2n - 1)v}{4L}$ (odd harmonics only: $f_0, 3f_0, 5f_0, \\dots$)\n- Laws of strings: $f \\propto \\dfrac{1}{L}$, $f \\propto \\sqrt{T}$, $f \\propto \\dfrac{1}{\\sqrt{\\mu}}$\n- Pitch depends on frequency; loudness on amplitude; quality (timbre) on overtones\n- Sound needs a material medium; it cannot travel through a vacuum"
+   },
+   {
+    "title": "Light: rectilinear propagation and the spectrum",
+    "body": "- Pinhole camera magnification: $m = \\dfrac{\\text{image height}}{\\text{object height}} = \\dfrac{\\text{image distance}}{\\text{object distance}}$\n- Light travels in straight lines, which explains shadows (umbra and penumbra) and eclipses\n- Speed of light $c = 3.0 \\times 10^{8}$ m s⁻¹; all electromagnetic waves obey $c = f\\lambda$\n- Electromagnetic spectrum (increasing frequency, decreasing wavelength): radio, microwaves, infrared, visible (ROYGBIV), ultraviolet, X-rays, gamma rays\n- Dispersion: white light splits into colours in a prism because each colour has a different refractive index (violet bends most)\n- Primary colours of light: red, green, blue; red + green = yellow; red + blue = magenta; green + blue = cyan"
    },
    {
     "title": "Light",
@@ -168,8 +252,68 @@ window.GRACELIGHT_REFERENCE = [
     "body": "- Force on a current-carrying conductor: $F = BIL\\sin\\theta$\n- Force on a moving charge: $F = qvB\\sin\\theta$\n- Faraday's law: induced e.m.f. $E = -N\\dfrac{\\Delta\\Phi}{\\Delta t}$\n- Transformer: $\\dfrac{V_s}{V_p} = \\dfrac{N_s}{N_p} = \\dfrac{I_p}{I_s}$ (ideal)\n- Transformer efficiency $= \\dfrac{V_sI_s}{V_pI_p} \\times 100\\%$\n- r.m.s. values: $V_{rms} = \\dfrac{V_0}{\\sqrt{2}}$; $I_{rms} = \\dfrac{I_0}{\\sqrt{2}}$\n- Inductive reactance: $X_L = 2\\pi fL$\n- Capacitive reactance: $X_C = \\dfrac{1}{2\\pi fC}$\n- Impedance: $Z = \\sqrt{R^2 + (X_L - X_C)^2}$\n- Resonant frequency: $f_0 = \\dfrac{1}{2\\pi\\sqrt{LC}}$"
    },
    {
+    "title": "A.c. power and electrolysis in physics",
+    "body": "- Power in an a.c. circuit: $P = V_{rms}I_{rms}\\cos\\phi$ ($\\cos\\phi$ = power factor)\n- Phase angle: $\\tan\\phi = \\dfrac{X_L - X_C}{R}$\n- In a pure resistor $V$ and $I$ are in phase; in a pure inductor $V$ leads $I$ by 90°; in a pure capacitor $I$ leads $V$ by 90°\n- Faraday's first law of electrolysis: $m = zIt$ ($z$ = electrochemical equivalent, kg C⁻¹)\n- Faraday's second law: $m \\propto \\dfrac{M}{n}$ for the same charge (1 F = 96 500 C)\n- Conduction in gases happens at low pressure and high voltage (discharge tubes)"
+   },
+   {
     "title": "Modern physics",
     "body": "- Photon energy: $E = hf = \\dfrac{hc}{\\lambda}$\n- Photoelectric equation: $hf = W_0 + \\frac{1}{2}mv_{max}^2$; work function $W_0 = hf_0$\n- Stopping potential: $eV_s = \\frac{1}{2}mv_{max}^2$\n- Energy levels: $E_2 - E_1 = hf$\n- de Broglie wavelength: $\\lambda = \\dfrac{h}{mv}$\n- Mass–energy: $E = mc^2$\n- Radioactive decay: $N = N_0\\left(\\frac{1}{2}\\right)^{t/T_{1/2}}$\n- Decay constant: $\\lambda = \\dfrac{0.693}{T_{1/2}}$\n- Mass number $A$ = protons $Z$ + neutrons $N$"
+   },
+   {
+    "title": "X-rays, atomic models and energy levels",
+    "body": "- Electrons accelerated through p.d. $V$ gain energy $eV$\n- Shortest X-ray wavelength: $eV = hf_{max} = \\dfrac{hc}{\\lambda_{min}}$\n- Energy of an electron in level $n$ of hydrogen: $E_n = -\\dfrac{13.6}{n^2}$ eV\n- Photon from a jump between levels: $hf = E_{upper} - E_{lower}$\n- Ionisation energy of hydrogen = 13.6 eV\n- Rutherford model: tiny dense positive nucleus with electrons around it (from alpha scattering)\n- Bohr model: electrons move in fixed energy levels and emit or absorb photons when they jump"
+   },
+   {
+    "title": "Radioactivity",
+    "body": "| | Alpha (α) | Beta (β⁻) | Gamma (γ) |\n|---|---|---|---|\n| What it is | helium nucleus ${}^{4}_{2}\\text{He}$ | fast electron ${}^{\\;\\,0}_{-1}e$ | electromagnetic wave |\n| Charge | +2 | −1 | 0 |\n| Penetration | stopped by paper or a few cm of air | stopped by a few mm of aluminium | reduced by thick lead or concrete |\n| Ionising power | highest | medium | lowest |\n| In a magnetic/electric field | bent slightly | bent strongly, opposite way to α | not bent |\n\n**Decay equations** (mass number $A$ and proton number $Z$ must balance on both sides)\n- Alpha decay: ${}^{A}_{Z}\\text{X} \\rightarrow {}^{A-4}_{Z-2}\\text{Y} + {}^{4}_{2}\\text{He}$\n- Beta-minus decay: ${}^{A}_{Z}\\text{X} \\rightarrow {}^{\\;\\;A}_{Z+1}\\text{Y} + {}^{\\;\\,0}_{-1}e$ (a neutron changes into a proton)\n- Beta-plus (positron) decay: ${}^{A}_{Z}\\text{X} \\rightarrow {}^{\\;\\;A}_{Z-1}\\text{Y} + {}^{0}_{+1}e$\n- Gamma emission: no change in $A$ or $Z$ (the nucleus loses energy)\n- After $a$ alpha and $b$ beta decays: new $A = A - 4a$; new $Z = Z - 2a + b$\n\n**Half-life and activity**\n- Amount left: $N = N_0\\left(\\frac{1}{2}\\right)^{n}$, where $n = \\dfrac{t}{T_{1/2}}$ (number of half-lives)\n- Exponential form: $N = N_0e^{-\\lambda t}$\n- Decay constant: $\\lambda = \\dfrac{\\ln 2}{T_{1/2}} = \\dfrac{0.693}{T_{1/2}}$\n- Activity: $A = \\lambda N$; also $A = A_0\\left(\\frac{1}{2}\\right)^{t/T_{1/2}}$ (unit: becquerel, 1 Bq = 1 decay per second)\n- Age from activity (e.g. carbon-14 dating, $T_{1/2} \\approx 5730$ years): $t = \\dfrac{T_{1/2}}{0.693}\\ln\\dfrac{A_0}{A}$\n- Fraction decayed $= 1 - \\left(\\frac{1}{2}\\right)^{n}$\n- Count rate measured = source count rate + background count (subtract the background first)\n\n**Uses and safety:** tracers, radiotherapy, sterilising, thickness gauges, carbon dating. Keep a distance, use tongs, store in lead boxes, limit exposure time."
+   },
+   {
+    "title": "Measurement, errors and vectors",
+    "body": "**Errors**\n- Absolute error = measured value − true value\n- Percentage error $= \\dfrac{\\text{absolute error}}{\\text{true value}} \\times 100\\%$\n- For a product or quotient, add percentage errors: if $Q = \\dfrac{ab}{c}$, % error in $Q$ = % in $a$ + % in $b$ + % in $c$\n- For a power, multiply: % error in $a^n$ = $n$ × % error in $a$\n- Vernier calipers reading = main scale + (vernier division that lines up × 0.01 cm)\n- Micrometer screw gauge reading = sleeve + (thimble division × 0.01 mm)\n\n**Vectors**\n- Resultant of two perpendicular vectors: $R = \\sqrt{F_1^2 + F_2^2}$, direction $\\tan\\theta = \\dfrac{F_2}{F_1}$\n- Resultant of two vectors at angle $\\theta$: $R = \\sqrt{F_1^2 + F_2^2 + 2F_1F_2\\cos\\theta}$\n- Components: $F_x = F\\cos\\theta$, $F_y = F\\sin\\theta$\n- Relative velocity of A with respect to B: $\\mathbf{v}_{AB} = \\mathbf{v}_A - \\mathbf{v}_B$\n- Three forces in equilibrium (Lami's theorem): $\\dfrac{F_1}{\\sin\\alpha} = \\dfrac{F_2}{\\sin\\beta} = \\dfrac{F_3}{\\sin\\gamma}$"
+   },
+   {
+    "title": "Inclined planes, friction and equilibrium",
+    "body": "- On a smooth slope at angle $\\theta$: force down the slope $= mg\\sin\\theta$; normal reaction $R = mg\\cos\\theta$\n- Acceleration down a smooth slope: $a = g\\sin\\theta$\n- With friction: $a = g(\\sin\\theta - \\mu\\cos\\theta)$\n- At the point of slipping (limiting friction): $\\mu = \\tan\\theta$\n- Conditions of equilibrium: sum of forces = 0 and sum of moments about any point = 0\n- Couple (torque) = one force × perpendicular distance between the two forces\n- Centre of gravity: the point where the whole weight seems to act"
+   },
+   {
+    "title": "Gravitational fields",
+    "body": "- Newton's law: $F = \\dfrac{Gm_1m_2}{r^2}$\n- Gravitational field strength: $g = \\dfrac{F}{m} = \\dfrac{GM}{r^2}$ (N kg⁻¹)\n- On the surface: $g = \\dfrac{GM}{R^2}$, so $GM = gR^2$\n- Gravitational potential: $V = -\\dfrac{GM}{r}$ (J kg⁻¹; zero at infinity)\n- Gravitational potential energy: $U = -\\dfrac{GMm}{r}$\n- Work done moving mass $m$: $W = m\\Delta V$\n- Escape velocity: $v_e = \\sqrt{\\dfrac{2GM}{R}} = \\sqrt{2gR}$\n- Orbital speed: $v = \\sqrt{\\dfrac{GM}{r}}$; period of a satellite: $T = 2\\pi\\sqrt{\\dfrac{r^3}{GM}}$\n- Kepler's third law: $T^2 \\propto r^3$"
+   },
+   {
+    "title": "Electric fields and potential",
+    "body": "- Coulomb's law: $F = \\dfrac{kQ_1Q_2}{r^2} = \\dfrac{Q_1Q_2}{4\\pi\\varepsilon_0 r^2}$\n- Electric field strength: $E = \\dfrac{F}{q}$ (N C⁻¹ or V m⁻¹)\n- Field of a point charge: $E = \\dfrac{kQ}{r^2}$\n- Uniform field between parallel plates: $E = \\dfrac{V}{d}$\n- Electric potential of a point charge: $V = \\dfrac{kQ}{r}$\n- Electric potential energy: $U = \\dfrac{kQq}{r}$\n- Work done moving a charge: $W = qV$\n- Charge accelerated through p.d. $V$: $\\frac{1}{2}mv^2 = qV$\n- Acceleration of a charge in a uniform field: $a = \\dfrac{qE}{m}$\n- Field lines go from positive to negative; equipotentials are at right angles to field lines"
+   },
+   {
+    "title": "Magnetic fields and forces",
+    "body": "- Magnetic flux: $\\Phi = BA\\cos\\theta$ (weber, Wb)\n- Field around a long straight wire: $B = \\dfrac{\\mu_0 I}{2\\pi r}$\n- Field at the centre of a circular coil of $N$ turns: $B = \\dfrac{\\mu_0 NI}{2r}$\n- Field inside a solenoid: $B = \\mu_0 nI$ ($n$ = turns per metre)\n- Force on a current-carrying wire: $F = BIL\\sin\\theta$ (Fleming's left-hand rule)\n- Force on a moving charge: $F = qvB\\sin\\theta$\n- Radius of a charged particle's circular path: $r = \\dfrac{mv}{qB}$\n- Force per metre between two parallel wires: $\\dfrac{F}{L} = \\dfrac{\\mu_0 I_1I_2}{2\\pi d}$ (attract if currents are in the same direction)\n- Torque on a coil in a field: $\\tau = BANI\\cos\\theta$\n- Permeability of free space: $\\mu_0 = 4\\pi \\times 10^{-7}$ H m⁻¹"
+   },
+   {
+    "title": "Electromagnetic induction",
+    "body": "- Faraday's law: $E = -N\\dfrac{\\Delta\\Phi}{\\Delta t}$ (Lenz's law gives the minus sign: the induced current opposes the change)\n- E.m.f. in a straight conductor moving through a field: $E = BLv$\n- Peak e.m.f. of an a.c. generator: $E_0 = NBA\\omega$\n- Self-induced e.m.f.: $E = -L\\dfrac{\\Delta I}{\\Delta t}$\n- Energy stored in an inductor: $W = \\frac{1}{2}LI^2$\n- Transformer: $\\dfrac{V_s}{V_p} = \\dfrac{N_s}{N_p}$; power loss in cables $= I^2R$ (so power is sent at high voltage)"
+   },
+   {
+    "title": "Electric circuits and meters",
+    "body": "- Kirchhoff's first law: current into a junction = current out\n- Kirchhoff's second law: around any loop, sum of e.m.f.s = sum of $IR$ drops\n- Potential divider: $V_{out} = \\dfrac{R_2}{R_1 + R_2} \\times V_{in}$\n- Wheatstone bridge (balanced): $\\dfrac{R_1}{R_2} = \\dfrac{R_3}{R_4}$\n- Metre bridge: $\\dfrac{R_1}{R_2} = \\dfrac{l_1}{100 - l_1}$ ($l$ in cm)\n- Potentiometer: $\\dfrac{E_1}{E_2} = \\dfrac{l_1}{l_2}$\n- Internal resistance by potentiometer: $r = R\\left(\\dfrac{l_1}{l_2} - 1\\right)$\n- Shunt to make an ammeter: $R_s = \\dfrac{I_gR_g}{I - I_g}$\n- Multiplier to make a voltmeter: $R_m = \\dfrac{V}{I_g} - R_g$\n- Resistance and temperature: $R_\\theta = R_0(1 + \\alpha\\theta)$\n- $n$ identical cells in series: e.m.f. $= nE$, internal resistance $= nr$; in parallel: e.m.f. $= E$, internal resistance $= \\dfrac{r}{n}$\n- Maximum power is delivered to the load when $R = r$\n- Capacitor charging: $Q = Q_0(1 - e^{-t/RC})$; discharging: $Q = Q_0e^{-t/RC}$; time constant $\\tau = RC$"
+   },
+   {
+    "title": "Further optics and waves",
+    "body": "- Prism (minimum deviation $D$, angle $A$): $n = \\dfrac{\\sin\\left(\\frac{A + D}{2}\\right)}{\\sin\\left(\\frac{A}{2}\\right)}$\n- Lenses in contact: $\\dfrac{1}{f} = \\dfrac{1}{f_1} + \\dfrac{1}{f_2}$; power $P = P_1 + P_2$\n- Simple microscope (magnifying glass): $M = 1 + \\dfrac{D}{f}$ ($D$ = 25 cm, the near point)\n- Astronomical telescope (normal adjustment): $M = \\dfrac{f_o}{f_e}$; length $= f_o + f_e$\n- Compound microscope: $M = m_{objective} \\times m_{eyepiece}$\n- Young's double slit: fringe spacing $y = \\dfrac{\\lambda D}{d}$\n- Diffraction grating: $d\\sin\\theta = n\\lambda$\n- Progressive wave: $y = A\\sin(\\omega t - kx)$, with $k = \\dfrac{2\\pi}{\\lambda}$ and $\\omega = 2\\pi f$\n- Phase difference $= \\dfrac{2\\pi x}{\\lambda}$ for path difference $x$\n- Speed of a wave on a string: $v = \\sqrt{\\dfrac{T}{\\mu}}$\n- Doppler effect (sound): $f' = f\\left(\\dfrac{v \\pm v_o}{v \\mp v_s}\\right)$ (top signs when source and observer move towards each other)\n- Intensity: $I = \\dfrac{P}{A}$; from a point source $I = \\dfrac{P}{4\\pi r^2}$, so $I \\propto \\dfrac{1}{r^2}$"
+   },
+   {
+    "title": "Further heat and the kinetic theory",
+    "body": "- Method of mixtures: heat lost by hot bodies = heat gained by cold bodies\n- Heat conduction: $\\dfrac{Q}{t} = \\dfrac{kA(\\theta_1 - \\theta_2)}{l}$\n- Kinetic theory: $P = \\frac{1}{3}\\rho\\overline{c^2}$; $PV = \\frac{1}{3}Nm\\overline{c^2}$\n- Mean kinetic energy of a molecule: $\\frac{1}{2}m\\overline{c^2} = \\frac{3}{2}kT$ ($k = 1.38 \\times 10^{-23}$ J K⁻¹)\n- r.m.s. speed: $c_{rms} = \\sqrt{\\dfrac{3RT}{M}}$\n- Relative humidity $= \\dfrac{\\text{s.v.p. at the dew point}}{\\text{s.v.p. at room temperature}} \\times 100\\%$\n- Electrical heating: $IVt = mc\\Delta\\theta$ or $IVt = mL$"
+   },
+   {
+    "title": "Fluids in motion and surface tension",
+    "body": "- Stokes' law (viscous drag on a sphere): $F = 6\\pi\\eta rv$\n- Terminal velocity of a falling sphere: $v = \\dfrac{2r^2g(\\rho - \\sigma)}{9\\eta}$ ($\\rho$ = density of sphere, $\\sigma$ = density of fluid)\n- Capillary rise: $h = \\dfrac{2\\gamma\\cos\\theta}{\\rho gr}$\n- Surface tension: $\\gamma = \\dfrac{F}{L}$ (N m⁻¹)\n- Continuity (flow in a pipe): $A_1v_1 = A_2v_2$"
+   },
+   {
+    "title": "Nuclear physics",
+    "body": "- Mass defect: $\\Delta m = (Zm_p + Nm_n) - M_{nucleus}$\n- Binding energy: $E = \\Delta mc^2$; 1 u ≈ 931.5 MeV\n- Binding energy per nucleon $= \\dfrac{E}{A}$ (higher means more stable; iron-56 is near the top)\n- Activity: $A = \\lambda N$ (becquerel, Bq = 1 decay per second)\n- Decay law: $N = N_0e^{-\\lambda t}$; $\\lambda = \\dfrac{\\ln 2}{T_{1/2}} = \\dfrac{0.693}{T_{1/2}}$\n- Number of half-lives $= \\dfrac{t}{T_{1/2}}$; fraction left $= \\left(\\frac{1}{2}\\right)^{t/T_{1/2}}$\n- α particle = ${}^{4}_{2}\\text{He}$; β particle = ${}^{\\;\\,0}_{-1}e$; γ = electromagnetic radiation (no change in $A$ or $Z$)\n- Energy released in fission or fusion = (mass before − mass after) × $c^2$"
+   },
+   {
+    "title": "Electronics and rotation",
+    "body": "**Semiconductors**\n- Transistor currents: $I_E = I_B + I_C$; current gain $\\beta = \\dfrac{I_C}{I_B}$\n- Diode: conducts in forward bias (about 0.7 V for silicon); blocks in reverse bias\n- Logic gates: AND (1 only if both are 1), OR (1 if either is 1), NOT (inverts), NAND = NOT AND, NOR = NOT OR\n\n**Rotation**\n- Torque: $\\tau = I\\alpha$\n- Angular momentum: $L = I\\omega$ (conserved when no external torque acts)\n- Rotational kinetic energy: $KE = \\frac{1}{2}I\\omega^2$\n- Angular equations: $\\omega = \\omega_0 + \\alpha t$; $\\theta = \\omega_0t + \\frac{1}{2}\\alpha t^2$; $\\omega^2 = \\omega_0^2 + 2\\alpha\\theta$"
    }
   ]
  },
@@ -200,12 +344,24 @@ window.GRACELIGHT_REFERENCE = [
   ],
   "formulas": [
    {
+    "title": "Separation techniques and purity",
+    "body": "- Chromatography: $R_f = \\dfrac{\\text{distance moved by the spot}}{\\text{distance moved by the solvent front}}$ (always less than 1)\n- Pure substances have sharp, fixed melting and boiling points\n- Fractional distillation separates miscible liquids with different boiling points (e.g. crude oil, liquid air)\n- Other methods: filtration, evaporation, crystallisation, sublimation, separating funnel, magnetism, centrifugation"
+   },
+   {
+    "title": "Laws of chemical combination",
+    "body": "- Law of conservation of mass: total mass of reactants = total mass of products\n- Law of definite (constant) proportions: a compound always contains the same elements in the same ratio by mass\n- Law of multiple proportions: when two elements form more than one compound, the masses of one that combine with a fixed mass of the other are in a simple whole-number ratio\n- Gay-Lussac's law: gases react in simple volume ratios (at the same temperature and pressure)\n- Avogadro's law: equal volumes of gases at the same temperature and pressure contain equal numbers of molecules ($V \\propto n$)"
+   },
+   {
     "title": "The mole",
     "body": "- From mass: $n = \\dfrac{m}{M}$ ($m$ = mass in g, $M$ = molar mass in g/mol)\n- From particles: $n = \\dfrac{N}{N_A}$\n- From gas volume at s.t.p.: $n = \\dfrac{V}{22.4}$ ($V$ in dm³)\n- From a solution: $n = C \\times V$ ($C$ in mol/dm³, $V$ in dm³)\n- Relative molecular mass = sum of relative atomic masses in the formula\n- Relative atomic mass from isotopes: $A_r = \\dfrac{\\sum(\\text{isotope mass} \\times \\text{abundance})}{100}$"
    },
    {
     "title": "Concentration, dilution and titration",
     "body": "- Concentration: $C = \\dfrac{n}{V}$\n- Dilution: $C_1V_1 = C_2V_2$\n- Titration: $\\dfrac{C_AV_A}{C_BV_B} = \\dfrac{n_A}{n_B}$ ($n_A$, $n_B$ = mole ratio from the balanced equation)\n- Percentage purity $= \\dfrac{\\text{mass of pure substance}}{\\text{mass of impure sample}} \\times 100\\%$\n- Water of crystallisation: find $x$ in $\\text{Na}_2\\text{CO}_3\\cdot x\\text{H}_2\\text{O}$ from $M$ of the hydrated salt\n- Solubility (mol/dm³) $= \\dfrac{\\text{solubility (g/dm}^3)}{\\text{molar mass}}$"
+   },
+   {
+    "title": "Solubility and solubility curves",
+    "body": "- Solubility = maximum mass of solute that dissolves in 100 g of water at a given temperature (or in mol/dm³)\n- Solubility in mol/dm³ $= \\dfrac{\\text{mass dissolved per dm}^3}{\\text{molar mass}}$\n- Mass of crystals formed on cooling = solubility at the higher temperature − solubility at the lower temperature (per 100 g water)\n- For a different mass of water $W$: scale by $\\dfrac{W}{100}$\n- Most solids are more soluble in hot water; gases are less soluble as temperature rises\n- Saturated solution: no more solute dissolves; supersaturated: holds more than it normally can"
    },
    {
     "title": "Gas laws",
@@ -216,20 +372,64 @@ window.GRACELIGHT_REFERENCE = [
     "body": "- Percentage of an element $= \\dfrac{\\text{number of atoms} \\times A_r}{M_r} \\times 100\\%$\n- Empirical formula: divide each mass (or %) by $A_r$, then divide by the smallest answer\n- Molecular formula $= (\\text{empirical formula})_n$, where $n = \\dfrac{M_r}{\\text{empirical formula mass}}$\n- Percentage yield $= \\dfrac{\\text{actual yield}}{\\text{theoretical yield}} \\times 100\\%$"
    },
    {
+    "title": "Stoichiometry: reacting masses and limiting reagent",
+    "body": "- Steps: balanced equation → moles of the known substance → mole ratio → moles of the unknown → mass or volume\n- Mass of product $= \\text{moles} \\times M$; volume of gas at s.t.p. $= \\text{moles} \\times 22.4$ dm³\n- Limiting reagent: the reactant that is used up first (compare moles available with the mole ratio); it fixes the amount of product\n- Excess reagent left = moles available − moles that react\n- Percentage by volume of a gas in a mixture $= \\dfrac{\\text{volume of the gas}}{\\text{total volume}} \\times 100\\%$"
+   },
+   {
     "title": "Electrolysis",
     "body": "- Quantity of electricity: $Q = It$ ($I$ in A, $t$ in s)\n- 1 faraday (1 F) = 96 500 C = charge on 1 mole of electrons\n- Mass deposited: $m = \\dfrac{MIt}{zF}$ ($z$ = charge on the ion)\n- Faraday's second law: for the same charge, $\\dfrac{m_1}{m_2} = \\dfrac{M_1/z_1}{M_2/z_2}$"
    },
    {
-    "title": "Energy changes and rates",
-    "body": "- Heat change: $Q = mc\\Delta T$\n- Molar enthalpy: $\\Delta H = -\\dfrac{mc\\Delta T}{n}$ (negative for exothermic)\n- From bond energies: $\\Delta H = \\sum(\\text{bonds broken}) - \\sum(\\text{bonds formed})$\n- Hess's law: total enthalpy change is the same whatever the route\n- Rate of reaction $= \\dfrac{\\text{change in amount (or concentration)}}{\\text{time taken}}$\n- Equilibrium constant for $a\\text{A} + b\\text{B} \\rightleftharpoons c\\text{C} + d\\text{D}$: $K_c = \\dfrac{[\\text{C}]^c[\\text{D}]^d}{[\\text{A}]^a[\\text{B}]^b}$"
+    "title": "Enthalpy changes (thermochemistry)",
+    "body": "**Standard enthalpy changes** (at 298 K, 1 atm; kJ mol⁻¹)\n- $\\Delta H_f^\\circ$, **formation**: 1 mole of a compound formed from its elements in their standard states ($\\Delta H_f^\\circ$ of an element = 0)\n- $\\Delta H_c^\\circ$, **combustion**: 1 mole of a substance burnt completely in oxygen (always negative)\n- $\\Delta H_{neut}$, **neutralisation**: 1 mole of water formed from an acid and a base (strong acid + strong base ≈ −57.3 kJ mol⁻¹)\n- $\\Delta H_{sol}$, **solution**: 1 mole of solute dissolved in a large amount of water\n- $\\Delta H_{at}$, **atomisation**: 1 mole of gaseous atoms formed from the element\n- Exothermic: $\\Delta H < 0$ (heat given out); endothermic: $\\Delta H > 0$ (heat taken in)\n\n**Calculating ΔH**\n- Calorimetry: $Q = mc\\Delta T$ (add $C\\Delta T$ for the calorimeter); $\\Delta H = -\\dfrac{Q}{n}$\n- From enthalpies of formation: $\\Delta H_r = \\sum\\Delta H_f(\\text{products}) - \\sum\\Delta H_f(\\text{reactants})$\n- From enthalpies of combustion: $\\Delta H_r = \\sum\\Delta H_c(\\text{reactants}) - \\sum\\Delta H_c(\\text{products})$\n- From bond energies: $\\Delta H = \\sum(\\text{bonds broken}) - \\sum(\\text{bonds formed})$\n- Hess's law: the total enthalpy change is the same whatever route is taken\n- Born–Haber cycle: $\\Delta H_f = \\Delta H_{at}(\\text{metal}) + IE + \\Delta H_{at}(\\text{non-metal}) + EA + \\text{lattice energy}$"
+   },
+   {
+    "title": "Entropy and Gibbs free energy",
+    "body": "- Entropy change: $\\Delta S = \\sum S(\\text{products}) - \\sum S(\\text{reactants})$ (J K⁻¹ mol⁻¹)\n- Entropy increases from solid → liquid → gas, and when more gas moles are formed\n- **Gibbs free energy:** $\\Delta G = \\Delta H - T\\Delta S$ (change $\\Delta S$ to kJ by dividing by 1000)\n- A reaction is **spontaneous (feasible)** when $\\Delta G < 0$; at equilibrium $\\Delta G = 0$\n- Temperature at which a reaction becomes feasible: $T = \\dfrac{\\Delta H}{\\Delta S}$\n- $\\Delta G^\\circ = \\sum\\Delta G_f^\\circ(\\text{products}) - \\sum\\Delta G_f^\\circ(\\text{reactants})$\n- Link to equilibrium: $\\Delta G^\\circ = -RT\\ln K$\n- Link to cells: $\\Delta G^\\circ = -nFE^\\circ_{cell}$\n\n| $\\Delta H$ | $\\Delta S$ | Feasible? |\n|---|---|---|\n| − | + | always |\n| + | − | never |\n| − | − | at low temperature |\n| + | + | at high temperature |"
+   },
+   {
+    "title": "Rates of reaction (kinetics)",
+    "body": "- Average rate $= \\dfrac{\\text{change in concentration (or amount)}}{\\text{time taken}}$; rate $\\propto \\dfrac{1}{\\text{time}}$\n- Rate equation: $\\text{rate} = k[\\text{A}]^m[\\text{B}]^n$; overall order $= m + n$\n- Zero order: rate does not depend on [A]; first order: rate doubles when [A] doubles; second order: rate × 4 when [A] doubles\n- First-order half-life: $t_{1/2} = \\dfrac{0.693}{k}$ (does not depend on concentration)\n- Arrhenius equation: $k = Ae^{-E_a/RT}$\n- Two temperatures: $\\ln\\dfrac{k_2}{k_1} = \\dfrac{E_a}{R}\\left(\\dfrac{1}{T_1} - \\dfrac{1}{T_2}\\right)$\n- Rule of thumb: rate roughly doubles for every 10 °C rise\n- Factors: concentration, pressure (gases), temperature, surface area, catalyst, light"
+   },
+   {
+    "title": "Chemical equilibrium",
+    "body": "For $a\\text{A} + b\\text{B} \\rightleftharpoons c\\text{C} + d\\text{D}$:\n- $K_c = \\dfrac{[\\text{C}]^c[\\text{D}]^d}{[\\text{A}]^a[\\text{B}]^b}$ (pure solids and liquids are left out)\n- $K_p = \\dfrac{p_\\text{C}^c\\,p_\\text{D}^d}{p_\\text{A}^a\\,p_\\text{B}^b}$, with partial pressure $p_\\text{A} = \\text{mole fraction} \\times P_{total}$\n- $K_p = K_c(RT)^{\\Delta n}$, where $\\Delta n$ = moles of gaseous products − moles of gaseous reactants\n- Reaction quotient $Q$: if $Q < K$ the reaction moves forward; if $Q > K$ it moves backward\n- Le Chatelier: a system at equilibrium shifts to oppose any change in concentration, pressure or temperature\n- Only temperature changes the value of $K$; a catalyst changes neither $K$ nor the position of equilibrium"
+   },
+   {
+    "title": "Weak acids, buffers and solubility product",
+    "body": "- Acid dissociation constant: $K_a = \\dfrac{[\\text{H}^+][\\text{A}^-]}{[\\text{HA}]}$; $pK_a = -\\log K_a$\n- pH of a weak acid: $[\\text{H}^+] = \\sqrt{K_a \\times C}$\n- Degree of dissociation: $\\alpha = \\sqrt{\\dfrac{K_a}{C}}$\n- Base: $K_b = \\dfrac{[\\text{BH}^+][\\text{OH}^-]}{[\\text{B}]}$; $K_a \\times K_b = K_w$\n- Buffer (Henderson–Hasselbalch): $\\text{pH} = pK_a + \\log\\dfrac{[\\text{salt}]}{[\\text{acid}]}$\n- Solubility product for $\\text{A}_x\\text{B}_y$: $K_{sp} = [\\text{A}^{y+}]^x[\\text{B}^{x-}]^y$\n- For AB with solubility $s$: $K_{sp} = s^2$; for $\\text{AB}_2$: $K_{sp} = 4s^3$\n- A precipitate forms when the ionic product is greater than $K_{sp}$ (common-ion effect lowers solubility)"
+   },
+   {
+    "title": "Redox and electrode potentials",
+    "body": "- Oxidation = loss of electrons / increase in oxidation number; reduction = gain of electrons / decrease (OIL RIG)\n- Oxidation number rules: element = 0; simple ion = its charge; O = −2 (−1 in peroxides); H = +1 (−1 in metal hydrides); the numbers in a compound add up to 0 (or to the charge of an ion)\n- Cell e.m.f.: $E^\\circ_{cell} = E^\\circ_{\\text{cathode}} - E^\\circ_{\\text{anode}}$ (reduction potentials; right − left)\n- The reaction is feasible when $E^\\circ_{cell} > 0$\n- Nernst equation: $E = E^\\circ - \\dfrac{RT}{nF}\\ln Q$; at 25 °C: $E = E^\\circ - \\dfrac{0.059}{n}\\log Q$\n- Standard hydrogen electrode: $E^\\circ = 0.00$ V"
+   },
+   {
+    "title": "Gases: density, molar mass and kinetic theory",
+    "body": "- Molar mass from gas density: $M = \\dfrac{\\rho RT}{P}$\n- Molar mass $= 2 \\times$ vapour density\n- Mole fraction: $x_\\text{A} = \\dfrac{n_\\text{A}}{n_{total}}$; partial pressure $p_\\text{A} = x_\\text{A}P_{total}$\n- Average kinetic energy of gas molecules is proportional to the kelvin temperature\n- Real gases behave most like ideal gases at high temperature and low pressure"
+   },
+   {
+    "title": "Organic chemistry: general formulae",
+    "body": "| Homologous series | General formula | Functional group | First member |\n|---|---|---|---|\n| Alkanes | $\\text{C}_n\\text{H}_{2n+2}$ | C–C single bonds | methane, $\\text{CH}_4$ |\n| Alkenes | $\\text{C}_n\\text{H}_{2n}$ | C=C | ethene, $\\text{C}_2\\text{H}_4$ |\n| Alkynes | $\\text{C}_n\\text{H}_{2n-2}$ | C≡C | ethyne, $\\text{C}_2\\text{H}_2$ |\n| Alkanols | $\\text{C}_n\\text{H}_{2n+1}\\text{OH}$ | –OH | methanol, $\\text{CH}_3\\text{OH}$ |\n| Alkanoic acids | $\\text{C}_n\\text{H}_{2n+1}\\text{COOH}$ | –COOH | methanoic acid, HCOOH |\n| Esters | $\\text{C}_n\\text{H}_{2n}\\text{O}_2$ | –COO– | methyl methanoate |\n| Alkanals | $\\text{C}_n\\text{H}_{2n+1}\\text{CHO}$ | –CHO | methanal, HCHO |\n| Alkanones | $\\text{C}_n\\text{H}_{2n}\\text{O}$ ($n \\ge 3$) | C=O | propanone |\n| Amines | $\\text{C}_n\\text{H}_{2n+1}\\text{NH}_2$ | –NH₂ | methylamine |\n\n- Successive members differ by $\\text{CH}_2$ (14 g mol⁻¹)\n- Degree of unsaturation (rings + double bonds) for $\\text{C}_c\\text{H}_h$: $\\dfrac{2c + 2 - h}{2}$\n- Combustion of a hydrocarbon: $\\text{C}_x\\text{H}_y + \\left(x + \\dfrac{y}{4}\\right)\\text{O}_2 \\rightarrow x\\text{CO}_2 + \\dfrac{y}{2}\\text{H}_2\\text{O}$"
+   },
+   {
+    "title": "Periodic table and atomic structure",
+    "body": "- Electrons in shell $n$: at most $2n^2$; orbitals in shell $n$: $n^2$\n- Sub-shells: s holds 2, p holds 6, d holds 10, f holds 14 electrons\n- Filling order: 1s 2s 2p 3s 3p 4s 3d 4p 5s 4d 5p …\n- Across a period: atomic radius decreases; ionisation energy and electronegativity increase\n- Down a group: atomic radius increases; ionisation energy and electronegativity decrease\n- Group number (main groups) = number of outer electrons; period number = number of shells\n- Energy of a photon emitted between levels: $\\Delta E = hf$"
    },
    {
     "title": "Acids, bases and pH",
     "body": "- $\\text{pH} = -\\log_{10}[\\text{H}^+]$\n- $\\text{pOH} = -\\log_{10}[\\text{OH}^-]$\n- $[\\text{H}^+][\\text{OH}^-] = 1.0 \\times 10^{-14}$ at 25 °C ($K_w$)\n- $\\text{pH} + \\text{pOH} = 14$\n- $[\\text{H}^+] = 10^{-\\text{pH}}$\n- pH 7 neutral; below 7 acidic; above 7 alkaline"
    },
    {
-    "title": "Atomic structure and radioactivity",
+    "title": "Atomic structure and isotopes",
     "body": "- Mass number: $A = Z + N$ (protons + neutrons)\n- Number of electrons in a neutral atom = proton number $Z$\n- Maximum electrons in a shell: $2n^2$\n- Half-life: mass left $= m_0\\left(\\frac{1}{2}\\right)^{t/T_{1/2}}$\n- Alpha decay: $A$ falls by 4, $Z$ falls by 2; beta decay: $A$ same, $Z$ rises by 1"
+   },
+   {
+    "title": "Radioactivity and nuclear chemistry",
+    "body": "| | Alpha (α) | Beta (β⁻) | Gamma (γ) |\n|---|---|---|---|\n| What it is | helium nucleus ${}^{4}_{2}\\text{He}$ | fast electron ${}^{\\;\\,0}_{-1}e$ | electromagnetic wave |\n| Charge | +2 | −1 | 0 |\n| Penetration | stopped by paper or a few cm of air | stopped by a few mm of aluminium | reduced by thick lead or concrete |\n| Ionising power | highest | medium | lowest |\n| In a magnetic/electric field | bent slightly | bent strongly, opposite way to α | not bent |\n\n**Nuclear equations** (balance mass numbers on top and proton numbers below)\n- Alpha: ${}^{238}_{\\;\\,92}\\text{U} \\rightarrow {}^{234}_{\\;\\,90}\\text{Th} + {}^{4}_{2}\\text{He}$\n- Beta: ${}^{14}_{\\;\\,6}\\text{C} \\rightarrow {}^{14}_{\\;\\,7}\\text{N} + {}^{\\;\\,0}_{-1}e$\n- Artificial transmutation: ${}^{14}_{\\;\\,7}\\text{N} + {}^{4}_{2}\\text{He} \\rightarrow {}^{17}_{\\;\\,8}\\text{O} + {}^{1}_{1}\\text{H}$\n- Fission: a heavy nucleus (e.g. U-235) splits when hit by a neutron, releasing energy and more neutrons (chain reaction)\n- Fusion: light nuclei join, e.g. ${}^{2}_{1}\\text{H} + {}^{3}_{1}\\text{H} \\rightarrow {}^{4}_{2}\\text{He} + {}^{1}_{0}n$ (the sun's energy)\n\n**Half-life**\n- Mass left $= m_0\\left(\\frac{1}{2}\\right)^{t/T_{1/2}}$\n- Number of half-lives $= \\dfrac{t}{T_{1/2}}$; e.g. after 3 half-lives, $\\frac{1}{8}$ remains\n- Decay constant $\\lambda = \\dfrac{0.693}{T_{1/2}}$; $N = N_0e^{-\\lambda t}$\n- Energy released: $E = \\Delta mc^2$ (1 u ≈ 931 MeV)\n- Isotopes have the same $Z$ but different $A$ (different numbers of neutrons)"
+   },
+   {
+    "title": "Air and water",
+    "body": "- Composition of air by volume: nitrogen ≈ 78%, oxygen ≈ 21%, argon ≈ 0.93%, carbon(IV) oxide ≈ 0.04%, plus water vapour and other noble gases\n- Percentage of oxygen from an experiment $= \\dfrac{\\text{decrease in volume}}{\\text{original volume}} \\times 100\\%$\n- Temporary hardness (calcium/magnesium hydrogencarbonate) is removed by boiling: $\\text{Ca(HCO}_3)_2 \\rightarrow \\text{CaCO}_3 + \\text{H}_2\\text{O} + \\text{CO}_2$\n- Permanent hardness (sulfates and chlorides) is removed by washing soda or ion exchange\n- Efflorescent substances lose water of crystallisation to the air; deliquescent substances absorb water and dissolve; hygroscopic substances absorb water without dissolving\n- Percentage of water of crystallisation $= \\dfrac{18x}{M_r} \\times 100\\%$"
    }
   ]
  },
@@ -253,6 +453,38 @@ window.GRACELIGHT_REFERENCE = [
    {
     "title": "Polynomials, functions and statistics",
     "body": "- Remainder theorem: when $f(x)$ is divided by $(x - a)$, the remainder is $f(a)$\n- Factor theorem: $(x - a)$ is a factor if $f(a) = 0$\n- Cubic $ax^3 + bx^2 + cx + d = 0$: $\\alpha + \\beta + \\gamma = -\\dfrac{b}{a}$; $\\alpha\\beta + \\beta\\gamma + \\gamma\\alpha = \\dfrac{c}{a}$; $\\alpha\\beta\\gamma = -\\dfrac{d}{a}$\n- Composite function: $(f \\circ g)(x) = f(g(x))$\n- Inverse: if $y = f(x)$, make $x$ the subject, then swap $x$ and $y$\n- Spearman's rank correlation: $\\rho = 1 - \\dfrac{6\\sum d^2}{n(n^2 - 1)}$\n- Equation of a circle with centre $(a, b)$ and radius $r$: $(x - a)^2 + (y - b)^2 = r^2$"
+   },
+   {
+    "title": "Series, sums and approximations",
+    "body": "- $\\sum_{r=1}^{n} r = \\dfrac{n(n + 1)}{2}$\n- $\\sum_{r=1}^{n} r^2 = \\dfrac{n(n + 1)(2n + 1)}{6}$\n- $\\sum_{r=1}^{n} r^3 = \\left[\\dfrac{n(n + 1)}{2}\\right]^2$\n- $e^x = 1 + x + \\dfrac{x^2}{2!} + \\dfrac{x^3}{3!} + \\dots$\n- $\\ln(1 + x) = x - \\dfrac{x^2}{2} + \\dfrac{x^3}{3} - \\dots$ ($-1 < x \\le 1$)\n- Trapezium rule: $\\int_a^b y\\,dx \\approx \\dfrac{h}{2}\\left[y_0 + y_n + 2(y_1 + y_2 + \\dots + y_{n-1})\\right]$, with $h = \\dfrac{b - a}{n}$\n- Newton–Raphson: $x_{n+1} = x_n - \\dfrac{f(x_n)}{f'(x_n)}$"
+   },
+   {
+    "title": "Further calculus",
+    "body": "- Integration by parts: $\\int u\\,\\dfrac{dv}{dx}\\,dx = uv - \\int v\\,\\dfrac{du}{dx}\\,dx$\n- Substitution: replace $x$ with a new variable $u$ and change $dx$ to $\\dfrac{dx}{du}\\,du$\n- $\\int \\dfrac{f'(x)}{f(x)}\\,dx = \\ln|f(x)| + c$\n- $\\dfrac{d}{dx}(\\sin^{-1}x) = \\dfrac{1}{\\sqrt{1 - x^2}}$; $\\dfrac{d}{dx}(\\tan^{-1}x) = \\dfrac{1}{1 + x^2}$\n- Implicit differentiation: differentiate both sides with respect to $x$, using $\\dfrac{d}{dx}(y^n) = ny^{n-1}\\dfrac{dy}{dx}$\n- Parametric: $\\dfrac{dy}{dx} = \\dfrac{dy/dt}{dx/dt}$\n- Mean value of $f$ on $[a, b]$: $\\dfrac{1}{b - a}\\int_a^b f(x)\\,dx$\n- Partial fractions: $\\dfrac{px + q}{(x - a)(x - b)} = \\dfrac{A}{x - a} + \\dfrac{B}{x - b}$; repeated factor $(x - a)^2$ gives $\\dfrac{A}{x - a} + \\dfrac{B}{(x - a)^2}$"
+   },
+   {
+    "title": "Complex numbers",
+    "body": "- $i^2 = -1$; $z = a + bi$; conjugate $\\bar{z} = a - bi$\n- Modulus: $|z| = \\sqrt{a^2 + b^2}$; argument: $\\tan\\theta = \\dfrac{b}{a}$ (check the quadrant)\n- Polar form: $z = r(\\cos\\theta + i\\sin\\theta)$\n- Multiply: multiply the moduli and add the arguments; divide: divide the moduli and subtract the arguments\n- De Moivre's theorem: $(\\cos\\theta + i\\sin\\theta)^n = \\cos n\\theta + i\\sin n\\theta$\n- $z\\bar{z} = |z|^2$"
+   },
+   {
+    "title": "Logic and conic sections",
+    "body": "- $p \\land q$ (and) is true only when both are true; $p \\lor q$ (or) is false only when both are false\n- $p \\Rightarrow q$ is false only when $p$ is true and $q$ is false\n- Contrapositive of $p \\Rightarrow q$ is $\\neg q \\Rightarrow \\neg p$ (always equivalent)\n- Parabola $y^2 = 4ax$: focus $(a, 0)$, directrix $x = -a$\n- Ellipse $\\dfrac{x^2}{a^2} + \\dfrac{y^2}{b^2} = 1$; hyperbola $\\dfrac{x^2}{a^2} - \\dfrac{y^2}{b^2} = 1$"
+   },
+   {
+    "title": "Mechanics (Further Mathematics)",
+    "body": "- Resolving forces: components $F\\cos\\theta$ and $F\\sin\\theta$; in equilibrium, the sum of components in each direction is 0\n- Resultant of two forces: $R^2 = P^2 + Q^2 + 2PQ\\cos\\theta$\n- Friction: $F \\le \\mu R$; limiting friction $F = \\mu R$\n- Equations of motion: $v = u + at$, $s = ut + \\frac{1}{2}at^2$, $v^2 = u^2 + 2as$\n- Projectile: range $= \\dfrac{u^2\\sin 2\\theta}{g}$; maximum height $= \\dfrac{u^2\\sin^2\\theta}{2g}$; time of flight $= \\dfrac{2u\\sin\\theta}{g}$\n- Impulse $= Ft = mv - mu$; conservation of momentum $m_1u_1 + m_2u_2 = m_1v_1 + m_2v_2$\n- Coefficient of restitution: $e = \\dfrac{v_2 - v_1}{u_1 - u_2}$ (0 ≤ e ≤ 1)\n- Work = $Fs\\cos\\theta$; power = $Fv$\n- Moments: the sum of clockwise moments = the sum of anticlockwise moments\n- Centre of mass: $\\bar{x} = \\dfrac{\\sum mx}{\\sum m}$"
+   },
+   {
+    "title": "Probability distributions and statistics",
+    "body": "- Binomial: $P(X = r) = {}^nC_r\\,p^r(1 - p)^{n-r}$; mean $np$; variance $np(1 - p)$\n- Poisson: $P(X = r) = \\dfrac{e^{-\\lambda}\\lambda^r}{r!}$; mean = variance = $\\lambda$\n- Normal distribution: standardise with $z = \\dfrac{x - \\mu}{\\sigma}$\n- Expectation: $E(X) = \\sum xP(x)$; variance $= E(X^2) - [E(X)]^2$\n- Pearson's correlation: $r = \\dfrac{\\sum(x - \\bar{x})(y - \\bar{y})}{\\sqrt{\\sum(x - \\bar{x})^2\\sum(y - \\bar{y})^2}}$\n- Regression line of $y$ on $x$: $y - \\bar{y} = b(x - \\bar{x})$, with $b = \\dfrac{\\sum(x - \\bar{x})(y - \\bar{y})}{\\sum(x - \\bar{x})^2}$"
+   },
+   {
+    "title": "Further trigonometry",
+    "body": "- $\\tan(A \\pm B) = \\dfrac{\\tan A \\pm \\tan B}{1 \\mp \\tan A\\tan B}$\n- $\\tan 2A = \\dfrac{2\\tan A}{1 - \\tan^2 A}$; $\\cos 2A = 2\\cos^2 A - 1$\n- $\\sin 3A = 3\\sin A - 4\\sin^3 A$; $\\cos 3A = 4\\cos^3 A - 3\\cos A$\n- R-form: $a\\cos\\theta + b\\sin\\theta = R\\cos(\\theta - \\alpha)$, with $R = \\sqrt{a^2 + b^2}$ and $\\tan\\alpha = \\dfrac{b}{a}$\n- Maximum value of $a\\cos\\theta + b\\sin\\theta$ is $R$; minimum is $-R$\n- $t$-formulae with $t = \\tan\\dfrac{\\theta}{2}$: $\\sin\\theta = \\dfrac{2t}{1 + t^2}$, $\\cos\\theta = \\dfrac{1 - t^2}{1 + t^2}$\n- Sum to product: $\\sin A + \\sin B = 2\\sin\\dfrac{A + B}{2}\\cos\\dfrac{A - B}{2}$; $\\cos A + \\cos B = 2\\cos\\dfrac{A + B}{2}\\cos\\dfrac{A - B}{2}$\n- General solutions: $\\sin\\theta = \\sin\\alpha \\Rightarrow \\theta = 180^\\circ n + (-1)^n\\alpha$; $\\cos\\theta = \\cos\\alpha \\Rightarrow \\theta = 360^\\circ n \\pm \\alpha$; $\\tan\\theta = \\tan\\alpha \\Rightarrow \\theta = 180^\\circ n + \\alpha$"
+   },
+   {
+    "title": "Functions, surds and rational functions",
+    "body": "- Domain: the input values allowed; range: the output values produced\n- One-to-one function: each output comes from only one input (only these have inverses)\n- $f^{-1}(f(x)) = x$\n- Rational function $\\dfrac{P(x)}{Q(x)}$: undefined where $Q(x) = 0$ (vertical asymptotes)\n- Conjugate of $a + \\sqrt{b}$ is $a - \\sqrt{b}$; their product is $a^2 - b$\n- $\\sqrt{a + \\sqrt{b}}$: write as $\\sqrt{x} + \\sqrt{y}$ with $x + y = a$ and $4xy = b$"
    }
   ]
  },
