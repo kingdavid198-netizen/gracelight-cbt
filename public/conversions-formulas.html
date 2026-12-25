@@ -12,6 +12,7 @@
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.19.1/contrib/mhchem.min.js"></script>
 <script defer src="/render.js"></script>
 <script defer src="/reference-data.js"></script>
+<script defer src="/scientific-calculator.js"></script>
 <style>
 :root{
     color-scheme:light;
@@ -61,6 +62,52 @@ input,select{width:100%;padding:11px 12px;border:1px solid #b9b2cc;border-radius
     h1{font-size:26px}
     .controls{grid-template-columns:1fr;gap:12px}
 }
+
+/* ---- Scientific calculator ---- */
+.calc-open{position:fixed;right:18px;bottom:18px;z-index:40;display:flex;align-items:center;gap:8px;padding:13px 18px;border:0;border-radius:999px;background:var(--accent);color:#fff;font:inherit;font-weight:bold;font-size:16px;box-shadow:0 8px 22px rgba(76,29,149,.35);cursor:pointer}
+.calc-open:hover{background:var(--accent-dark)}
+.calc-inline{margin:0 0 4px;padding:9px 14px;border:1px solid var(--accent);border-radius:999px;background:#fff;color:var(--accent-dark);font:inherit;font-weight:bold;cursor:pointer}
+.calc-panel{position:fixed;right:18px;bottom:18px;z-index:50;width:380px;max-width:calc(100vw - 24px);max-height:calc(100vh - 36px);overflow:auto;background:#1e1b2e;color:#f5f3ff;border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.35);padding:12px}
+.calc-panel[hidden],.calc-open[hidden]{display:none}
+.calc-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.calc-tabs{display:flex;gap:4px}
+.calc-tabs button{padding:7px 10px;border:0;border-radius:8px;background:transparent;color:#c4b5fd;font:inherit;font-size:14px;font-weight:bold;cursor:pointer}
+.calc-tabs button[aria-selected="true"]{background:#3b3355;color:#fff}
+.calc-close{width:34px;height:34px;border:0;border-radius:8px;background:#3b3355;color:#fff;font-size:20px;line-height:1;cursor:pointer}
+.calc-screen{background:#e9f5e1;color:#14210f;border-radius:10px;padding:8px 10px;margin-bottom:8px}
+.calc-screen-top{display:flex;justify-content:space-between;font-size:12px;font-weight:bold;color:#4a5a3f}
+.calc-expr{width:100%;border:0;background:transparent;color:#14210f;font:22px/1.3 "Courier New",monospace;padding:2px 0;outline:none}
+.calc-pane input.calc-expr{background:transparent;border:0;border-radius:0;color:#14210f;padding:2px 0}
+.calc-result{min-height:30px;text-align:right;font:bold 26px/1.2 "Courier New",monospace;overflow-wrap:anywhere}
+.calc-result.preview{color:#6b7a5f;font-size:18px;font-weight:normal}
+.calc-result.error{color:#b91c1c;font-size:18px}
+.calc-keys{display:grid;gap:6px;margin-top:6px}
+.calc-keys.sci{grid-template-columns:repeat(6,1fr)}
+.calc-keys.num{grid-template-columns:repeat(5,1fr)}
+.calc-keys button{min-height:40px;border:0;border-radius:8px;background:#3b3355;color:#fff;font:inherit;font-size:14px;cursor:pointer;padding:0 2px}
+.calc-keys.num button{min-height:46px;font-size:18px;background:#4b4466}
+.calc-keys button:active{transform:translateY(1px)}
+.calc-keys .k-op{background:#7c3aed}
+.calc-keys .k-del{background:#b45309}
+.calc-keys .k-ac{background:#dc2626}
+.calc-keys .k-eq{background:#16a34a;font-weight:bold}
+.calc-keys .k-mode{background:#0f766e}
+.calc-history{margin-top:8px;font-size:13px;color:#c4b5fd}
+.calc-history button{display:block;width:100%;text-align:left;border:0;background:transparent;color:#ddd6fe;font:13px "Courier New",monospace;padding:3px 0;cursor:pointer;overflow-wrap:anywhere}
+.calc-pane label{display:block;margin:8px 0 4px;color:#ddd6fe;font-size:14px}
+.calc-pane input,.calc-pane select{width:100%;padding:9px 10px;border:1px solid #5b5378;border-radius:8px;background:#2a2540;color:#fff;font:inherit}
+.calc-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.calc-row input{width:70px;flex:1}
+.calc-row span{color:#ddd6fe}
+.calc-go{margin-top:10px;width:100%;padding:11px;border:0;border-radius:8px;background:#16a34a;color:#fff;font:inherit;font-weight:bold;cursor:pointer}
+.calc-out{margin-top:10px;padding:10px;border-radius:8px;background:#2a2540;line-height:1.6;min-height:20px;overflow-wrap:anywhere}
+.calc-out.error{color:#fca5a5}
+.calc-pane h3{margin:12px 0 2px;font-size:15px;color:#fff}
+.calc-hint{font-size:12px;color:#a5a0bd;margin:6px 0 0}
+@media(max-width:700px){
+    .calc-panel{left:0;right:0;bottom:0;width:auto;max-width:none;max-height:78vh;border-radius:16px 16px 0 0}
+    .calc-open{right:12px;bottom:12px}
+}
 </style>
 </head>
 <body>
@@ -73,6 +120,7 @@ input,select{width:100%;padding:11px 12px;border:1px solid #b9b2cc;border-radius
         </nav>
     </header>
     <p class="intro">Unit conversions and essential formulas for WAEC, NECO, NABTEB and JAMB. Tap a heading to open it.</p>
+    <button type="button" class="calc-inline" data-open-calc>🧮 Open the scientific calculator</button>
 
     <section class="controls" aria-label="Find a conversion or formula">
         <div>
@@ -90,6 +138,75 @@ input,select{width:100%;padding:11px 12px;border:1px solid #b9b2cc;border-radius
     </div>
     <section id="refContent" aria-live="polite" class="status">Loading…</section>
 </main>
+<button type="button" class="calc-open" id="calcOpen" data-open-calc aria-label="Open the scientific calculator">🧮 Calculator</button>
+<section class="calc-panel" id="calcPanel" hidden aria-label="Scientific calculator">
+    <div class="calc-top">
+        <div class="calc-tabs" role="tablist">
+            <button type="button" role="tab" aria-selected="true" data-pane="calcPaneMain">Calculator</button>
+            <button type="button" role="tab" aria-selected="false" data-pane="calcPaneEq">Equations</button>
+            <button type="button" role="tab" aria-selected="false" data-pane="calcPaneBase">Bases</button>
+        </div>
+        <button type="button" class="calc-close" id="calcClose" aria-label="Close the calculator">×</button>
+    </div>
+
+    <div class="calc-pane" id="calcPaneMain">
+        <div class="calc-screen">
+            <div class="calc-screen-top"><span id="calcMode">DEG</span><span>GraceLight fx</span></div>
+            <input class="calc-expr" id="calcExpr" type="text" autocomplete="off" spellcheck="false" inputmode="none" aria-label="Calculation">
+            <div class="calc-result" id="calcResult" aria-live="polite"></div>
+        </div>
+        <div class="calc-keys sci">
+            <button type="button" data-in="sin(">sin</button><button type="button" data-in="cos(">cos</button><button type="button" data-in="tan(">tan</button>
+            <button type="button" data-in="sin⁻¹(">sin⁻¹</button><button type="button" data-in="cos⁻¹(">cos⁻¹</button><button type="button" data-in="tan⁻¹(">tan⁻¹</button>
+            <button type="button" data-in="log(">log</button><button type="button" data-in="ln(">ln</button><button type="button" data-in="10^(">10ˣ</button>
+            <button type="button" data-in="e^(">eˣ</button><button type="button" data-in="²">x²</button><button type="button" data-in="³">x³</button>
+            <button type="button" data-in="√(">√</button><button type="button" data-in="∛(">∛</button><button type="button" data-in="^">xʸ</button>
+            <button type="button" data-in="⁻¹">x⁻¹</button><button type="button" data-in="!">n!</button><button type="button" data-in="%">%</button>
+            <button type="button" data-in="(">(</button><button type="button" data-in=")">)</button><button type="button" data-in="π">π</button>
+            <button type="button" data-in="e">e</button><button type="button" data-in="P">nPr</button><button type="button" data-in="C">nCr</button>
+        </div>
+        <div class="calc-keys num">
+            <button type="button" data-in="7">7</button><button type="button" data-in="8">8</button><button type="button" data-in="9">9</button>
+            <button type="button" class="k-del" data-act="del">DEL</button><button type="button" class="k-ac" data-act="ac">AC</button>
+            <button type="button" data-in="4">4</button><button type="button" data-in="5">5</button><button type="button" data-in="6">6</button>
+            <button type="button" class="k-op" data-in="×">×</button><button type="button" class="k-op" data-in="÷">÷</button>
+            <button type="button" data-in="1">1</button><button type="button" data-in="2">2</button><button type="button" data-in="3">3</button>
+            <button type="button" class="k-op" data-in="+">+</button><button type="button" class="k-op" data-in="−">−</button>
+            <button type="button" data-in="0">0</button><button type="button" data-in=".">.</button><button type="button" data-in="E" title="× 10 to the power">×10ˣ</button>
+            <button type="button" data-in="Ans">Ans</button><button type="button" class="k-eq" data-act="eq">=</button>
+        </div>
+        <div class="calc-keys num" style="grid-template-columns:1fr 1fr">
+            <button type="button" class="k-mode" data-act="mode" id="calcModeBtn">Angles: degrees</button>
+            <button type="button" class="k-mode" data-act="hist">History</button>
+        </div>
+        <div class="calc-history" id="calcHistory" hidden></div>
+        <p class="calc-hint">Example: 2sin(30)+√16 or 6.02E23×2. Tap a past answer in History to use it again.</p>
+    </div>
+
+    <div class="calc-pane" id="calcPaneEq" hidden>
+        <h3>Quadratic: ax² + bx + c = 0</h3>
+        <div class="calc-row"><input id="qa" aria-label="a" placeholder="a"><span>x² +</span><input id="qb" aria-label="b" placeholder="b"><span>x +</span><input id="qc" aria-label="c" placeholder="c"><span>= 0</span></div>
+        <button type="button" class="calc-go" id="qSolve">Solve quadratic</button>
+        <div class="calc-out" id="qOut"></div>
+        <h3>Simultaneous equations</h3>
+        <div class="calc-row"><input id="s1a" aria-label="a1" placeholder="a₁"><span>x +</span><input id="s1b" aria-label="b1" placeholder="b₁"><span>y =</span><input id="s1c" aria-label="c1" placeholder="c₁"></div>
+        <div class="calc-row" style="margin-top:6px"><input id="s2a" aria-label="a2" placeholder="a₂"><span>x +</span><input id="s2b" aria-label="b2" placeholder="b₂"><span>y =</span><input id="s2c" aria-label="c2" placeholder="c₂"></div>
+        <button type="button" class="calc-go" id="sSolve">Solve for x and y</button>
+        <div class="calc-out" id="sOut"></div>
+        <p class="calc-hint">Boxes accept fractions and calculations, e.g. 1÷2 or −3.</p>
+    </div>
+
+    <div class="calc-pane" id="calcPaneBase" hidden>
+        <label for="bNum">Number</label>
+        <input id="bNum" placeholder="e.g. 1011 or FF" autocomplete="off" spellcheck="false">
+        <div class="calc-row">
+            <div style="flex:1"><label for="bFrom">From base</label><select id="bFrom"></select></div>
+            <div style="flex:1"><label for="bTo">To base</label><select id="bTo"></select></div>
+        </div>
+        <button type="button" class="calc-go" id="bGo">Convert</button>
+        <div class="calc-out" id="bOut"></div>
+    </div>
+</section>
 <script>
 const subjectFilter = document.getElementById("subjectFilter");
 const searchBox = document.getElementById("refSearch");
@@ -208,6 +325,190 @@ subjectFilter.addEventListener("change", render);
 searchBox.addEventListener("input", filter);
 document.getElementById("refOpenAll").addEventListener("click", () => setOpen(true));
 document.getElementById("refCloseAll").addEventListener("click", () => setOpen(false));
+
+// ---- Scientific calculator ----
+(function(){
+    const panel = document.getElementById("calcPanel");
+    const openButton = document.getElementById("calcOpen");
+    const exprBox = document.getElementById("calcExpr");
+    const resultBox = document.getElementById("calcResult");
+    const historyBox = document.getElementById("calcHistory");
+    let angle = "deg";
+    let ans = 0;
+    let justEvaluated = false;
+    const history = [];
+
+    function open(){
+        panel.hidden = false;
+        openButton.hidden = true;
+        exprBox.focus({preventScroll:true});
+    }
+    function close(){
+        panel.hidden = true;
+        openButton.hidden = false;
+    }
+    document.querySelectorAll("[data-open-calc]").forEach(b => b.addEventListener("click", open));
+    document.getElementById("calcClose").addEventListener("click", close);
+    document.addEventListener("keydown", e => { if(e.key === "Escape" && !panel.hidden) close(); });
+
+    panel.querySelectorAll(".calc-tabs button").forEach(tab => tab.addEventListener("click", () => {
+        panel.querySelectorAll(".calc-tabs button").forEach(t => t.setAttribute("aria-selected", String(t === tab)));
+        panel.querySelectorAll(".calc-pane").forEach(p => { p.hidden = p.id !== tab.dataset.pane; });
+    }));
+
+    function preview(){
+        resultBox.className = "calc-result preview";
+        const text = exprBox.value.trim();
+        if(!text){ resultBox.textContent = ""; return; }
+        try{ resultBox.textContent = GraceCalc.format(GraceCalc.evaluate(text, {angle, ans})); }
+        catch(error){ resultBox.textContent = ""; }
+    }
+
+    function insert(text){
+        if(justEvaluated){
+            // after "=", an operator continues from the answer; anything else starts afresh
+            exprBox.value = /^[×÷+−^²³⁻¹!%PC]/.test(text) ? "Ans" : "";
+            justEvaluated = false;
+        }
+        const start = exprBox.selectionStart ?? exprBox.value.length;
+        const end = exprBox.selectionEnd ?? exprBox.value.length;
+        exprBox.value = exprBox.value.slice(0, start) + text + exprBox.value.slice(end);
+        const caret = start + text.length;
+        exprBox.setSelectionRange(caret, caret);
+        preview();
+    }
+
+    const WHOLE = ["sin⁻¹(", "cos⁻¹(", "tan⁻¹(", "sin(", "cos(", "tan(", "log(", "ln(", "10^(", "e^(", "√(", "∛(", "Ans", "⁻¹"];
+    function del(){
+        justEvaluated = false;
+        const start = exprBox.selectionStart ?? exprBox.value.length;
+        const end = exprBox.selectionEnd ?? start;
+        let cut = start;
+        if(start === end){
+            const before = exprBox.value.slice(0, start);
+            const piece = WHOLE.find(w => before.endsWith(w));
+            cut = start - (piece ? piece.length : 1);
+            if(cut < 0) cut = 0;
+        }
+        exprBox.value = exprBox.value.slice(0, cut) + exprBox.value.slice(end);
+        exprBox.setSelectionRange(cut, cut);
+        preview();
+    }
+
+    function equals(){
+        const text = exprBox.value.trim();
+        if(!text) return;
+        try{
+            const value = GraceCalc.evaluate(text, {angle, ans});
+            ans = value;
+            resultBox.className = "calc-result";
+            resultBox.textContent = GraceCalc.format(value);
+            history.unshift({text, value});
+            history.length = Math.min(history.length, 8);
+            renderHistory();
+            justEvaluated = true;
+        }catch(error){
+            resultBox.className = "calc-result error";
+            resultBox.textContent = error.message === "Math error" ? "Math error" : "Syntax error – check the brackets and signs";
+        }
+    }
+
+    function renderHistory(){
+        historyBox.replaceChildren();
+        if(!history.length){ historyBox.textContent = "No answers yet."; return; }
+        history.forEach(item => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.textContent = `${item.text} = ${GraceCalc.format(item.value)}`;
+            b.addEventListener("click", () => {
+                exprBox.value = String(item.value);
+                justEvaluated = false;
+                exprBox.setSelectionRange(exprBox.value.length, exprBox.value.length);
+                preview();
+            });
+            historyBox.appendChild(b);
+        });
+    }
+
+    panel.querySelector("#calcPaneMain").addEventListener("click", e => {
+        const key = e.target.closest("button");
+        if(!key) return;
+        if(key.dataset.in !== undefined){ insert(key.dataset.in); return; }
+        switch(key.dataset.act){
+            case "del": del(); break;
+            case "ac": exprBox.value = ""; justEvaluated = false; preview(); break;
+            case "eq": equals(); break;
+            case "mode":
+                angle = angle === "deg" ? "rad" : "deg";
+                document.getElementById("calcMode").textContent = angle === "deg" ? "DEG" : "RAD";
+                key.textContent = angle === "deg" ? "Angles: degrees" : "Angles: radians";
+                preview();
+                break;
+            case "hist":
+                historyBox.hidden = !historyBox.hidden;
+                renderHistory();
+                break;
+        }
+    });
+
+    // typing on a computer keyboard also works
+    exprBox.addEventListener("keydown", e => {
+        if(e.key === "Enter"){ e.preventDefault(); equals(); }
+    });
+    exprBox.addEventListener("input", () => { justEvaluated = false; preview(); });
+
+    // Equations
+    const num = id => {
+        const raw = document.getElementById(id).value.trim();
+        if(!raw) return NaN;
+        try{ return GraceCalc.evaluate(raw, {angle, ans}); }catch(error){ return NaN; }
+    };
+    const show = (id, html, isError) => {
+        const out = document.getElementById(id);
+        out.className = "calc-out" + (isError ? " error" : "");
+        out.innerHTML = html;
+    };
+    const f = x => GraceCalc.format(x);
+    document.getElementById("qSolve").addEventListener("click", () => {
+        try{
+            const r = GraceCalc.solveQuadratic(num("qa"), num("qb"), num("qc"));
+            if(r.linear) return show("qOut", `a = 0, so this is a straight line: <b>x = ${f(r.roots[0])}</b>`);
+            let text = `Discriminant b² − 4ac = ${f(r.discriminant)} (${r.kind})<br>`;
+            if(r.complex) text += `<b>x = ${f(r.complex.re)} ± ${f(r.complex.im)}i</b>`;
+            else if(r.roots.length === 1) text += `<b>x = ${f(r.roots[0])}</b> (twice)`;
+            else text += `<b>x = ${f(r.roots[0])}</b> or <b>x = ${f(r.roots[1])}</b>`;
+            show("qOut", text);
+        }catch(error){ show("qOut", escapeHTML(error.message), true); }
+    });
+    document.getElementById("sSolve").addEventListener("click", () => {
+        try{
+            const r = GraceCalc.solveSimultaneous(num("s1a"), num("s1b"), num("s1c"), num("s2a"), num("s2b"), num("s2c"));
+            show("sOut", `<b>x = ${f(r.x)}</b>, <b>y = ${f(r.y)}</b>`);
+        }catch(error){ show("sOut", escapeHTML(error.message), true); }
+    });
+
+    // Number bases
+    const from = document.getElementById("bFrom");
+    const to = document.getElementById("bTo");
+    for(let b = 2; b <= 16; b++){
+        const label = b === 2 ? "2 (binary)" : b === 8 ? "8 (octal)" : b === 10 ? "10 (decimal)" : b === 16 ? "16 (hexadecimal)" : String(b);
+        from.add(new Option(label, b));
+        to.add(new Option(label, b));
+    }
+    from.value = "10";
+    to.value = "2";
+    document.getElementById("bGo").addEventListener("click", () => {
+        const value = document.getElementById("bNum").value;
+        try{
+            const main = GraceCalc.convertBase(value, from.value, to.value);
+            const others = [2, 8, 10, 16].filter(b => String(b) !== to.value)
+                .map(b => `base ${b}: ${GraceCalc.convertBase(value, from.value, b)}`).join("<br>");
+            show("bOut", `<b>${escapeHTML(value.trim().toUpperCase())}<sub>${from.value}</sub> = ${main}<sub>${to.value}</sub></b><br>${others}`);
+        }catch(error){ show("bOut", escapeHTML(error.message), true); }
+    });
+    document.getElementById("bNum").addEventListener("keydown", e => { if(e.key === "Enter") document.getElementById("bGo").click(); });
+})();
+
 </script>
 </body>
 </html>
