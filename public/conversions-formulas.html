@@ -32,15 +32,21 @@ h1{margin:0;font-size:30px}
 .header-links{display:flex;gap:16px;flex-wrap:wrap}
 .header-links a{color:var(--accent-dark);font-weight:bold;text-decoration:none}
 .intro{margin:0 0 18px;color:var(--muted)}
-.controls{display:grid;grid-template-columns:minmax(200px,1fr) minmax(240px,2fr);gap:16px;padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.controls{display:grid;grid-template-columns:minmax(180px,1fr) minmax(200px,1.3fr) minmax(200px,1.3fr);gap:16px;padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 label{display:block;margin-bottom:7px;font-weight:bold}
 input,select{width:100%;padding:11px 12px;border:1px solid #b9b2cc;border-radius:4px;background:white;color:var(--ink);font:inherit}
 .buttons{display:flex;gap:10px;margin:14px 0 4px}
 .buttons button{padding:9px 14px;border:1px solid #b9b2cc;border-radius:4px;background:white;color:var(--ink);font:inherit;cursor:pointer}
 .buttons button:hover{border-color:var(--accent);color:var(--accent-dark)}
 .status{padding:24px 0;color:var(--muted)}
-.ref-subject{margin-top:22px}
-.ref-subject>h2{margin:0 0 8px;font-size:22px;color:var(--accent-dark)}
+.ref-subject{margin-top:14px;border:1px solid #d8d0ee;border-radius:10px;background:#faf8ff}
+.ref-subject>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px}
+.ref-subject>summary::-webkit-details-marker{display:none}
+.ref-subject>summary h2{margin:0;font-size:21px;color:var(--accent-dark)}
+.ref-subject>summary .count{color:var(--muted);font-size:13px;white-space:nowrap}
+.ref-subject>summary::after{content:"▾";color:var(--accent);font-size:20px;transition:transform .15s}
+.ref-subject[open]>summary::after{transform:rotate(180deg)}
+.ref-subject-body{padding:0 12px 12px}
 .ref-group{margin:14px 0 4px;font-size:13px;font-weight:bold;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .ref-item{border:1px solid var(--line);border-radius:6px;background:var(--paper);margin:8px 0}
 .ref-item>summary{cursor:pointer;padding:13px 16px;font-weight:bold;list-style:none;display:flex;justify-content:space-between;gap:12px}
@@ -66,7 +72,6 @@ input,select{width:100%;padding:11px 12px;border:1px solid #b9b2cc;border-radius
 /* ---- Scientific calculator ---- */
 .calc-open{position:fixed;right:18px;bottom:18px;z-index:40;display:flex;align-items:center;gap:8px;padding:13px 18px;border:0;border-radius:999px;background:var(--accent);color:#fff;font:inherit;font-weight:bold;font-size:16px;box-shadow:0 8px 22px rgba(76,29,149,.35);cursor:pointer}
 .calc-open:hover{background:var(--accent-dark)}
-.calc-inline{margin:0 0 4px;padding:9px 14px;border:1px solid var(--accent);border-radius:999px;background:#fff;color:var(--accent-dark);font:inherit;font-weight:bold;cursor:pointer}
 .calc-panel{position:fixed;right:18px;bottom:18px;z-index:50;width:380px;max-width:calc(100vw - 24px);max-height:calc(100vh - 36px);overflow:auto;background:#1e1b2e;color:#f5f3ff;border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.35);padding:12px}
 .calc-panel[hidden],.calc-open[hidden]{display:none}
 .calc-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
@@ -115,17 +120,19 @@ input,select{width:100%;padding:11px 12px;border:1px solid #b9b2cc;border-radius
     <header>
         <h1>Conversions &amp; Formulas</h1>
         <nav class="header-links" aria-label="Other pages">
-            <a href="notes-assignments.html">Notes &amp; Assignments</a>
             <a href="index.html">Back to home</a>
         </nav>
     </header>
-    <p class="intro">Unit conversions and essential formulas for WAEC, NECO, NABTEB and JAMB. Tap a heading to open it.</p>
-    <button type="button" class="calc-inline" data-open-calc>🧮 Open the scientific calculator</button>
+    <p class="intro">Unit conversions and essential formulas for WAEC, NECO, NABTEB and JAMB. Tap a subject to see its topics, then tap a topic to open it.</p>
 
     <section class="controls" aria-label="Find a conversion or formula">
         <div>
             <label for="subjectFilter">Subject</label>
             <select id="subjectFilter"><option value="">All subjects</option></select>
+        </div>
+        <div>
+            <label for="topicFilter">Topic</label>
+            <select id="topicFilter"><option value="">All topics</option></select>
         </div>
         <div>
             <label for="refSearch">Search</label>
@@ -235,6 +242,27 @@ function renderBody(details, section){
     }
 }
 
+function topicId(entry, key, index){
+    return `${entry.subject}|${key}|${index}`;
+}
+
+function fillTopics(){
+    const all = referenceSubjects();
+    const subject = subjectFilter.value;
+    const keep = topicFilter.value;
+    topicFilter.innerHTML = '<option value="">All topics</option>';
+    all.filter(entry => !subject || entry.subject === subject).forEach(entry => {
+        [["conversions", "Conversions"], ["formulas", "Formulas"]].forEach(([key, label]) => {
+            if(!entry[key].length) return;
+            const group = document.createElement("optgroup");
+            group.label = subject ? label : `${entry.subject} – ${label}`;
+            entry[key].forEach((section, index) => group.appendChild(new Option(section.title, topicId(entry, key, index))));
+            topicFilter.appendChild(group);
+        });
+    });
+    topicFilter.value = [...topicFilter.options].some(o => o.value === keep) ? keep : "";
+}
+
 function render(){
     const all = referenceSubjects();
     if(!all.length){
@@ -243,27 +271,34 @@ function render(){
         return;
     }
     const subject = subjectFilter.value;
+    const topic = topicFilter.value;
     content.className = "";
     content.replaceChildren();
-    all.filter(entry => !subject || entry.subject === subject).forEach(entry => {
-        const block = document.createElement("section");
+    const shown = all.filter(entry => !subject || entry.subject === subject);
+    shown.forEach(entry => {
+        const block = document.createElement("details");
         block.className = "ref-subject";
-        block.innerHTML = `<h2>${escapeHTML(entry.subject)}</h2>`;
-        [["conversions", "Conversions"], ["formulas", "Essential formulas"]].forEach(([key, label]) => {
+        const count = entry.conversions.length + entry.formulas.length;
+        block.innerHTML = `<summary><h2>${escapeHTML(entry.subject)}</h2><span class="count">${count} topics</span></summary><div class="ref-subject-body"></div>`;
+        const body = block.querySelector(".ref-subject-body");
+        [["conversions", "Conversions"], ["formulas", "Formulas by topic"]].forEach(([key, label]) => {
             if(!entry[key].length) return;
             const heading = document.createElement("p");
             heading.className = "ref-group";
             heading.textContent = label;
-            block.appendChild(heading);
-            entry[key].forEach(section => {
+            body.appendChild(heading);
+            entry[key].forEach((section, index) => {
                 const details = document.createElement("details");
                 details.className = "ref-item";
+                details.dataset.topic = topicId(entry, key, index);
                 details.dataset.search = `${entry.subject} ${section.title} ${section.body}`.toLowerCase();
                 details.innerHTML = `<summary>${escapeHTML(section.title)}</summary><div class="ref-body rich-content"></div>`;
                 details.addEventListener("toggle", () => { if(details.open) renderBody(details, section); });
-                block.appendChild(details);
+                body.appendChild(details);
             });
         });
+        // one subject chosen: open it straight away
+        if(shown.length === 1) block.open = true;
         content.appendChild(block);
     });
     filter();
@@ -271,13 +306,16 @@ function render(){
 
 function filter(){
     const words = searchBox.value.toLowerCase().split(/\s+/).filter(Boolean);
+    // each word must start a word in the text, so "light" finds "light-year" but not "slightly"
+    const patterns = words.map(word => new RegExp("(^|[^a-z0-9])" + word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+    const topic = topicFilter.value;
     content.querySelectorAll(".ref-subject").forEach(block => {
         let anyShown = false;
         block.querySelectorAll(".ref-item").forEach(details => {
-            const match = words.every(word => details.dataset.search.includes(word));
+            const match = (!topic || details.dataset.topic === topic) && patterns.every(pattern => pattern.test(details.dataset.search));
             details.hidden = !match;
             if(match) anyShown = true;
-            if(words.length && match && !details.open) details.open = true;
+            if((words.length || topic) && match && !details.open) details.open = true;
         });
         block.querySelectorAll(".ref-group").forEach(heading => {
             let next = heading.nextElementSibling;
@@ -289,6 +327,7 @@ function filter(){
             heading.hidden = !groupShown;
         });
         block.hidden = !anyShown;
+        if((words.length || topic) && anyShown) block.open = true;
     });
     let none = document.getElementById("refNone");
     const nothing = words.length && !content.querySelector(".ref-subject:not([hidden])");
@@ -304,7 +343,7 @@ function filter(){
 }
 
 function setOpen(open){
-    content.querySelectorAll(".ref-item:not([hidden])").forEach(details => { details.open = open; });
+    content.querySelectorAll(".ref-subject:not([hidden]), .ref-item:not([hidden])").forEach(details => { details.open = open; });
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -319,9 +358,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const asked = new URLSearchParams(location.search).get("subject");
     const match = asked && all.find(entry => entry.subject === asked || (entry.also || []).includes(asked));
     if(match) subjectFilter.value = match.subject;
+    fillTopics();
     render();
 });
-subjectFilter.addEventListener("change", render);
+subjectFilter.addEventListener("change", () => { fillTopics(); render(); });
+topicFilter.addEventListener("change", render);
 searchBox.addEventListener("input", filter);
 document.getElementById("refOpenAll").addEventListener("click", () => setOpen(true));
 document.getElementById("refCloseAll").addEventListener("click", () => setOpen(false));
