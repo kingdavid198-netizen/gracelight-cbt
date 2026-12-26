@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="210" viewBox="0 0 480 210" font-family="Arial, Helvetica, sans-serif">
+  <title>A transverse wave: displacement against distance with crests at P and Q 40 cm apart, a trough at R, and amplitude 5 cm</title>
+  <defs>
+    <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="0.85" fill="#333"/></pattern>
+    <pattern id="fine" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="0.7" fill="#333"/></pattern>
+    <pattern id="coarse" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="3.2" fill="none" stroke="#333" stroke-width="0.9"/><circle cx="11" cy="10" r="2.6" fill="none" stroke="#333" stroke-width="0.9"/></pattern>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><line x1="0" y1="0" x2="0" y2="6" stroke="#555" stroke-width="0.9"/></pattern>
+    <pattern id="water" width="10" height="6" patternUnits="userSpaceOnUse"><line x1="0" y1="3" x2="6" y2="3" stroke="#666" stroke-width="0.8"/></pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#262626"/></marker>
+  </defs>
+  <rect width="480" height="210" fill="#ffffff"/>
+  <g stroke="#262626" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <line x1="50.0" y1="120.0" x2="460.0" y2="120.0" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <line x1="50.0" y1="200.0" x2="50.0" y2="30.0" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <path d="M50.0 120.0 L54.0 112.2 L58.0 104.5 L62.0 97.3 L66.0 90.6 L70.0 84.6 L74.0 79.5 L78.0 75.4 L82.0 72.4 L86.0 70.6 L90.0 70.0 L94.0 70.6 L98.0 72.4 L102.0 75.4 L106.0 79.5 L110.0 84.6 L114.0 90.6 L118.0 97.3 L122.0 104.5 L126.0 112.2 L130.0 120.0 L134.0 127.8 L138.0 135.5 L142.0 142.7 L146.0 149.4 L150.0 155.4 L154.0 160.5 L158.0 164.6 L162.0 167.6 L166.0 169.4 L170.0 170.0 L174.0 169.4 L178.0 167.6 L182.0 164.6 L186.0 160.5 L190.0 155.4 L194.0 149.4 L198.0 142.7 L202.0 135.5 L206.0 127.8 L210.0 120.0 L214.0 112.2 L218.0 104.5 L222.0 97.3 L226.0 90.6 L230.0 84.6 L234.0 79.5 L238.0 75.4 L242.0 72.4 L246.0 70.6 L250.0 70.0 L254.0 70.6 L258.0 72.4 L262.0 75.4 L266.0 79.5 L270.0 84.6 L274.0 90.6 L278.0 97.3 L282.0 104.5 L286.0 112.2 L290.0 120.0 L294.0 127.8 L298.0 135.5 L302.0 142.7 L306.0 149.4 L310.0 155.4 L314.0 160.5 L318.0 164.6 L322.0 167.6 L326.0 169.4 L330.0 170.0 L334.0 169.4 L338.0 167.6 L342.0 164.6 L346.0 160.5 L350.0 155.4 L354.0 149.4 L358.0 142.7 L362.0 135.5 L366.0 127.8 L370.0 120.0 L374.0 112.2 L378.0 104.5 L382.0 97.3 L386.0 90.6 L390.0 84.6 L394.0 79.5 L398.0 75.4 L402.0 72.4 L406.0 70.6 L410.0 70.0 L414.0 70.6 L418.0 72.4 L422.0 75.4 L426.0 79.5 L430.0 84.6 L434.0 90.6 L438.0 97.3 L442.0 104.5 L446.0 112.2 L450.0 120.0" fill="none" stroke-width="2.4"/>
+    <line x1="90.0" y1="70.0" x2="250.0" y2="70.0" stroke-width="1" stroke-dasharray="4 3"/>
+    <text x="170.0" y="62.0" font-size="12" text-anchor="middle" fill="#111" stroke="none">40 cm</text>
+    <line x1="90.0" y1="70.0" x2="90.0" y2="120.0" stroke-width="0.8" stroke-dasharray="3 3"/>
+    <line x1="250.0" y1="70.0" x2="250.0" y2="120.0" stroke-width="0.8" stroke-dasharray="3 3"/>
+    <line x1="40.0" y1="70.0" x2="48.0" y2="70.0" stroke-width="1"/>
+    <text x="38.0" y="74.0" font-size="12" text-anchor="end" fill="#111" stroke="none">5</text>
+    <text x="38.0" y="174.0" font-size="12" text-anchor="end" fill="#111" stroke="none">−5</text>
+    <text x="90.0" y="60.0" font-size="14" text-anchor="middle" fill="#111" stroke="none" font-weight="bold">P</text>
+    <text x="250.0" y="60.0" font-size="14" text-anchor="middle" fill="#111" stroke="none" font-weight="bold">Q</text>
+    <text x="170.0" y="186.0" font-size="14" text-anchor="middle" fill="#111" stroke="none" font-weight="bold">R</text>
+    <text x="440.0" y="140.0" font-size="12" text-anchor="middle" fill="#111" stroke="none">distance</text>
+    <text x="58.0" y="24.0" font-size="12" text-anchor="start" fill="#111" stroke="none">displacement (cm)</text>
+  </g>
+</svg>

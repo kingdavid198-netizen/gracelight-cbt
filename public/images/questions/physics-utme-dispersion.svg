@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="240" viewBox="0 0 460 240" font-family="Arial, Helvetica, sans-serif">
+  <title>White light passing through a triangular glass prism is split into a spectrum on a screen between P (least deviated) and Q (most deviated)</title>
+  <defs>
+    <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="0.85" fill="#333"/></pattern>
+    <pattern id="fine" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="0.7" fill="#333"/></pattern>
+    <pattern id="coarse" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="3.2" fill="none" stroke="#333" stroke-width="0.9"/><circle cx="11" cy="10" r="2.6" fill="none" stroke="#333" stroke-width="0.9"/></pattern>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><line x1="0" y1="0" x2="0" y2="6" stroke="#555" stroke-width="0.9"/></pattern>
+    <pattern id="water" width="10" height="6" patternUnits="userSpaceOnUse"><line x1="0" y1="3" x2="6" y2="3" stroke="#666" stroke-width="0.8"/></pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#262626"/></marker>
+  </defs>
+  <rect width="460" height="240" fill="#ffffff"/>
+  <g stroke="#262626" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <path d="M180 40 L80 220 L280 220 Z" fill="#ffffff" stroke-width="2"/>
+    <line x1="20.0" y1="150.0" x2="128.0" y2="130.0" stroke-width="1.8" marker-end="url(#arrow)"/>
+    <text x="30.0" y="140.0" font-size="12" text-anchor="start" fill="#111" stroke="none">white light</text>
+    <line x1="128.0" y1="130.0" x2="230.0" y2="140.0" stroke-width="1.4"/>
+    <line x1="230.0" y1="140.0" x2="400.0" y2="120.0" stroke-width="1.4"/>
+    <line x1="230.0" y1="140.0" x2="400.0" y2="190.0" stroke-width="1.4"/>
+    <line x1="230.0" y1="140.0" x2="400.0" y2="155.0" stroke-width="1" stroke-dasharray="4 3"/>
+    <rect x="400" y="100" width="12" height="110" rx="0" fill="url(#hatch)" stroke-width="1.4"/>
+    <text x="424.0" y="126.0" font-size="15" text-anchor="start" fill="#111" stroke="none" font-weight="bold">P</text>
+    <text x="424.0" y="196.0" font-size="15" text-anchor="start" fill="#111" stroke="none" font-weight="bold">Q</text>
+  </g>
+</svg>
